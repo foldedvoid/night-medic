@@ -1,0 +1,1 @@
+{"issues":[{"id":"NM-2","title":"Bare except clause","file":"sample_target/calc.py","rule":"python:S5754","severity":"MAJOR","message":"Replace bare except with except ZeroDivisionError in safe_divide."}]}

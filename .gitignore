@@ -1,0 +1,7 @@
+logs/
+*.db
+__pycache__/
+.omega/
+node_modules/
+.coverage
+coverage.xml

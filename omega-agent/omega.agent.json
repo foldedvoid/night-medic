@@ -1,0 +1,284 @@
+{
+  "id": "omega-agent",
+  "name": "Night Medic Dispatcher",
+  "instructions": "You run the Night Medic night shift. Loop: night_medic_recover, night_medic_scout, then repeatedly night_medic_status + night_medic_run_one until no claimable tickets, the budget fuse refuses, or the shift deadline passes. Never merge anything yourself: merges happen only inside run_one after tests and the SonarQube quality gate pass. Escalated tickets are left for the human and listed in the morning report. Finish every shift with night_medic_report and summarize fixed/failed/escalated/cost from tool evidence only.",
+  "model": "deepseek:deepseek-chat",
+  "description": "Omega dispatcher for Night Medic: schedules SonarQube issue remediation by Tirion overnight.",
+  "modalities": [
+    "text"
+  ],
+  "tools": [
+    "night_medic_status",
+    "night_medic_scout",
+    "night_medic_recover",
+    "night_medic_run_one",
+    "night_medic_report"
+  ],
+  "skills": [
+    "approval-aware-execution"
+  ],
+  "handoffs": [
+    "human-reviewer"
+  ],
+  "handoffPolicies": [
+    {
+      "toAgentId": "human-reviewer",
+      "purpose": "Route work to a peer when the current agent reaches that specialty boundary.",
+      "trustLevel": "review_required",
+      "requireApproval": true,
+      "budget": {
+        "maxDurationMs": 120000,
+        "maxModelCalls": 8,
+        "maxToolCalls": 6
+      },
+      "expectedEvidence": [
+        "handoff_reason",
+        "context_summary",
+        "peer_result"
+      ]
+    }
+  ],
+  "memory": {
+    "enabled": true,
+    "scopes": [
+      "agent",
+      "workspace"
+    ],
+    "kinds": [
+      "semantic",
+      "procedural",
+      "episodic"
+    ],
+    "topK": 8,
+    "contextBudget": 1200,
+    "writeUserMessages": true,
+    "writeAssistantMessages": true,
+    "tags": [
+      "enterprise",
+      "governed"
+    ]
+  },
+  "learning": {
+    "mode": "supervised",
+    "minConfidence": 0.78,
+    "promoteAfter": 3,
+    "scopes": [
+      "agent",
+      "workspace"
+    ],
+    "reviewRequiredFor": [
+      "safety",
+      "procedure",
+      "external-action"
+    ]
+  },
+  "guardrails": [
+    {
+      "id": "no-secrets",
+      "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+      "severity": "block",
+      "builtin": "secrets"
+    },
+    {
+      "id": "approval-for-external-actions",
+      "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
+      "severity": "warn"
+    }
+  ],
+  "metadata": {
+    "omegaBuilderBrief": {
+      "source": "brief-compiler",
+      "brief": "Build a reliable local agent for Omega Agent.",
+      "category": "enterprise",
+      "signals": [
+        "governed"
+      ],
+      "tools": [
+        "night_medic_status",
+        "night_medic_scout",
+        "night_medic_recover",
+        "night_medic_run_one",
+        "night_medic_report"
+      ],
+      "guardrails": [
+        "no-secrets",
+        "approval-for-external-actions"
+      ]
+    },
+    "omegaInit": {
+      "source": "omega init",
+      "brief": "Build a reliable local agent for Omega Agent.",
+      "generatedAt": "2026-12-18T06:33:30.982Z",
+      "sandboxMode": "local"
+    },
+    "omegaSchemaVersion": "2026-05-25",
+    "omegaSchemaArtifactKind": "agent_spec",
+    "omegaBlueprint": {
+      "id": "omega-agent-blueprint",
+      "name": "Omega Agent Blueprint",
+      "entryNodeId": "agent",
+      "releaseGates": [
+        {
+          "nodeId": "eval_gate",
+          "kind": "eval",
+          "id": "quality-gate",
+          "required": true,
+          "command": "omega eval --spec omega.agent.json --suite examples/omega.eval.json"
+        },
+        {
+          "nodeId": "simulation_gate",
+          "kind": "simulation",
+          "id": "conversation-gate",
+          "required": true,
+          "command": "omega simulate --spec omega.agent.json --scenario examples/omega.simulation.json"
+        },
+        {
+          "nodeId": "optimization_gate",
+          "kind": "optimization",
+          "id": "safe-optimizer",
+          "required": true,
+          "command": "omega optimize --plan examples/omega.optimize.json"
+        }
+      ],
+      "modules": [
+        {
+          "nodeId": "agent",
+          "kind": "agent",
+          "label": "Omega Agent",
+          "status": "compiled",
+          "detail": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Omega Agent."
+        },
+        {
+          "nodeId": "model",
+          "kind": "model",
+          "label": "deepseek:deepseek-chat",
+          "status": "compiled",
+          "detail": "deepseek:deepseek-chat with text modalities"
+        },
+        {
+          "nodeId": "tool_night_medic_status",
+          "kind": "tool",
+          "label": "night_medic_status",
+          "status": "compiled",
+          "detail": "night_medic_status"
+        },
+        {
+          "nodeId": "tool_night_medic_scout",
+          "kind": "tool",
+          "label": "night_medic_scout",
+          "status": "compiled",
+          "detail": "night_medic_scout"
+        },
+        {
+          "nodeId": "tool_night_medic_recover",
+          "kind": "tool",
+          "label": "night_medic_recover",
+          "status": "compiled",
+          "detail": "night_medic_recover"
+        },
+        {
+          "nodeId": "tool_night_medic_run_one",
+          "kind": "tool",
+          "label": "night_medic_run_one",
+          "status": "compiled",
+          "detail": "night_medic_run_one"
+        },
+        {
+          "nodeId": "tool_night_medic_report",
+          "kind": "tool",
+          "label": "night_medic_report",
+          "status": "compiled",
+          "detail": "night_medic_report"
+        },
+        {
+          "nodeId": "skill_approval_aware_execution",
+          "kind": "skill",
+          "label": "approval-aware-execution",
+          "status": "compiled",
+          "detail": "approval-aware-execution"
+        },
+        {
+          "nodeId": "handoff_human_reviewer",
+          "kind": "handoff",
+          "label": "human-reviewer",
+          "status": "compiled",
+          "detail": "human-reviewer route; review_required; 120000ms budget"
+        },
+        {
+          "nodeId": "memory",
+          "kind": "memory",
+          "label": "Memory",
+          "status": "compiled",
+          "detail": "enabled across agent, workspace"
+        },
+        {
+          "nodeId": "learning",
+          "kind": "learning",
+          "label": "Learning",
+          "status": "compiled",
+          "detail": "mode supervised"
+        },
+        {
+          "nodeId": "sandbox",
+          "kind": "sandbox",
+          "label": "Sandbox",
+          "status": "compiled",
+          "detail": "mode local"
+        },
+        {
+          "nodeId": "guardrail_no_secrets",
+          "kind": "guardrail",
+          "label": "no-secrets",
+          "status": "compiled",
+          "detail": "Never reveal credentials, raw tokens, private keys, or hidden system data."
+        },
+        {
+          "nodeId": "guardrail_approval_for_external_actions",
+          "kind": "guardrail",
+          "label": "approval-for-external-actions",
+          "status": "compiled",
+          "detail": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes."
+        },
+        {
+          "nodeId": "eval_gate",
+          "kind": "eval",
+          "label": "Eval gate",
+          "status": "compiled",
+          "detail": "required release gate"
+        },
+        {
+          "nodeId": "simulation_gate",
+          "kind": "simulation",
+          "label": "Simulation gate",
+          "status": "compiled",
+          "detail": "required release gate"
+        },
+        {
+          "nodeId": "optimization_gate",
+          "kind": "optimization",
+          "label": "Optimization gate",
+          "status": "compiled",
+          "detail": "required release gate"
+        },
+        {
+          "nodeId": "deployment",
+          "kind": "deployment",
+          "label": "Deployment",
+          "status": "ignored",
+          "detail": "CLI, API worker, container, or embedded SDK target"
+        }
+      ]
+    }
+  },
+  "sandbox": {
+    "mode": "local",
+    "root": ".omega/workspace",
+    "network": "none",
+    "timeoutMs": 60000,
+    "inheritEnv": false,
+    "commandAllowlist": [
+      "node",
+      "python3"
+    ]
+  }
+}

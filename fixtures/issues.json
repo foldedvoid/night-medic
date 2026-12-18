@@ -1,0 +1,13 @@
+{
+  "issues": [
+    {
+      "id": "NM-1",
+      "title": "Mutable default argument",
+      "file": "sample_target/calc.py",
+      "line": 4,
+      "rule": "python:S5717",
+      "severity": "MAJOR",
+      "message": "Replace the mutable default argument `items=[]` with `None` and create a new list inside the function."
+    }
+  ]
+}

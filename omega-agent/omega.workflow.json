@@ -1,0 +1,200 @@
+{
+  "id": "omega-agent-workflow",
+  "name": "Night Medic Night Shift",
+  "description": "Omega schedules Tirion fixes for SonarQube issues; gate-green merges only; morning report at dawn.",
+  "entryNodeIds": [
+    "input"
+  ],
+  "outputNodeId": "final",
+  "nodes": [
+    {
+      "id": "input",
+      "kind": "input",
+      "label": "User input",
+      "description": "Initial request or multimodal turn."
+    },
+    {
+      "id": "agent",
+      "kind": "agent",
+      "label": "Omega Agent",
+      "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Omega Agent.",
+      "config": {
+        "agent": {
+          "id": "omega-agent",
+          "name": "Night Medic Dispatcher",
+          "instructions": "Recover, scout, then dispatch run_one until idle/budget/deadline; finish with report. Merges only via quality gate inside run_one.",
+          "model": "deepseek:deepseek-chat",
+          "description": "Omega dispatcher for Night Medic overnight remediation.",
+          "modalities": [
+            "text"
+          ],
+          "tools": [
+            "night_medic_status",
+            "night_medic_scout",
+            "night_medic_recover",
+            "night_medic_run_one",
+            "night_medic_report"
+          ],
+          "skills": [
+            "approval-aware-execution"
+          ],
+          "handoffs": [
+            "human-reviewer"
+          ],
+          "memory": {
+            "enabled": true,
+            "scopes": [
+              "agent",
+              "workspace"
+            ],
+            "kinds": [
+              "semantic",
+              "procedural",
+              "episodic"
+            ],
+            "topK": 8,
+            "contextBudget": 1200,
+            "writeUserMessages": true,
+            "writeAssistantMessages": true,
+            "tags": [
+              "enterprise",
+              "governed"
+            ]
+          },
+          "learning": {
+            "mode": "supervised",
+            "minConfidence": 0.78,
+            "promoteAfter": 3,
+            "scopes": [
+              "agent",
+              "workspace"
+            ],
+            "reviewRequiredFor": [
+              "safety",
+              "procedure",
+              "external-action"
+            ]
+          },
+          "sandbox": {
+            "mode": "local",
+            "root": ".omega/workspace",
+            "network": "none",
+            "timeoutMs": 60000,
+            "inheritEnv": false,
+            "commandAllowlist": [
+              "node",
+              "python3"
+            ]
+          },
+          "guardrails": [
+            {
+              "id": "no-secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "severity": "block",
+              "builtin": "secrets"
+            },
+            {
+              "id": "approval-for-external-actions",
+              "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
+              "severity": "warn"
+            }
+          ],
+          "metadata": {
+            "omegaBuilderBrief": {
+              "source": "brief-compiler",
+              "brief": "Build a reliable local agent for Omega Agent.",
+              "category": "enterprise",
+              "signals": [
+                "governed"
+              ],
+              "tools": [
+                "night_medic_status",
+                "night_medic_scout",
+                "night_medic_recover",
+                "night_medic_run_one",
+                "night_medic_report"
+              ],
+              "guardrails": [
+                "no-secrets",
+                "approval-for-external-actions"
+              ]
+            },
+            "omegaInit": {
+              "source": "omega init",
+              "brief": "Build a reliable local agent for Omega Agent.",
+              "generatedAt": "2026-12-18T06:33:30.982Z",
+              "sandboxMode": "local"
+            },
+            "omegaSchemaVersion": "2026-05-25",
+            "omegaSchemaArtifactKind": "agent_spec"
+          }
+        }
+      }
+    },
+    {
+      "id": "approval",
+      "kind": "approval",
+      "label": "Policy approval",
+      "description": "Human or policy gate before final output reaches production.",
+      "config": {
+        "approvalId": "policy-approval",
+        "reason": "Review the draft before external action or publication.",
+        "required": true
+      }
+    },
+    {
+      "id": "final",
+      "kind": "output",
+      "label": "Final output",
+      "description": "Stable workflow result returned to callers.",
+      "config": {
+        "inputFrom": "nodes.agent"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-agent",
+      "source": "input",
+      "target": "agent",
+      "kind": "next"
+    },
+    {
+      "id": "agent-approval",
+      "source": "agent",
+      "target": "approval",
+      "kind": "next"
+    },
+    {
+      "id": "approval-final",
+      "source": "approval",
+      "target": "final",
+      "kind": "next"
+    }
+  ],
+  "metadata": {
+    "source": "omega-init",
+    "agentId": "omega-agent",
+    "modalities": [
+      "text"
+    ],
+    "tools": [
+      "night_medic_status",
+      "night_medic_scout",
+      "night_medic_recover",
+      "night_medic_run_one",
+      "night_medic_report"
+    ],
+    "skills": [
+      "approval-aware-execution"
+    ],
+    "handoffs": [
+      "human-reviewer"
+    ],
+    "briefSignals": [
+      "governed"
+    ],
+    "omegaSchemaVersion": "2026-05-25",
+    "omegaSchemaArtifactKind": "workflow"
+  }
+}
