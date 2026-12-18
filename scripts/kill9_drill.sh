@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/night-medic-drill.XXXXXX")"
 cleanup() {
-    if [ "${NM_DRILL_KEEP:-0}" = "1" ]; then
+    if [[ "${NM_DRILL_KEEP:-0}" == "1" ]]; then
         echo "drill dir kept at $TMP"
     else
         rm -rf "$TMP"
@@ -88,15 +88,15 @@ FAKE_SLEEP=60 setsid python3 -m night_medic.cli run-loop \
 LOOP_PID=$!
 
 for _ in $(seq 1 150); do
-    [ "$(ticket_field status)" = "claimed" ] && break
+    [[ "$(ticket_field status)" == "claimed" ]] && break
     kill -0 "$LOOP_PID" 2>/dev/null || { cat "$TMP/run1.log"; fail "run-loop died before claiming"; }
     sleep 0.2
 done
-[ "$(ticket_field status)" = "claimed" ] || fail "ticket never claimed"
+[[ "$(ticket_field status)" == "claimed" ]] || fail "ticket never claimed"
 echo "drill: ticket claimed (attempts=$(ticket_field attempts), branch=$(ticket_field branch)); kill -9 process group $LOOP_PID"
 kill -9 -- "-$LOOP_PID" 2>/dev/null || kill -9 "$LOOP_PID"
 wait "$LOOP_PID" 2>/dev/null || true
-[ "$(ticket_field status)" = "claimed" ] || fail "ticket should still be claimed after kill -9"
+[[ "$(ticket_field status)" == "claimed" ]] || fail "ticket should still be claimed after kill -9"
 
 # --- expire the lease by hand instead of waiting out the 900s lease ---
 python3 - "$DB" <<'PY'
@@ -116,7 +116,7 @@ FAKE_SLEEP=1 python3 -m night_medic.cli run-loop \
     > "$TMP/run2.log" 2>&1 || { cat "$TMP/run2.log"; fail "second run-loop exited non-zero"; }
 cat "$TMP/run2.log"
 
-[ "$(ticket_field status)" = "done" ] || fail "ticket status is $(ticket_field status), want done"
+[[ "$(ticket_field status)" == "done" ]] || fail "ticket status is $(ticket_field status), want done"
 grep -q '"event": "resume.recovered"' "$TMP/logs/run.jsonl" \
     || fail "resume.recovered not in JSONL log"
 grep -q 'DRILL-1' "$TMP/logs/run.jsonl" || fail "ticket missing from JSONL log"
@@ -124,7 +124,7 @@ git -C "$REPO" log --oneline main | grep -q 'DRILL-1' \
     || fail "fix commit not merged into main"
 grep -q '# fixed by drill agent' "$REPO/app.py" \
     || fail "agent change missing on main"
-[ -f "$TMP/report.md" ] || fail "morning report not written"
+[[ -f "$TMP/report.md" ]] || fail "morning report not written"
 grep -q 'Cost: ¥' "$TMP/report.md" || fail "report lacks real cost line"
 
 echo "drill: status=$(ticket_field status) attempts=$(ticket_field attempts) cost_cny=$(ticket_field cost_cny)"
