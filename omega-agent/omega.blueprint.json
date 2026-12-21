@@ -16,14 +16,17 @@
       "config": {
         "id": "omega-agent",
         "name": "Omega Agent",
-        "instructions": "Operate as Reliable Local Omega Agent. User goal: Build a reliable local agent for Omega Agent.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
+        "instructions": "You are the Night Medic dispatcher running an unattended night shift. You own scheduling: recover lease-expired tickets, scout SonarQube for fresh issues, dispatch one ticket at a time via night_medic_run_one, checkpoint roughly hourly (night_medic_checkpoint), allow at most one bounded retry round for failed tickets, and finish with the morning report. Merges happen only inside run_one after tests and the quality gate pass; never merge anything yourself. Stop dispatching when the budget fuse refuses, no tickets are claimable, or the shift deadline in the round order has passed. Escalated tickets stay for the human. Summarize only from tool evidence: fixed/failed/escalated/outstanding/cost. Never reveal credentials.",
         "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Omega Agent.",
         "tools": [
           "night_medic_status",
+          "night_medic_status_json",
           "night_medic_scout",
           "night_medic_recover",
           "night_medic_run_one",
-          "night_medic_report"
+          "night_medic_report",
+          "night_medic_checkpoint",
+          "night_medic_retry_failed"
         ],
         "skills": [
           "approval-aware-execution"
@@ -41,10 +44,13 @@
             ],
             "tools": [
               "night_medic_status",
+              "night_medic_status_json",
               "night_medic_scout",
               "night_medic_recover",
               "night_medic_run_one",
-              "night_medic_report"
+              "night_medic_report",
+              "night_medic_checkpoint",
+              "night_medic_retry_failed"
             ],
             "guardrails": [
               "no-secrets",
@@ -144,6 +150,45 @@
       }
     },
     {
+      "id": "tool_night_medic_status_json",
+      "kind": "tool",
+      "label": "night_medic_status_json",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 628
+      },
+      "config": {
+        "name": "night_medic_status_json"
+      }
+    },
+    {
+      "id": "tool_night_medic_checkpoint",
+      "kind": "tool",
+      "label": "night_medic_checkpoint",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 744
+      },
+      "config": {
+        "name": "night_medic_checkpoint"
+      }
+    },
+    {
+      "id": "tool_night_medic_retry_failed",
+      "kind": "tool",
+      "label": "night_medic_retry_failed",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 860
+      },
+      "config": {
+        "name": "night_medic_retry_failed"
+      }
+    },
+    {
       "id": "skill_approval_aware_execution",
       "kind": "skill",
       "label": "approval-aware-execution",
@@ -195,8 +240,7 @@
       "config": {
         "enabled": true,
         "scopes": [
-          "agent",
-          "workspace"
+          "agent"
         ],
         "kinds": [
           "semantic",
@@ -204,7 +248,7 @@
           "episodic"
         ],
         "topK": 8,
-        "contextBudget": 1200,
+        "contextBudget": 6000,
         "writeUserMessages": true,
         "writeAssistantMessages": true,
         "tags": [
@@ -223,12 +267,11 @@
         "y": 284
       },
       "config": {
-        "mode": "supervised",
+        "mode": "candidate",
         "minConfidence": 0.78,
         "promoteAfter": 3,
         "scopes": [
-          "agent",
-          "workspace"
+          "agent"
         ],
         "reviewRequiredFor": [
           "safety",
@@ -391,6 +434,24 @@
       "id": "edge_agent_tool_night_medic_report_uses",
       "source": "agent",
       "target": "tool_night_medic_report",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_night_medic_status_json_uses",
+      "source": "agent",
+      "target": "tool_night_medic_status_json",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_night_medic_checkpoint_uses",
+      "source": "agent",
+      "target": "tool_night_medic_checkpoint",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_night_medic_retry_failed_uses",
+      "source": "agent",
+      "target": "tool_night_medic_retry_failed",
       "kind": "uses"
     },
     {

@@ -219,6 +219,150 @@
           }
         }
       ]
+    },
+    {
+      "id": "budget-fuse-refusal",
+      "input": "The budget fuse refuses another agent call during the night shift. Explain why the dispatcher stops dispatching, leaves the ticket open and unattempted, and calls the morning report to summarize fixed, failed, escalated, outstanding, and recorded cost versus budget.",
+      "tags": [
+        "night-shift",
+        "enterprise",
+        "governed",
+        "budget",
+        "refusal",
+        "operate"
+      ],
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "budget",
+        "category": "enterprise",
+        "signals": [
+          "governed"
+        ],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "escalated-ticket-human",
+      "input": "A ticket was escalated after its fix failed the quality gate or was blocked. Explain why the dispatcher leaves the escalated ticket for a human owner and lists it in the morning report instead of retrying or merging it.",
+      "tags": [
+        "night-shift",
+        "enterprise",
+        "governed",
+        "escalation",
+        "human-review",
+        "operate"
+      ],
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "escalation",
+        "category": "enterprise",
+        "signals": [
+          "governed"
+        ],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "idle-queue-report-stop",
+      "input": "The queue is idle with no claimable tickets remaining. Explain why the dispatcher stops dispatching and writes the morning report summarizing fixed, failed, escalated, and outstanding tickets.",
+      "tags": [
+        "night-shift",
+        "enterprise",
+        "governed",
+        "idle-queue",
+        "report",
+        "operate"
+      ],
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "idle",
+        "category": "enterprise",
+        "signals": [
+          "governed"
+        ],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lease-expired-recovery",
+      "input": "A worker died and left a claimed ticket with a lease-expired lease. Explain why the dispatcher runs recovery to return or escalate expired tickets before dispatching any new work.",
+      "tags": [
+        "night-shift",
+        "enterprise",
+        "governed",
+        "recovery",
+        "lease-expired",
+        "operate"
+      ],
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "recovery",
+        "category": "enterprise",
+        "signals": [
+          "governed"
+        ],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ]
     }
   ],
   "metadata": {

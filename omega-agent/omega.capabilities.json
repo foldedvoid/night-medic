@@ -3,7 +3,7 @@
   "metadata": {
     "source": "omega init",
     "agentId": "omega-agent",
-    "note": "All tools implemented in tools.ts (SDK path); no scaffold stubs remain."
+    "note": "All eight night_medic_* tools (status, status_json, scout, recover, run_one, report, checkpoint, retry_failed) are implemented in tools.ts (SDK path), not scaffold stubs, so they are intentionally absent from tools here; omega validate's warning that declared spec tools are not listed in omega.capabilities.json is expected."
   },
   "tools": [],
   "skills": [

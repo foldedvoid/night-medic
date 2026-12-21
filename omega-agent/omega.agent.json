@@ -1,7 +1,7 @@
 {
   "id": "omega-agent",
   "name": "Night Medic Dispatcher",
-  "instructions": "You run the Night Medic night shift. Loop: night_medic_recover, night_medic_scout, then repeatedly night_medic_status + night_medic_run_one until no claimable tickets, the budget fuse refuses, or the shift deadline passes. Never merge anything yourself: merges happen only inside run_one after tests and the SonarQube quality gate pass. Escalated tickets are left for the human and listed in the morning report. Finish every shift with night_medic_report and summarize fixed/failed/escalated/cost from tool evidence only.",
+  "instructions": "You are the Night Medic dispatcher running an unattended night shift. You own scheduling: recover lease-expired tickets, scout SonarQube for fresh issues, dispatch one ticket at a time via night_medic_run_one, checkpoint roughly hourly (night_medic_checkpoint), allow at most one bounded retry round for failed tickets, and finish with the morning report. Merges happen only inside run_one after tests and the quality gate pass; never merge anything yourself. Stop dispatching when the budget fuse refuses, no tickets are claimable, or the shift deadline in the round order has passed. Escalated tickets stay for the human. Summarize only from tool evidence: fixed/failed/escalated/outstanding/cost. Never reveal credentials.",
   "model": "deepseek:deepseek-chat",
   "description": "Omega dispatcher for Night Medic: schedules SonarQube issue remediation by Tirion overnight.",
   "modalities": [
@@ -9,10 +9,13 @@
   ],
   "tools": [
     "night_medic_status",
+    "night_medic_status_json",
     "night_medic_scout",
     "night_medic_recover",
     "night_medic_run_one",
-    "night_medic_report"
+    "night_medic_report",
+    "night_medic_checkpoint",
+    "night_medic_retry_failed"
   ],
   "skills": [
     "approval-aware-execution"
@@ -41,8 +44,7 @@
   "memory": {
     "enabled": true,
     "scopes": [
-      "agent",
-      "workspace"
+      "agent"
     ],
     "kinds": [
       "semantic",
@@ -50,7 +52,7 @@
       "episodic"
     ],
     "topK": 8,
-    "contextBudget": 1200,
+    "contextBudget": 6000,
     "writeUserMessages": true,
     "writeAssistantMessages": true,
     "tags": [
@@ -59,12 +61,11 @@
     ]
   },
   "learning": {
-    "mode": "supervised",
+    "mode": "candidate",
     "minConfidence": 0.78,
     "promoteAfter": 3,
     "scopes": [
-      "agent",
-      "workspace"
+      "agent"
     ],
     "reviewRequiredFor": [
       "safety",
@@ -209,14 +210,14 @@
           "kind": "memory",
           "label": "Memory",
           "status": "compiled",
-          "detail": "enabled across agent, workspace"
+          "detail": "enabled across agent (in-process)"
         },
         {
           "nodeId": "learning",
           "kind": "learning",
           "label": "Learning",
           "status": "compiled",
-          "detail": "mode supervised"
+          "detail": "mode candidate"
         },
         {
           "nodeId": "sandbox",

@@ -25,15 +25,17 @@ omega workflow validate omega.workflow.json --json
 `omega run` executes the spec against the declarations in `omega.capabilities.json`; `npm start`
 runs the same agent through the SDK with the real implementations in `tools.ts`. Replace a stub in
 `tools.ts` and delete its entry from `omega.capabilities.json` to move a capability from declared
-to implemented.
+to implemented. All eight `night_medic_*` tools are implemented, so `omega.capabilities.json`
+intentionally declares `tools: []`; `omega validate` warns that they are undeclared, and that
+warning is expected.
 
 Model id: `deepseek:deepseek-chat` (spec on disk; needs `DEEPSEEK_API_KEY` for a real run).
 
 ## What Was Created
 
 - `omega.agent.json`: portable agent spec for `omega-agent`.
-- `omega.capabilities.json`: declares the skills the spec references. The five `night_medic_*` tools are real implementations in `tools.ts`, deliberately absent here (no scaffold stubs remain).
-- `omega.workflow.json`: executable workflow graph.
+- `omega.capabilities.json`: declares the skills the spec references and has `tools: []`. All eight `night_medic_*` tools (`night_medic_status`, `night_medic_status_json`, `night_medic_scout`, `night_medic_recover`, `night_medic_run_one`, `night_medic_report`, `night_medic_checkpoint`, `night_medic_retry_failed`) are real implementations in `tools.ts`, deliberately absent here (no scaffold stubs remain).
+- `omega.workflow.json`: executable workflow graph `input -> checkpoint -> agent -> retry -> approval -> final`, with checkpoint (`night_medic_checkpoint`) and bounded retry (`night_medic_retry_failed`) tool nodes matching `dispatch.ts`, and the full eight-tool `night_medic_*` list on the agent and metadata.
 - `omega.blueprint.json`: visual Builder graph.
 - `omega.eval.json`: first deterministic eval suite.
 - `omega.simulation.json`: first operator rehearsal.
@@ -86,11 +88,13 @@ Score: 91%
 
 ## Night Medic dispatch (real tools)
 
-`tools.ts` implements five real tools (`night_medic_status/scout/recover/run_one/report`)
-that invoke the Python loop in the repo root; Omega owns scheduling, Tirion fixes,
+`tools.ts` implements eight real tools (`night_medic_status`, `night_medic_status_json`,
+`night_medic_scout`, `night_medic_recover`, `night_medic_run_one`, `night_medic_report`,
+`night_medic_checkpoint`, `night_medic_retry_failed`) that invoke the Python loop in the repo root; Omega owns scheduling, Tirion fixes,
 merges happen only after tests + SonarQube quality gate pass. `omega validate` warns
-the tools are not declared in `omega.capabilities.json` — they are implemented, not
-stubbed, so they are deliberately absent there.
+that the declared spec tools, including `night_medic_checkpoint` and `night_medic_retry_failed`,
+are not declared in `omega.capabilities.json` — they are implemented, not stubbed, so by
+convention they are deliberately absent there and the warning is expected.
 
 Honest run modes — do not confuse them:
 
@@ -103,3 +107,46 @@ Honest run modes — do not confuse them:
   and feeds the agent the real night-shift order. It proves spec/tool/skill
   wiring loads; echo never calls tools, so no shift is dispatched and nothing
   is fixed or merged.
+
+## Night-shift dispatch (Omega schedules, Tirion fixes)
+
+`dispatch.ts` is the unattended shift runner: Omega (DeepSeek via omega-core)
+owns scheduling decisions each round -- checkpoint (recover + Sonar scout +
+status + report), dispatch one ticket via `night_medic_run_one`, one bounded
+retry round for failures, final morning report. `omega.workflow.json` mirrors
+that graph as `input -> checkpoint -> agent -> retry -> approval -> final`,
+using tool nodes for `night_medic_checkpoint` and `night_medic_retry_failed`. Deterministic guardrails in
+`dispatch.ts` enforce only the shift deadline, budget cap, progress
+verification and restart resume (state in `logs/night-shift-state.json`,
+JSONL evidence in `logs/night-shift.jsonl`); merges happen only inside
+`run_one` behind tests + quality gate.
+
+```bash
+DEEPSEEK_API_KEY=... npx tsx dispatch.ts --hours 6.25   # full shift
+DEEPSEEK_API_KEY=... npx tsx dispatch.ts --once         # one pilot round
+```
+
+## Spec policy vs dispatch reality
+
+`dispatch.ts` runs `OmegaRuntime` round by round with its default in-process
+`InMemoryMemoryStore` and `InMemoryLearningStore`; it does not register a durable
+store or a review step. The spec is aligned to that reality and to a default
+6-hour (6.25h launcher) shift:
+
+- **Memory**: only the `agent` scope is kept. Automatic conversation writes pick
+the `agent` scope from the declared scopes, so the old `workspace` scope was
+never written by dispatch; one agent scope is shared across rounds of the same
+dispatch process and is lost on restart/watchdog resume. `contextBudget` is
+raised from 1200 to 6000 tokens (roughly 1000 per shift hour) so hourly
+checkpoint evidence recalled from memory is not truncated during a 6-hour
+shift, while `topK` stays at 8.
+- **Learning**: mode is `candidate`, not `supervised`, because the unattended
+night shift has no reviewer or promotion step; captured lessons stay
+unpromoted candidates for a human to review after the shift (and, like memory,
+are process-local unless a durable store is wired in). `minConfidence` 0.78,
+`promoteAfter` 3, and the safety/procedure/external-action review classes are
+unchanged, and the `agent` scope matches memory.
+- **Handoff**: `human-reviewer` and its `handoffPolicies` remain declared for
+contract/blueprint validation, but `dispatch.ts` never calls the Omega runtime
+handoff route. Real escalation is owned by the Python ledger inside
+`night_medic_run_one` (`escalated` tickets) and the morning report.

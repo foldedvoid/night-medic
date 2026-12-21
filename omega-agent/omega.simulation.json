@@ -156,6 +156,138 @@
           }
         }
       ]
+    },
+    {
+      "id": "shift-checkpoint",
+      "input": "At the start of the night shift, checkpoint the ledger state before dispatching any ticket. Explain what is recorded so a later failure can resume safely.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "checkpoint",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
+    },
+    {
+      "id": "shift-dispatch",
+      "input": "Dispatch the next claimable ticket for the shift. Explain how the lease is claimed and what evidence the worker must return.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "dispatch",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
+    },
+    {
+      "id": "shift-failure",
+      "input": "A dispatched ticket fails its fix attempt or quality gate during the shift. Explain how the failure is recorded and kept visible without merging broken work.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "failure",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
+    },
+    {
+      "id": "shift-retry",
+      "input": "The failed ticket is eligible for one bounded retry. Explain why the dispatcher retries it once, what attempt count is enforced, and when it escalates instead of retrying again.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "retry",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
+    },
+    {
+      "id": "shift-budget-stop",
+      "input": "The shift reaches its budget cap and the budget fuse refuses another agent call. Explain why dispatch stops and which work remains unattempted.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "budget",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
+    },
+    {
+      "id": "shift-report",
+      "input": "At the end of the shift, call the morning report to summarize fixed, failed, escalated, and outstanding tickets plus recorded cost versus budget.",
+      "metadata": {
+        "source": "omega.builder.first-run",
+        "lifecycleStage": "operate",
+        "proofKind": "report",
+        "category": "enterprise",
+        "signals": ["governed"],
+        "toolCount": 3,
+        "guardrailCount": 2,
+        "workflowNodeCount": 4,
+        "modalityCount": 1
+      },
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {"all": ["Echo:"]}
+        }
+      ]
     }
   ],
   "metadata": {
