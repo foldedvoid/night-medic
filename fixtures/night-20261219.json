@@ -1,0 +1,994 @@
+{
+ "issues": [
+  {
+   "id": "NM-101",
+   "title": "Fixer sweeps unrelated dirty files into the fix commit (git add -A, no clean-tree precondition)",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/safety",
+   "severity": "CRITICAL",
+   "message": "fix_next claims a ticket and later runs git add -A, so any pre-existing dirty or untracked files in the repo are swept into the fix commit, and a dirty tree can also block the gate merge checkout (this already killed ticket NM-1). Add a clean-tree precondition before the budget reserve is charged: if git status --porcelain is non-empty before the agent runs, fail with reason dirty_tree, charge nothing, and leave the tree untouched. Keep the reused-commit path working. Add tests with a temp repo that is dirty before the agent runs. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-102",
+   "title": "Failed fix leaves agent edits in the tree and pollutes the next ticket",
+   "file": "night_medic/fixer.py",
+   "line": 184,
+   "rule": "backlog/safety",
+   "severity": "CRITICAL",
+   "message": "When the agent fails or tests fail, fail() only checks out the base branch; the agent's uncommitted edits stay in the working tree and leak into the next ticket (or block checkout). Before returning to base, stash the agent's changes under a named stash night-medic-failed-<ticket>-<ts> (including untracked files), log a fixer.stashed event, and never silently discard work. If stashing fails, log it and still attempt checkout. Add tests: fake agent edits a file then exits non-zero; tree must be clean on base afterwards and the stash must exist. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-103",
+   "title": "JSONL log path is cwd-relative with no override (NM_LOG_PATH)",
+   "file": "night_medic/cli.py",
+   "line": 15,
+   "rule": "backlog/observability",
+   "severity": "MAJOR",
+   "message": "LOG_PATH is hardcoded to logs/run.jsonl relative to the current working directory, so invoking the CLI from another directory scatters logs and can put the log inside the target repo where it blocks checkouts. Support NM_LOG_PATH env override (absolute or relative), keep the current default for compatibility (the kill-9 drill relies on it), and create parent dirs. Add tests for override and default. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-104",
+   "title": "Scout fetches severity but the ledger drops it; claim order is lexicographic by id",
+   "file": "night_medic/ledger.py",
+   "line": 70,
+   "rule": "backlog/scheduling",
+   "severity": "MAJOR",
+   "message": "scout._normalize returns severity but cli.cmd_scout never stores it and the tickets table has no severity column; claim_next orders by id only, so NM-10 is claimed before NM-2 and a BLOCKER waits behind trivia. Add a severity column with migration for existing DBs, store it from scout (fixture and Sonar), and order claims by severity rank (BLOCKER>CRITICAL>MAJOR>MINOR>INFO, unknown last) then id. Keep add_ticket backward compatible. Add migration and ordering tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-105",
+   "title": "Re-scout never refreshes an open ticket and Sonar titles are just rule ids",
+   "file": "night_medic/scout.py",
+   "line": 26,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "_normalize sets title to the rule id when Sonar gives no title, and add_ticket INSERT OR IGNORE means a re-scouted open ticket keeps stale title/message/line forever. Use the first line of the Sonar message (truncated) as title when no explicit title exists, and refresh title/file/line/message/rule/severity on re-scout only while the ticket is still open (never resurrect done/failed/escalated). Add tests for both. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-106",
+   "title": "Agent prompt lacks guardrails and acceptance criteria",
+   "file": "night_medic/fixer.py",
+   "line": 76,
+   "rule": "backlog/agent",
+   "severity": "MAJOR",
+   "message": "build_prompt only forwards ticket fields. The headless agent is not told to keep the change minimal, run the test suite, avoid weakening tests, avoid touching logs/db/reports, or that Night Medic commits for it (partly present). Extend the prompt with explicit constraints and acceptance criteria, including the test command. Add a test asserting the key constraints appear in the prompt. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-107",
+   "title": "Agent can pass the gate by only editing tests",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "Nothing stops a fix that only modifies tests/ to make the suite pass. After the agent runs, inspect the diff: if changed files are exclusively under tests/ (or sample_target/test_*.py), fail with reason tests_only_change; if tests changed alongside source, allow it but log fixer.tests_touched with the file list for the morning report. Add tests with fake agents for both cases. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-108",
+   "title": "Quality gate requires a token even though SonarCloud public projects answer tokenless",
+   "file": "night_medic/gatekeeper.py",
+   "line": 41,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "quality_gate_status returns NONE without SONAR_TOKEN, so merges always block (or need NM_ALLOW_NO_GATE=1) even though GET /api/qualitygates/project_status for a public SonarCloud project returns the real status without auth (verified against foldedvoid_night-medic: status OK). When a project key is given, query the API tokenless if no token is set; still fail closed: only OK merges, NONE/UNKNOWN/ERROR block, network errors block. Keep NM_ALLOW_NO_GATE semantics. Update README known-limitation wording honestly (still last-analysis-of-main, not the fix branch). Mock urlopen in tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-109",
+   "title": "Transient Sonar HTTP errors escalate good fixes (no retry in gate check)",
+   "file": "night_medic/gatekeeper.py",
+   "line": 41,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "A single URLError/5xx while polling project_status propagates and gate_and_merge escalates a good fix. Retry transient failures (URLError, HTTP 429/5xx) up to 3 attempts with short backoff inside quality_gate_status; 4xx other than 429 fails immediately. Make sleep injectable for tests. Add tests with a flaky fake urlopen. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-110",
+   "title": "Scout has no retry or rate-limit handling against the Sonar API",
+   "file": "night_medic/scout.py",
+   "line": 55,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "_fetch_page does one urlopen; a 429 or transient 5xx kills the whole scout. Add bounded retries with backoff honoring Retry-After when present (capped), injectable sleep for tests, and keep pagination semantics. Add tests: first page 429 then success; persistent 500 raises after retries. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-111",
+   "title": "Agent timeout kills only the direct child; grandchildren can linger and keep editing",
+   "file": "night_medic/fixer.py",
+   "line": 90,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "invoke_agent uses subprocess.run(timeout=900); on timeout only the tirion process is killed, its children may survive and keep modifying the tree during the next ticket. Run the agent in its own session/process group and kill the whole group on timeout. Also make the timeout configurable via NM_AGENT_TIMEOUT_SECONDS with fail-closed parsing like budget.py. Add a test with a fake agent that spawns a child writing a file after a delay; after timeout the file must not appear. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-112",
+   "title": "Budget status hides remaining headroom and reserve>cap misconfiguration",
+   "file": "night_medic/budget.py",
+   "line": 56,
+   "rule": "backlog/budget",
+   "severity": "MAJOR",
+   "message": "status prints spent/cap but not remaining calls, and NM_TICKET_RESERVE_CNY larger than the cap makes can_afford permanently false with a confusing budget_exhausted at zero spend. Add budget.remaining_cny() and affordable_calls(), surface them in cli status, and raise a clear ValueError when reserve exceeds cap. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-113",
+   "title": "run-loop accepts nonsensical limits (negative hours/tickets/attempts)",
+   "file": "night_medic/cli.py",
+   "line": 204,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "--max-tickets, --max-hours and --max-attempts are not validated; negative or zero values produce confusing immediate stops. Validate in cmd_run_loop (and recover max-attempts): positive tickets/hours, attempts>=1, otherwise exit 2 with a clear message. Add CLI tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-114",
+   "title": "No way to retry failed tickets without hand-editing SQLite",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/scheduling",
+   "severity": "MAJOR",
+   "message": "Failed is terminal; an overnight supervisor that wants one bounded retry round must edit the DB by hand. Add ledger.retry_failed(db, limit=None, include_escalated=False) resetting failed tickets to open (attempts preserved, note appended with retry marker, lease cleared) and a retry-failed CLI subcommand with --limit and --include-escalated. Add tests: done tickets untouched, escalated only with flag, limit honored. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-115",
+   "title": "Morning report omits attempts, per-ticket cost and branch",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "The report tables show id/title/file/status only, so a human cannot audit what each fix cost or which branch holds an escalated fix. Add Attempts, Cost and Branch columns to all sections and a totals line (sum of attempts, sum of cost). Keep pipe escaping. Update/extend report tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-116",
+   "title": "Morning report is markdown-only; add a single-file HTML report",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Add chronicler.write_html_report producing one self-contained HTML file (inline CSS, no external assets, all ticket fields HTML-escaped) with summary cards and fixed/failed/escalated/outstanding tables. CLI report gains --html PATH; run-loop writes reports/morning-report.html alongside the markdown. Add tests including escaping of a malicious title. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-117",
+   "title": "status output is human-only; Omega needs machine-readable state",
+   "file": "night_medic/cli.py",
+   "line": 129,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add status --json emitting one JSON object: counts per status, spent_cny, cap_cny, reserve_cny, remaining_cny, open ticket ids. Human output unchanged without the flag. Add tests parsing the JSON. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-118",
+   "title": "Ledger has no created/claimed/finished timestamps for audit or duration",
+   "file": "night_medic/ledger.py",
+   "line": 43,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Only updated_at exists, so the report cannot show when a ticket was created, claimed or finished, or how long the shift actually worked per ticket. Add created_at, claimed_at, finished_at columns with migration (backfill created_at from updated_at), set them in add/claim/finish paths, and show shift window in the morning report summary. Add migration and lifecycle tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-119",
+   "title": "One failed test run kills the ticket; agent never sees the failure output",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/agent",
+   "severity": "MAJOR",
+   "message": "If tests fail after the agent edit, the ticket is marked failed immediately. Add a bounded feedback retry: NM_FIX_RETRIES (default 1, fail-closed parsing, 0 disables) extra agent invocations whose prompt appends the failing test output (truncated) and asks for a correction; each extra call checks can_afford and pre-deducts the reserve like the first. Log fixer.retry events. Add tests with a fake agent that fixes on the second call, and one that never fixes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-120",
+   "title": "Merged fix branches accumulate forever",
+   "file": "night_medic/gatekeeper.py",
+   "line": 95,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "After a successful merge the fix/<id> branch is left behind; dozens of stale branches pile up over a night. Delete the branch after merge_to_main succeeds (git branch -d), log gate.branch_deleted, and keep it when merge fails or the ticket escalates. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-121",
+   "title": "Fixer treats another ticket's fix branch as the base branch",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "base is taken from the current branch unless it equals this ticket's branch; if a crash left HEAD on fix/NM-9 and the next ticket is NM-10, NM-10's fix merges into fix/NM-9. If the current branch matches fix/* and is not this ticket's branch, fall back to the default base (main/master). Add a test starting HEAD on a foreign fix branch. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-122",
+   "title": "run_tests discovery can descend into node_modules and vendor trees",
+   "file": "night_medic/fixer.py",
+   "line": 45,
+   "rule": "backlog/tests",
+   "severity": "MAJOR",
+   "message": "The unittest fallback rglobs test_*.py across the repo excluding only dot-directories, so omega-agent/node_modules or a .venv with test files becomes a test root. Exclude node_modules, .venv, venv, __pycache__, dist, build and omega-agent. Also honor NM_TEST_TIMEOUT_SECONDS (fail-closed parsing) instead of the hardcoded 600. Add tests with a fake node_modules/test_x.py that must not run. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-123",
+   "title": "Ledger connections use rollback journal and no status index",
+   "file": "night_medic/ledger.py",
+   "line": 43,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Every _connect re-runs schema+migrations with default journal mode; concurrent status reads during a claim can hit database-is-locked. Enable WAL, set busy_timeout, and add an index on (status, lease_until). Keep behavior identical. Add a test asserting journal_mode=wal and the index exists. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-124",
+   "title": "Heartbeat lease-renewal failures are silently swallowed",
+   "file": "night_medic/fixer.py",
+   "line": 144,
+   "rule": "backlog/observability",
+   "severity": "MAJOR",
+   "message": "_Heartbeat._loop catches all exceptions and passes; if every renewal fails the lease expires mid-run and the ticket is reclaimed under the agent, with no trace. Count consecutive failures, invoke an optional on_error callback (fixer logs fixer.heartbeat_failed), and reset the counter on success. Add tests with a failing renew function. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-125",
+   "title": "JSONL log grows unbounded and is not fsynced",
+   "file": "night_medic/cli.py",
+   "line": 19,
+   "rule": "backlog/observability",
+   "severity": "MAJOR",
+   "message": "log_event appends without fsync (a kill -9 can lose the last events that prove the shift) and the file grows forever. fsync after each append and rotate to run.jsonl.1 when the file exceeds NM_LOG_MAX_BYTES (default 5MB, fail-closed parsing). Add tests with a tiny cap. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-126",
+   "title": "Scout cannot filter by severity or issue type",
+   "file": "night_medic/scout.py",
+   "line": 68,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "fetch_issues hardcodes types=CODE_SMELL,BUG,VULNERABILITY and takes every severity. Add --min-severity and --types CLI options (and fetch_issues params) filtering client-side by severity rank so fixture mode filters too. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-127",
+   "title": "Recorded cost is only the flat reserve; actual agent cost is never reconciled",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/budget",
+   "severity": "MAJOR",
+   "message": "budget.py deliberately overstates spend via the reserve, but nothing records actual cost when the agent reports it, so the morning report cannot show recorded-vs-actual. If agent stdout contains a line NM_COST_CNY=<float>, parse it, store it in a new actual_cost_cny column (migration), and show both totals in the report; absence keeps current behavior. Add tests with a fake agent printing the marker. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-128",
+   "title": "Morning report overwrites history; no dated archive",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "write_report always overwrites the same path, losing previous nights. Also write a dated archive copy reports/YYYY-MM-DD-morning-report.md next to the target (same directory), and mention the archive path in the report footer. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-129",
+   "title": "run-loop writes no checkpoint until it stops; a crash loses the night's summary",
+   "file": "night_medic/cli.py",
+   "line": 204,
+   "rule": "backlog/observability",
+   "severity": "MAJOR",
+   "message": "cmd_run_loop only reports at the end. Write a checkpoint report every NM_CHECKPOINT_MINUTES (default 60, 0 disables, fail-closed parsing) and log loop.checkpoint with processed/merged/spent. Make the clock injectable or factor the due-check for tests. Add a test simulating elapsed time. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-130",
+   "title": "Fix commits carry no rule/file context in the message body",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/agent",
+   "severity": "MAJOR",
+   "message": "Commit subject is 'fix: <title> (<id>)' with no body, so git log alone cannot audit what was fixed or why. Add a body with ticket id, rule, file:line and the issue message (wrapped/truncated). Add a test reading the commit message from a temp repo. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-131",
+   "title": "Merge-conflict escalation note does not name the conflicted files",
+   "file": "night_medic/gatekeeper.py",
+   "line": 95,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "merge_to_main aborts and returns raw git output; the escalated ticket note is a wall of text without the conflicted paths. Capture conflicted files (git diff --name-only --diff-filter=U) before aborting and include them in the returned detail and gate log event. Add a conflict test asserting the file name appears. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-132",
+   "title": "run-one cannot set max attempts; only loop/recover expose it",
+   "file": "night_medic/cli.py",
+   "line": 258,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "claim_next escalation threshold is fixed at the fixer default for run-one because --max-attempts is only wired into run-loop/recover. Add --max-attempts to run-one options and thread it through fixer.fix_next to claim_next. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-133",
+   "title": "sample_target lacks type hints, docstrings and edge-case tests",
+   "file": "sample_target/calc.py",
+   "line": 1,
+   "rule": "backlog/sample",
+   "severity": "MAJOR",
+   "message": "The sample target is the demo surface: add type hints and docstrings to add_item/total/safe_divide, define behavior for empty total and division by zero explicitly, and extend sample_target/test_calc.py with edge cases (empty, generator input, zero division, list identity). Keep the deliberate-smell history intact in comments. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-134",
+   "title": "README lacks architecture diagram and night-shift runbook",
+   "file": "README.md",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Add a mermaid architecture diagram (Omega dispatcher -> ledger -> Tirion fixer -> tests/Sonar gate -> merge -> morning report), a night-shift runbook section (seed pool, pilot, launch, watchdog, morning checks), and an env-var table covering every NM_* variable the code actually reads (grep the code; do not invent). Keep claims honest about the gate limitation. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-135",
+   "title": "Package has no pyproject or python -m night_medic entry point",
+   "file": "night_medic/__init__.py",
+   "line": 1,
+   "rule": "backlog/packaging",
+   "severity": "MAJOR",
+   "message": "Add pyproject.toml (setuptools, stdlib-only runtime, console script night-medic = night_medic.cli:main) and night_medic/__main__.py delegating to cli.main, so python3 -m night_medic status works. Add a test invoking the module entry with --help/status on a temp DB. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-136",
+   "title": "Omega tools inherit the full process environment (secret leakage into subprocesses)",
+   "file": "omega-agent/tools.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "tools.ts passes env: process.env to the Python CLI, leaking every secret in the dispatcher environment into subprocesses. Pass an allowlisted env instead (PATH, HOME, NM_*, TIRION_CMD, SONAR_PROJECT_KEY, DEEPSEEK_API_KEY, TIRION_DEEPSEEK_KEY) and add a night_medic_status_json tool wrapping `status --json` if that flag exists, degrading gracefully if not. npm run typecheck must pass. Do not rename or remove existing tools (checkpoint/retry tools included). Acceptance: smallest safe change, typecheck green, full Python suite green, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-137",
+   "title": "Omega eval suite has no cases for budget refusal, escalation or idle queue",
+   "file": "omega-agent/omega.eval.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extend omega.eval.json with deterministic eval cases: budget fuse refuses -> dispatcher stops and reports; escalated ticket -> left for human and listed; idle queue -> report and stop; lease-expired ticket -> recover before dispatch. Match the existing schema exactly and keep JSON valid. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-138",
+   "title": "Escalated report section gives no next-step guidance per failure reason",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Escalated tickets show only the raw note. Map known reasons (merge_failed, quality_gate_failed, gate_not_configured, lease expired) to a one-line human next step in the escalated table, defaulting to 'inspect branch and note'. Add tests for mapping and fallback. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-139",
+   "title": "No config file support; every knob is an env var",
+   "file": "night_medic/budget.py",
+   "line": 27,
+   "rule": "backlog/config",
+   "severity": "MAJOR",
+   "message": "Add optional night-medic.toml config (stdlib tomllib, Python 3.11+ with graceful fallback) for budget cap/reserve, agent timeout and checkpoint minutes. Precedence: env > config file > default; invalid values fail closed like budget.py. Document in README env table. Add tests with temp config files. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-140",
+   "title": "Scout only speaks Sonar; add ruff JSON import",
+   "file": "night_medic/scout.py",
+   "line": 68,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "Add scout --ruff-file PATH importing `ruff check --output-format json` output: map code->rule, filename->file, location.row->line, message->title/message, stable id from file+code+row hash. Fixture/Sonar paths unchanged. Add tests with a sample ruff JSON payload. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-141",
+   "title": "No generic issue import for non-Sonar sources",
+   "file": "night_medic/scout.py",
+   "line": 68,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "Add scout --jsonl-file PATH importing one JSON object per line (id/title/file/line/message/rule/severity), skipping blank lines and reporting malformed lines with line numbers instead of crashing. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-142",
+   "title": "Ledger has no backup/export; a corrupted DB loses the night",
+   "file": "night_medic/ledger.py",
+   "line": 43,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Add export/import: cli export --out tickets.json dumps all tickets; cli import --in tickets.json restores into a DB preserving status/attempts/cost (idempotent by id, never downgrade done). Add round-trip tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-143",
+   "title": "Morning report has no shift timeline",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Parse logs/run.jsonl (path configurable) and add a Timeline section: events bucketed by hour with claimed/merged/failed counts. Missing/corrupt log degrades to a note, never crashes the report. Add tests with a synthetic JSONL. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-144",
+   "title": "Report cost is a single number; add per-ticket cost breakdown",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Add a Cost section listing tickets by recorded cost descending with an ASCII bar, plus reserve-vs-actual note. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-145",
+   "title": "No doctor command to preflight a night shift",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add cli doctor: checks git present, repo is a git worktree, DB writable, budget env valid, tirion command resolvable on PATH, Sonar project reachable (short timeout, tokenless). Print PASS/WARN/FAIL per check, exit 1 only on FAIL. Add tests mocking the network check. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-146",
+   "title": "Agent stdout/stderr is discarded except a 2000-char failure tail",
+   "file": "night_medic/fixer.py",
+   "line": 90,
+   "rule": "backlog/observability",
+   "severity": "MAJOR",
+   "message": "Persist full agent output per ticket to logs/agent-<ticket>.log (created under NM_LOG_PATH's directory when set), log fixer.agent_log with the path, and cap file size by truncating the middle. Add tests with a fake agent printing known text. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-147",
+   "title": "Gate merge records no Sonar measures snapshot",
+   "file": "night_medic/gatekeeper.py",
+   "line": 113,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "On gate green, fetch tokenless Sonar measures (coverage, bugs, vulnerabilities, code_smells) for the project and include them in the gate.green log event; fetch failure logs a warning and does not block the merge. Mock urlopen in tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-148",
+   "title": "No manual priority override for urgent tickets",
+   "file": "night_medic/ledger.py",
+   "line": 70,
+   "rule": "backlog/scheduling",
+   "severity": "MAJOR",
+   "message": "Add priority column (migration, default 0) claimed before severity ordering, plus cli prioritize <id> <level>. Add ordering tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-149",
+   "title": "No list command to inspect the queue without sqlite3",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add cli list [--status X] [--severity Y] printing an aligned table id/status/severity/file/title. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-150",
+   "title": "Fix branch is created from current HEAD, not explicitly from base",
+   "file": "night_medic/fixer.py",
+   "line": 114,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "_checkout_fix_branch creates the branch from whatever HEAD is; if HEAD is a stale fix branch the new fix inherits wrong history. Create new fix branches explicitly from the resolved base branch. Keep reuse of existing branches. Add a test starting from a foreign branch. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-151",
+   "title": "Recovery stashes are invisible in the morning report",
+   "file": "night_medic/cli.py",
+   "line": 55,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "List night-medic-recovery-* and night-medic-failed-* stashes (git stash list) in the morning report Escalated section footer so a human can inspect rescued work. Chronicler needs the repo path; thread it through with a default. Add tests with a temp repo containing a named stash. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-152",
+   "title": "Budget spend cannot be windowed by date",
+   "file": "night_medic/budget.py",
+   "line": 52,
+   "rule": "backlog/budget",
+   "severity": "MAJOR",
+   "message": "Add ledger.spent_since(db, epoch) summing cost of tickets updated since a timestamp and cli status --since YYYY-MM-DD showing windowed spend. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-153",
+   "title": "Omega workflow graph lacks checkpoint/retry nodes",
+   "file": "omega-agent/omega.workflow.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extend omega.workflow.json with checkpoint and retry nodes/edges matching dispatch.ts behavior and the full tool list, keeping the existing schema shape and valid JSON. Update omega-agent/README workflow description. No Python changes; typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-154",
+   "title": "Omega blueprint tool list is stale",
+   "file": "omega-agent/omega.blueprint.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Sync omega.blueprint.json tools/instructions with omega.agent.json (checkpoint/retry tools, dispatcher instructions), valid JSON, no other changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-155",
+   "title": "Dispatch writes no structured shift summary artifact",
+   "file": "omega-agent/dispatch.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "At shift end (and on fatal), dispatch.ts writes logs/shift-summary.json: startedAt, deadline, rounds, checkpoints, gateMode, final counts and spend. Typecheck must pass; do not change round logic. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-156",
+   "title": "Omega tool timeout is hardcoded at 20 minutes",
+   "file": "omega-agent/tools.ts",
+   "line": 14,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Make the nightMedic tool timeout configurable via NM_TOOL_TIMEOUT_MINUTES (default 20, invalid values fall back with a console warning). Typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-157",
+   "title": "sample_target is too trivial to demo the loop convincingly",
+   "file": "sample_target/calc.py",
+   "line": 1,
+   "rule": "backlog/sample",
+   "severity": "MAJOR",
+   "message": "Grow sample_target into a tiny package: calc.py plus stats.py (mean/median/mode with edge cases) and a __main__ demo, with unit tests for each function. Keep existing calc behavior and tests passing. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-158",
+   "title": "Ledger claim atomicity has no concurrency test",
+   "file": "tests/test_ledger.py",
+   "line": 1,
+   "rule": "backlog/tests",
+   "severity": "MAJOR",
+   "message": "Add a threaded test: 8 threads claim_next on a one-ticket DB, exactly one wins, attempts increments once. Repeat-safe (no sleeps for synchronization; use a barrier). Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-159",
+   "title": "No end-to-end fixer+gatekeeper integration test in a temp repo",
+   "file": "tests/test_resilience.py",
+   "line": 1,
+   "rule": "backlog/tests",
+   "severity": "MAJOR",
+   "message": "Add an integration test driving cli run-one in a temp git repo with a fake agent: scout fixture -> claim -> fix -> tests -> gate (NM_ALLOW_NO_GATE=1) -> merge -> done, asserting branch merged and report contains the ticket. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-160",
+   "title": "Repo lacks contribution and issue templates",
+   "file": "README.md",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Add CONTRIBUTING.md (dev setup, test commands, ticket conventions) and .github/ISSUE_TEMPLATE/bug_report.md + feature_request.md. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-161",
+   "title": "Sonar project config does not exclude fixtures/reports or pin Python version",
+   "file": "sonar-project.properties",
+   "line": 1,
+   "rule": "backlog/sonar",
+   "severity": "MAJOR",
+   "message": "Tighten sonar-project.properties: exclude fixtures/**, reports/**, omega-agent/** (already), set sonar.python.version=3.12, keep sources/tests/coverage paths correct. Verify the file parses as properties; no code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-162",
+   "title": "CI has no standalone test job; Sonar job is the only gate",
+   "file": ".github/workflows/sonar.yml",
+   "line": 1,
+   "rule": "backlog/ci",
+   "severity": "MAJOR",
+   "message": "Add a tests job to the workflow (or a separate ci.yml) running the unittest suites on push/PR with pip cache, independent of Sonar secrets. Keep the Sonar job unchanged. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-163",
+   "title": "CLI has no --version",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add --version printing night_medic.__version__ and include version in status --json if present. Add a test. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-164",
+   "title": "Ledger DB never vacuumed; no maintenance command",
+   "file": "night_medic/ledger.py",
+   "line": 43,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Add cli vacuum running VACUUM+ANALYZE and reporting DB size before/after. Add a test on a temp DB. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-165",
+   "title": "Report cannot diff against the previous night",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "When a dated archive from a previous day exists, add a Delta section (fixed/failed/escalated/cost change vs previous archive's summary). Parse defensively; absence is fine. Add tests with two synthetic archives. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-166",
+   "title": "Scout cannot target a Sonar branch",
+   "file": "night_medic/scout.py",
+   "line": 55,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "Add --branch option threaded to the Sonar issues API (branch param) and gate project_status. Default unchanged. Mock urlopen and assert the query string in tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-167",
+   "title": "Gate polling uses fixed interval; add backoff with jitter",
+   "file": "night_medic/gatekeeper.py",
+   "line": 60,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "Poll quality gate with exponential backoff capped at 60s plus small jitter, still honoring overall timeout; sleep/now/random injectable for deterministic tests. Add tests asserting the sleep schedule shape. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-168",
+   "title": "Agent prompt lacks recent repo context",
+   "file": "night_medic/fixer.py",
+   "line": 76,
+   "rule": "backlog/agent",
+   "severity": "MAJOR",
+   "message": "Append the last 5 commit subjects of the base branch to the agent prompt as context (best-effort; failure to read git log must not fail the fix). Add a prompt test with a temp repo. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-169",
+   "title": "Flat reserve ignores ticket severity",
+   "file": "night_medic/budget.py",
+   "line": 47,
+   "rule": "backlog/budget",
+   "severity": "MAJOR",
+   "message": "Scale the pre-deducted reserve by severity when the ticket carries one (BLOCKER/CRITICAL x2, MAJOR x1, MINOR/INFO x0.5) with NM_RESERVE_SEVERITY_SCALE=0 to disable. can_afford must use the same scaled amount for the next claimable ticket or stay conservative. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-170",
+   "title": "run-loop has no graceful stop-file",
+   "file": "night_medic/cli.py",
+   "line": 204,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "If logs/STOP (or NM_STOP_FILE) appears, run-loop finishes the current ticket, writes the report and exits with reason stop_file. Add a test creating the stop file before the loop starts. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-171",
+   "title": "Dispatch ignores operator stop requests",
+   "file": "omega-agent/dispatch.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "dispatch.ts checks for logs/STOP before each round; when present it runs one final checkpoint/report round, logs shift.stop_file and exits cleanly. Typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-172",
+   "title": "Omega simulation has no operator rehearsal for a full shift",
+   "file": "omega-agent/omega.simulation.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extend omega.simulation.json with a full-shift rehearsal scenario (checkpoint, dispatch, failure, retry, budget stop, report) matching the existing schema. Valid JSON only. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-173",
+   "title": "README lacks a 3-minute demo walkthrough",
+   "file": "README.md",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Add a Demo section: exact commands to seed a fixture ticket, run one pilot, trigger the kill-9 drill, and read the morning report, with expected outputs. Verify every command exists. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-174",
+   "title": "Tickets cannot declare dependencies",
+   "file": "night_medic/ledger.py",
+   "line": 70,
+   "rule": "backlog/scheduling",
+   "severity": "MAJOR",
+   "message": "Add blocked_by column (migration) and claim_next skips tickets whose blocker is not done; cli add-ticket --blocked-by and scout fixture support. Add tests: blocked ticket not claimed until blocker done. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-175",
+   "title": "No manual add-ticket command",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add cli add-ticket --id --title [--file --line --message --rule --severity] inserting an open ticket, erroring clearly on duplicate id. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-176",
+   "title": "Agent can modify CI/Sonar config to weaken the gate",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "Fail the fix with reason protected_path if the agent diff touches .github/workflows/** or sonar-project.properties, unless the ticket file itself is one of those paths. Log the offending paths. Add fake-agent tests for both cases. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-177",
+   "title": "Gate merges even when the fix branch has no commits ahead",
+   "file": "night_medic/gatekeeper.py",
+   "line": 113,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "gate_and_merge should refuse with reason no_commits when the branch is not ahead of base, instead of creating an empty merge. Add a test. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-178",
+   "title": "Morning report has no machine-readable JSON export",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Write reports/morning-report.json alongside markdown (summary, per-status ticket lists, cost, generated_at) from write_report, and mention it in the markdown footer. Add tests parsing the JSON. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-179",
+   "title": "Type-annotate ledger module end to end",
+   "file": "night_medic/ledger.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/ledger.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-180",
+   "title": "Type-annotate fixer module end to end",
+   "file": "night_medic/fixer.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/fixer.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-181",
+   "title": "Type-annotate gatekeeper module end to end",
+   "file": "night_medic/gatekeeper.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/gatekeeper.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-182",
+   "title": "Type-annotate scout module end to end",
+   "file": "night_medic/scout.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/scout.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-183",
+   "title": "Type-annotate chronicler module end to end",
+   "file": "night_medic/chronicler.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/chronicler.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-184",
+   "title": "Type-annotate cli module end to end",
+   "file": "night_medic/cli.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/cli.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-185",
+   "title": "Type-annotate budget module end to end",
+   "file": "night_medic/budget.py",
+   "line": 1,
+   "rule": "backlog/typing",
+   "severity": "MAJOR",
+   "message": "Add precise type hints to every function in night_medic/budget.py (from __future__ import annotations already present where needed), using typing constructs compatible with Python 3.9+ stdlib only. No behavior change. Verify with python3 -m compileall and the full suite. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-186",
+   "title": "CLI help lacks examples per subcommand",
+   "file": "night_medic/cli.py",
+   "line": 266,
+   "rule": "backlog/cli",
+   "severity": "MAJOR",
+   "message": "Add epilog examples to each subcommand parser (scout/run-one/run-loop/recover/status/report) showing a realistic invocation. Add a test that --help for each subcommand contains an example. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-187",
+   "title": "Fixer prompt template is inline string concatenation",
+   "file": "night_medic/fixer.py",
+   "line": 76,
+   "rule": "backlog/refactor",
+   "severity": "MAJOR",
+   "message": "Extract the agent prompt into a named template constant with placeholders, keeping output byte-identical for existing tickets (test asserts exact prompt for a fixture ticket before/after via golden string). Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-188",
+   "title": "Ledger schema has no version table",
+   "file": "night_medic/ledger.py",
+   "line": 43,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Add schema_version table recording applied migrations with timestamps; _connect records each migration once. Existing DBs upgrade cleanly. Add tests simulating an old DB. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-189",
+   "title": "Scout does not record when issues were last seen",
+   "file": "night_medic/scout.py",
+   "line": 68,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "Track last_seen_at on tickets refreshed by scout and add cli stale --days N listing open tickets not seen recently (candidates for wontfix). Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-190",
+   "title": "Gatekeeper cannot explain why the gate blocked",
+   "file": "night_medic/gatekeeper.py",
+   "line": 60,
+   "rule": "backlog/gate",
+   "severity": "MAJOR",
+   "message": "When project_status is ERROR, include failing condition metric/threshold/actual in the gate log event and escalated note. Mock urlopen in tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-191",
+   "title": "Chronicler report lacks a risks/next-actions section",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Add a Next actions section derived from ledger state: escalated count, failed retry candidates, budget remaining calls, stale claimed leases. Pure function of tickets+budget; add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-192",
+   "title": "Budget fuse trips silently in run-loop output",
+   "file": "night_medic/cli.py",
+   "line": 204,
+   "rule": "backlog/budget",
+   "severity": "MAJOR",
+   "message": "When run-loop stops on budget, print remaining tickets and the exact env change needed to resume, and log loop.budget_stop with counts. Add a test. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-193",
+   "title": "Fixer does not verify the agent stayed on the fix branch",
+   "file": "night_medic/fixer.py",
+   "line": 161,
+   "rule": "backlog/safety",
+   "severity": "MAJOR",
+   "message": "After the agent runs, assert HEAD is still the fix branch; if the agent switched branches or detached HEAD, fail with reason branch_switched and restore base. Add a fake-agent test that checks out main. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-194",
+   "title": "Recover does not report stash collisions",
+   "file": "night_medic/cli.py",
+   "line": 55,
+   "rule": "backlog/recovery",
+   "severity": "MAJOR",
+   "message": "If a recovery stash with the same timestamp name exists, suffix it and log both names; cmd_recover prints stash refs. Add a test with a pre-existing stash. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-195",
+   "title": "Omega tools have no unit-testable pure helpers",
+   "file": "omega-agent/tools.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extract pure helpers (env allowlist builder if present, stdout truncation) into omega-agent/helpers.ts with a node:test suite runnable via npm test; wire package.json test script. Typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-196",
+   "title": "Dispatch round orders are inline template strings",
+   "file": "omega-agent/dispatch.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extract round-order builders into omega-agent/orders.ts as pure functions with node:test coverage; dispatch.ts behavior unchanged. Typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-197",
+   "title": "Sample target has no README",
+   "file": "sample_target/calc.py",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Add sample_target/README.md explaining its role as the demo target, the deliberate-smell history (NM-1/NM-2), and how to run its tests. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-198",
+   "title": "Night Medic has no changelog",
+   "file": "README.md",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Add CHANGELOG.md in Keep-a-Changelog format seeded from git history (initial loop, Omega dispatch, budget fuse, kill-9 drill, night pool). No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-199",
+   "title": "Ledger list_tickets cannot paginate",
+   "file": "night_medic/ledger.py",
+   "line": 255,
+   "rule": "backlog/ledger",
+   "severity": "MAJOR",
+   "message": "Add limit/offset params to list_tickets with deterministic ordering, used by cli list if present. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-200",
+   "title": "Scout fixture loader accepts malformed JSON silently in places",
+   "file": "night_medic/scout.py",
+   "line": 47,
+   "rule": "backlog/scout",
+   "severity": "MAJOR",
+   "message": "Validate fixture shape: top-level issues list, each with id/title; raise ValueError naming the offending index. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-301",
+   "title": "Omega agent spec memory scopes are unused by dispatch",
+   "file": "omega-agent/omega.agent.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Review omega.agent.json memory/learning/handoff settings against dispatch.ts reality; align contextBudget and learning mode with a 6-hour shift and document choices in omega-agent/README. Valid JSON; typecheck passes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-302",
+   "title": "Omega capabilities file does not declare checkpoint/retry tools",
+   "file": "omega-agent/omega.capabilities.json",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Decide and document whether implemented tools belong in omega.capabilities.json; update the file and README consistently so omega validate output is explained. Valid JSON. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-303",
+   "title": "Quickstart smoke does not exercise checkpoint tool wiring",
+   "file": "omega-agent/quickstart.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Extend the offline echo smoke to assert all registered tool names match omega.agent.json tools, failing loudly on drift. Typecheck must pass; smoke still needs no credentials. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-304",
+   "title": "Dispatch state file has no schema version",
+   "file": "omega-agent/dispatch.ts",
+   "line": 1,
+   "rule": "backlog/omega",
+   "severity": "MAJOR",
+   "message": "Add version field to night-shift-state.json with tolerant loading of older state (missing fields default). Typecheck must pass. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-305",
+   "title": "Watchdog has no log rotation",
+   "file": "scripts/night_watchdog.sh",
+   "line": 1,
+   "rule": "backlog/ops",
+   "severity": "MAJOR",
+   "message": "Rotate logs/night-watchdog.log and night-shift-stdout.log at 5MB inside the watchdog loop (mv to .1). Keep behavior otherwise identical; bash -n clean. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-306",
+   "title": "Launcher does not verify DeepSeek reachability before shift",
+   "file": "scripts/night_shift.sh",
+   "line": 1,
+   "rule": "backlog/ops",
+   "severity": "MAJOR",
+   "message": "Add a preflight in night_shift.sh: python3 compileall, omega-agent typecheck if node_modules present, and a clear failure message when with-deepseek.py is missing. Keep exec semantics; bash -n clean. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-307",
+   "title": "Findings generator has no tests",
+   "file": "scripts/findings.py",
+   "line": 1,
+   "rule": "backlog/tests",
+   "severity": "MAJOR",
+   "message": "Add tests for findings.py todo/docstring detection using temp trees (import via importlib from scripts/), without touching the real DB. Full suite green. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-308",
+   "title": "Kill-9 drill does not cover watchdog restart",
+   "file": "scripts/kill9_drill.sh",
+   "line": 1,
+   "rule": "backlog/ops",
+   "severity": "MAJOR",
+   "message": "Extend the drill with an optional phase: start dispatch --once against the temp repo is out of scope; instead simulate watchdog relaunch logic by killing a sleeper and asserting the watchdog restarts it once. Keep DRILL PASS semantics and runtime under 60s. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-309",
+   "title": "Morning report does not link the shift JSONL evidence",
+   "file": "night_medic/chronicler.py",
+   "line": 29,
+   "rule": "backlog/report",
+   "severity": "MAJOR",
+   "message": "Add an Evidence section listing log file paths and event counts (run.jsonl, night-shift.jsonl when present). Defensive when files missing. Add tests. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  },
+  {
+   "id": "NM-310",
+   "title": "README tools-used section understates Omega scheduling role",
+   "file": "README.md",
+   "line": 1,
+   "rule": "backlog/docs",
+   "severity": "MAJOR",
+   "message": "Update README: Omega dispatch rounds, checkpoint/retry/findings, watchdog resume, budget accounting with reserve, and how to read logs/night-shift.jsonl. Keep honest limitations. No code changes. Acceptance: smallest safe change, add or adjust unit tests proving it, full suite green (python3 -m unittest discover -s tests -p 'test_*.py'), do not weaken existing tests, do not touch logs/, *.db or reports/."
+  }
+ ]
+}
