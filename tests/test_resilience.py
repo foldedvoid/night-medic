@@ -1,13 +1,16 @@
 """Resilience tests: crash recovery, budget breaker, scout paging, gate."""
+import contextlib
 import io
 import json
 import os
+import signal
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 import urllib.parse
 from pathlib import Path
 from types import SimpleNamespace
@@ -96,6 +99,10 @@ class LedgerRecoveryTests(unittest.TestCase):
         self.assertEqual(ledger.add_cost(self.db, "T-1", 0.5), 1.0)
         self.assertIsNone(ledger.add_cost(self.db, "missing", 1.0))
         self.assertEqual(ledger.total_cost(self.db), 1.0)
+        self.assertEqual(ledger.total_actual_cost(self.db), 0.0)
+        self.assertEqual(ledger.add_actual_cost(self.db, "T-1", 0.25), 0.25)
+        self.assertIsNone(ledger.add_actual_cost(self.db, "missing", 0.25))
+        self.assertEqual(ledger.total_actual_cost(self.db), 0.25)
         self.assertTrue(ledger.mark_escalated(self.db, "T-1", "needs human"))
         self.assertEqual(ledger.list_tickets(self.db)[0]["status"], "escalated")
 
@@ -117,6 +124,7 @@ class LedgerRecoveryTests(unittest.TestCase):
         self.assertEqual(claimed["attempts"], 1)
         self.assertEqual(claimed["branch"], "fix/OLD-1")
         self.assertEqual(claimed["cost_cny"], 0)
+        self.assertEqual(claimed["actual_cost_cny"], 0)
 
 
 class BudgetTests(unittest.TestCase):
@@ -142,6 +150,26 @@ class BudgetTests(unittest.TestCase):
             ledger.add_cost(self.db, "T-1", 0.5)
             self.assertFalse(budget.can_afford(self.db))  # 1.0 + 0.5 > 1
 
+    def test_remaining_and_affordable_calls(self):
+        env = {"NM_BUDGET_CNY": "1.00", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            self.assertAlmostEqual(budget.remaining_cny(self.db), 1.0)
+            self.assertEqual(budget.affordable_calls(self.db), 2)
+            ledger.add_cost(self.db, "T-1", 0.5)
+            self.assertAlmostEqual(budget.remaining_cny(self.db), 0.5)
+            self.assertEqual(budget.affordable_calls(self.db), 1)
+            ledger.add_cost(self.db, "T-1", 0.75)
+            self.assertEqual(budget.remaining_cny(self.db), 0.0)
+            self.assertEqual(budget.affordable_calls(self.db), 0)
+
+    def test_reserve_larger_than_cap_raises_value_error(self):
+        env = {"NM_BUDGET_CNY": "0.25", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            for func in (budget.can_afford, budget.remaining_cny,
+                         budget.affordable_calls):
+                with self.assertRaises(ValueError, msg=func.__name__):
+                    func(self.db)
+
     def test_invalid_env_fails_closed(self):
         # Invalid / negative / zero must raise, never silently default.
         for name, func in (("NM_BUDGET_CNY", budget.cap_cny),
@@ -150,6 +178,48 @@ class BudgetTests(unittest.TestCase):
                 with mock.patch.dict(os.environ, {name: raw}):
                     with self.assertRaises(ValueError, msg=f"{name}={raw}"):
                         func()
+
+    def test_reserve_scales_with_ticket_severity(self):
+        env = {"NM_BUDGET_CNY": "10.00", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(budget.reserve_for_severity("BLOCKER"), 1.0)
+            self.assertEqual(budget.reserve_for_severity("CRITICAL"), 1.0)
+            self.assertEqual(budget.reserve_for_severity("MAJOR"), 0.50)
+            self.assertEqual(budget.reserve_for_severity("MINOR"), 0.25)
+            self.assertEqual(budget.reserve_for_severity("INFO"), 0.25)
+            self.assertEqual(budget.reserve_for_severity(""), 0.50)
+            self.assertEqual(budget.reserve_for_severity("UNKNOWN"), 0.50)
+            self.assertEqual(budget.reserve_for_severity(None), 0.50)
+
+    def test_severity_scaling_can_be_disabled(self):
+        env = {"NM_BUDGET_CNY": "10.00", "NM_TICKET_RESERVE_CNY": "0.50",
+               "NM_RESERVE_SEVERITY_SCALE": "0"}
+        with mock.patch.dict(os.environ, env):
+            for severity in ("BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"):
+                self.assertEqual(
+                    budget.reserve_for_severity(severity), 0.50,
+                    msg=severity,
+                )
+
+    def test_invalid_severity_scale_fails_closed(self):
+        env = {"NM_BUDGET_CNY": "10.00", "NM_TICKET_RESERVE_CNY": "0.50",
+               "NM_RESERVE_SEVERITY_SCALE": "lots"}
+        with mock.patch.dict(os.environ, env):
+            with self.assertRaises(ValueError):
+                budget.reserve_for_severity("BLOCKER")
+
+    def test_can_afford_uses_next_claimable_ticket_severity(self):
+        ledger.add_ticket(self.db, "T-2", "urgent", severity="BLOCKER")
+        env = {"NM_BUDGET_CNY": "1.00", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            # Next claimable ticket is BLOCKER: its scaled reserve is ¥1.00.
+            self.assertTrue(budget.can_afford(self.db))   # 0 + 1.0 <= 1
+            self.assertEqual(budget.affordable_calls(self.db), 1)
+            ledger.add_cost(self.db, "T-1", 0.01)
+            self.assertFalse(budget.can_afford(self.db))  # 0.01 + 1.0 > 1
+            self.assertEqual(budget.affordable_calls(self.db), 0)
+            # Explicit severity overrides the next-ticket lookup.
+            self.assertTrue(budget.can_afford(self.db, severity="INFO"))
 
 
 class FakeResponse(io.BytesIO):
@@ -200,6 +270,25 @@ class ScoutTests(unittest.TestCase):
             self.assertEqual(query["ps"], ["100"])
             self.assertNotIn("Authorization", request.headers)
 
+    def test_branch_param_is_passed_to_sonar_issues_api(self):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            return sonar_page(1, 1, 1)
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            scout.fetch_issues(project_key="proj", token="", branch="feature-x")
+            scout.fetch_issues(project_key="proj", token="")
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[0].full_url).query
+        )
+        self.assertEqual(query["branch"], ["feature-x"])
+        default_query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[1].full_url).query
+        )
+        self.assertNotIn("branch", default_query)
+
     def test_auth_header_sent_with_token(self):
         requests = []
 
@@ -220,16 +309,310 @@ class ScoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             scout.fetch_issues(token="", force_sonar=True)
 
+    def test_fetch_issues_filters_fixture_by_severity_and_type(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "issues.json"
+            fixture.write_text(json.dumps({"issues": [
+                {"id": "B-1", "title": "b", "file": "a.py", "line": 1,
+                 "severity": "BLOCKER", "type": "BUG"},
+                {"id": "C-1", "title": "c", "file": "a.py", "line": 2,
+                 "severity": "CRITICAL", "type": "CODE_SMELL"},
+                {"id": "M-1", "title": "m", "file": "a.py", "line": 3,
+                 "severity": "MAJOR", "type": "CODE_SMELL"},
+                {"id": "V-1", "title": "v", "file": "a.py", "line": 4,
+                 "severity": "MINOR", "type": "VULNERABILITY"},
+                {"id": "I-1", "title": "i", "file": "a.py", "line": 5,
+                 "severity": "INFO", "type": "BUG"},
+            ]}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("SONAR_TOKEN", None)
+                issues = scout.fetch_issues(
+                    fixture_path=str(fixture), min_severity="CRITICAL",
+                    types="BUG,CODE_SMELL")
+        self.assertEqual([issue["id"] for issue in issues], ["B-1", "C-1"])
+
+    def test_fixture_rejects_malformed_json_syntax(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "issues.json"
+            fixture.write_text("{\"issues\": [", encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                scout.fetch_issues(fixture_path=str(fixture))
+            message = str(ctx.exception)
+            self.assertIn("malformed fixture JSON", message)
+            self.assertIn(str(fixture), message)
+
+    def test_fixture_rejects_non_list_issues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "issues.json"
+            fixture.write_text(json.dumps({"issues": {"id": "X"}}),
+                               encoding="utf-8")
+            with self.assertRaises(ValueError):
+                scout.fetch_issues(fixture_path=str(fixture))
+            fixture.write_text(json.dumps({"other": []}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                scout.fetch_issues(fixture_path=str(fixture))
+
+    def test_fixture_rejects_issue_missing_id_or_title_naming_index(self):
+        cases = [
+            ([{"title": "no id"}], "0"),
+            ([{"id": "A-1", "title": "ok"}, {"id": "A-2"}], "1"),
+            ([{"id": "A-1", "title": "ok"}, "not an object"], "1"),
+        ]
+        for issues, index in cases:
+            with self.subTest(issues=issues), tempfile.TemporaryDirectory() as tmp:
+                fixture = Path(tmp) / "issues.json"
+                fixture.write_text(json.dumps({"issues": issues}),
+                                   encoding="utf-8")
+                with self.assertRaises(ValueError) as ctx:
+                    scout.fetch_issues(fixture_path=str(fixture))
+                self.assertIn(index, str(ctx.exception))
+
+    def test_fetch_issues_sonar_filters_by_severity_rank_and_type(self):
+        requests = []
+        payload = {
+            "paging": {"pageIndex": 1, "pageSize": 100, "total": 5},
+            "issues": [
+                {"key": "B-1", "rule": "r", "component": "proj:a.py",
+                 "severity": "BLOCKER", "type": "BUG"},
+                {"key": "C-1", "rule": "r", "component": "proj:a.py",
+                 "severity": "CRITICAL", "type": "VULNERABILITY"},
+                {"key": "M-1", "rule": "r", "component": "proj:a.py",
+                 "severity": "MAJOR", "type": "BUG"},
+                {"key": "N-1", "rule": "r", "component": "proj:a.py",
+                 "severity": "MINOR", "type": "BUG"},
+                {"key": "S-1", "rule": "r", "component": "proj:a.py",
+                 "severity": "MAJOR", "type": "CODE_SMELL"},
+            ],
+        }
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            return FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            issues = scout.fetch_issues(
+                project_key="proj", token="", min_severity="MAJOR",
+                types="BUG, VULNERABILITY")
+        self.assertEqual([issue["id"] for issue in issues], ["B-1", "C-1", "M-1"])
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[0].full_url).query
+        )
+        self.assertEqual(query["types"], ["BUG,VULNERABILITY"])
+
+    def test_fetch_issues_unknown_min_severity_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            scout.fetch_issues(token="", fixture_path="unused",
+                               min_severity="SEVERE")
+
+    def test_ruff_file_maps_fields_and_stable_ids(self):
+        payload = [
+            {"code": "F401", "filename": "app.py",
+             "location": {"row": 3, "column": 8},
+             "message": "`os` imported but unused"},
+            {"code": "E501", "filename": "app.py",
+             "location": {"row": 7, "column": 1},
+             "message": "Line too long\nsecond line"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ruff.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            issues = scout.fetch_issues(ruff_path=str(path), token="")
+            again = scout.fetch_issues(ruff_path=str(path), token="")
+        self.assertEqual(len(issues), 2)
+        first = issues[0]
+        self.assertEqual(first["rule"], "F401")
+        self.assertEqual(first["file"], "app.py")
+        self.assertEqual(first["line"], 3)
+        self.assertEqual(first["message"], "`os` imported but unused")
+        self.assertEqual(first["title"], "`os` imported but unused")
+        self.assertEqual(issues[1]["title"], "Line too long")
+        self.assertEqual([issue["id"] for issue in issues],
+                         [issue["id"] for issue in again])
+        self.assertNotEqual(issues[0]["id"], issues[1]["id"])
+
+    def test_ruff_file_used_instead_of_default_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ruff.json"
+            path.write_text(json.dumps([
+                {"code": "F401", "filename": "a.py",
+                 "location": {"row": 1}, "message": "unused"},
+            ]), encoding="utf-8")
+            issues = scout.fetch_issues(ruff_path=str(path), token="")
+        self.assertEqual([issue["rule"] for issue in issues], ["F401"])
+
+    def test_ruff_file_non_list_payload_raises_value_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ruff.json"
+            path.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                scout.fetch_issues(ruff_path=str(path), token="")
+
+    def test_jsonl_file_maps_fields_and_reports_malformed_lines(self):
+        lines = [
+            json.dumps({"id": "J-1", "title": "t1", "file": "a.py",
+                        "line": 3, "message": "m1", "rule": "R1",
+                        "severity": "MAJOR"}),
+            "",
+            "   ",
+            "{not json",
+            json.dumps(["not", "an", "object"]),
+            json.dumps({"id": "J-2", "file": "b.py", "line": 7,
+                        "message": "m2\nsecond line", "rule": "R2"}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "issues.jsonl"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                issues = scout.fetch_issues(jsonl_path=str(path), token="")
+        self.assertEqual([issue["id"] for issue in issues], ["J-1", "J-2"])
+        first, second = issues
+        self.assertEqual(first["title"], "t1")
+        self.assertEqual(first["file"], "a.py")
+        self.assertEqual(first["line"], 3)
+        self.assertEqual(first["message"], "m1")
+        self.assertEqual(first["rule"], "R1")
+        self.assertEqual(first["severity"], "MAJOR")
+        self.assertEqual(second["title"], "m2")
+        self.assertEqual(second["severity"], "")
+        reported = err.getvalue()
+        self.assertIn("line 4", reported)
+        self.assertIn("line 5", reported)
+
+    def test_jsonl_file_used_instead_of_default_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "issues.jsonl"
+            path.write_text(
+                json.dumps({"id": "J-1", "file": "a.py", "line": 1,
+                            "message": "m", "rule": "R1"}) + "\n",
+                encoding="utf-8",
+            )
+            issues = scout.fetch_issues(jsonl_path=str(path), token="")
+        self.assertEqual([issue["id"] for issue in issues], ["J-1"])
+
+
+    def test_first_page_429_then_success_uses_retry_after(self):
+        sleeps = []
+        requests = []
+        responses = [
+            urllib.error.HTTPError(
+                scout.SONAR_BASE_URL, 429, "Too Many Requests",
+                {"Retry-After": "2"}, None),
+            sonar_page(1, 1, 1),
+        ]
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            response = responses.pop(0)
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            issues = scout.fetch_issues(
+                project_key="proj", token="", sleep=sleeps.append)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(sleeps, [2.0])
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[1].full_url).query
+        )
+        self.assertEqual(query["p"], ["1"])
+
+    def test_persistent_500_raises_after_retries(self):
+        sleeps = []
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            raise urllib.error.HTTPError(
+                request.full_url, 500, "Internal Server Error", {}, None)
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            with self.assertRaises(urllib.error.HTTPError):
+                scout.fetch_issues(
+                    project_key="proj", token="", sleep=sleeps.append)
+        self.assertEqual(len(requests), scout.DEFAULT_ATTEMPTS)
+        self.assertEqual(len(sleeps), scout.DEFAULT_ATTEMPTS - 1)
+        self.assertTrue(all(delay > 0 for delay in sleeps))
+
+    def test_retry_after_is_capped(self):
+        sleeps = []
+
+        def fake_urlopen(request, timeout=None):
+            raise urllib.error.HTTPError(
+                request.full_url, 429, "Too Many Requests",
+                {"Retry-After": "9999"}, None)
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            with self.assertRaises(urllib.error.HTTPError):
+                scout.fetch_issues(
+                    project_key="proj", token="", attempts=2,
+                    sleep=sleeps.append)
+        self.assertEqual(sleeps, [scout.MAX_RETRY_DELAY])
+
+    def test_non_transient_error_is_not_retried(self):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            raise urllib.error.HTTPError(
+                request.full_url, 400, "Bad Request", {}, None)
+
+        with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
+            with self.assertRaises(urllib.error.HTTPError):
+                scout.fetch_issues(
+                    project_key="proj", token="", sleep=lambda _delay: None)
+        self.assertEqual(len(requests), 1)
+
 
 class GatekeeperTests(unittest.TestCase):
-    def test_no_token_no_gate_unless_opted_in(self):
+    def test_no_token_tokenless_gate_and_no_gate_opt_in(self):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            payload = {"projectStatus": {"status": "ERROR"}}
+            return FakeResponse(json.dumps(payload).encode("utf-8"))
+
         env = {}
         with mock.patch.dict(os.environ, env, clear=False):
             os.environ.pop("SONAR_TOKEN", None)
             os.environ.pop("NM_ALLOW_NO_GATE", None)
-            self.assertFalse(gatekeeper.quality_gate_ok(project_key="proj"))
+            os.environ.pop("SONAR_PROJECT_KEY", None)
+            with mock.patch.object(gatekeeper.urllib.request, "urlopen", fake_urlopen):
+                self.assertFalse(gatekeeper.quality_gate_ok(
+                    project_key="proj", timeout=0))
+            self.assertEqual(len(requests), 1)
+            self.assertNotIn("Authorization", requests[0].headers)
             os.environ["NM_ALLOW_NO_GATE"] = "1"
-            self.assertTrue(gatekeeper.quality_gate_ok(project_key="proj"))
+            with mock.patch.object(gatekeeper.urllib.request, "urlopen",
+                                   side_effect=AssertionError("gate bypassed")):
+                self.assertTrue(gatekeeper.quality_gate_ok(project_key="proj"))
+            os.environ.pop("NM_ALLOW_NO_GATE", None)
+            self.assertFalse(gatekeeper.quality_gate_ok(project_key=""))
+
+    def test_quality_gate_status_branch_param_and_default_unchanged(self):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            payload = {"projectStatus": {"status": "OK"}}
+            return FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen", fake_urlopen):
+            status = gatekeeper.quality_gate_status(
+                "proj", token="", branch="develop")
+            self.assertEqual(status, "OK")
+            gatekeeper.quality_gate_status("proj", token="")
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[0].full_url).query
+        )
+        self.assertEqual(query["branch"], ["develop"])
+        default_query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[1].full_url).query
+        )
+        self.assertNotIn("branch", default_query)
 
     def test_gate_and_merge_reason_gate_not_configured(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -267,12 +650,74 @@ class GatekeeperTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertGreaterEqual(clock["now"], 30)
 
+    def test_poll_backs_off_exponentially_capped_at_60s(self):
+        clock = {"now": 0.0}
+        sleeps = []
+
+        def fake_sleep(seconds):
+            sleeps.append(seconds)
+            clock["now"] += seconds
+
+        with mock.patch.object(
+            gatekeeper, "quality_gate_status",
+            side_effect=["NONE"] * 5 + ["OK"],
+        ):
+            ok = gatekeeper.quality_gate_ok(
+                project_key="proj", token="sekret", timeout=1000, interval=15,
+                sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.0,
+            )
+        self.assertTrue(ok)
+        self.assertEqual(sleeps, [15.0, 30.0, 60.0, 60.0, 60.0])
+
+    def test_poll_adds_small_injectable_jitter(self):
+        clock = {"now": 0.0}
+        sleeps = []
+
+        def fake_sleep(seconds):
+            sleeps.append(seconds)
+            clock["now"] += seconds
+
+        with mock.patch.object(
+            gatekeeper, "quality_gate_status", side_effect=["NONE", "OK"],
+        ):
+            ok = gatekeeper.quality_gate_ok(
+                project_key="proj", token="sekret", timeout=1000, interval=15,
+                sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.5,
+            )
+        self.assertTrue(ok)
+        self.assertEqual(len(sleeps), 1)
+        self.assertAlmostEqual(sleeps[0], 15.5)
+
+    def test_poll_sleep_never_exceeds_overall_timeout(self):
+        clock = {"now": 0.0}
+        sleeps = []
+
+        def fake_sleep(seconds):
+            sleeps.append(seconds)
+            clock["now"] += seconds
+
+        with mock.patch.object(
+            gatekeeper, "quality_gate_status", return_value="NONE",
+        ):
+            ok = gatekeeper.quality_gate_ok(
+                project_key="proj", token="sekret", timeout=20, interval=15,
+                sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.0,
+            )
+        self.assertFalse(ok)
+        self.assertEqual(sleeps, [15.0, 5.0])
+        self.assertEqual(clock["now"], 20.0)
+
 
 class FixerResilienceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
+        log_patcher = mock.patch.dict(
+            os.environ, {"NM_LOG_PATH": str(root / "logs" / "run.jsonl")}
+        )
+        log_patcher.start()
+        self.addCleanup(log_patcher.stop)
         self.db = str(root / "ledger.db")
         self.repo = root / "repo"
         self.repo.mkdir()
@@ -319,10 +764,58 @@ class FixerResilienceTests(unittest.TestCase):
         # merge lands (cli._run_one); until then the ticket stays claimed.
         self.assertEqual(row["status"], "claimed")
         self.assertEqual(row["branch"], "fix/T-1")
-        self.assertEqual(row["cost_cny"], budget.ticket_reserve_cny())
+        self.assertEqual(row["cost_cny"], 0.50)  # reserve pinned by env above
+
+    def test_new_fix_branch_is_created_from_base_not_foreign_branch(self):
+        # Starting on a foreign branch must not make the new fix branch
+        # inherit its history; it is created explicitly from the base branch.
+        self.git("checkout", "-b", "foreign")
+        (self.repo / "foreign.txt").write_text("foreign\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-m", "foreign change")
+        main_sha = self.git("rev-parse", "main").stdout.strip()
+        foreign_sha = self.git("rev-parse", "HEAD").stdout.strip()
+        self.assertNotEqual(main_sha, foreign_sha)
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            result = fixer.fix_next(self.db, repo_dir=self.repo,
+                                    tirion_cmd=self.tirion_cmd)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["branch"], "fix/T-1")
+        self.assertEqual(self.git("rev-parse", "fix/T-1^").stdout.strip(),
+                         main_sha)
+
+    def test_severity_scales_pre_deducted_reserve(self):
+        ledger.add_ticket(self.db, "T-2", "urgent", file="app.py", line=1,
+                          severity="BLOCKER")
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            result = fixer.fix_next(self.db, repo_dir=self.repo,
+                                    tirion_cmd=self.tirion_cmd)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["ticket"], "T-2")
+        row = [t for t in ledger.list_tickets(self.db) if t["id"] == "T-2"][0]
+        self.assertEqual(row["cost_cny"], 1.00)  # BLOCKER: flat ¥0.50 x2
+
+    def test_severity_scaled_reserve_blocks_budget_exhausted(self):
+        ledger.add_ticket(self.db, "T-2", "urgent", file="app.py", line=1,
+                          severity="BLOCKER")
+        ledger.add_cost(self.db, "T-1", 0.01)
+        env = {"NM_BUDGET_CNY": "1.00", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            result = fixer.fix_next(self.db, repo_dir=self.repo,
+                                    tirion_cmd=self.tirion_cmd)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "budget_exhausted")
+        row = [t for t in ledger.list_tickets(self.db) if t["id"] == "T-2"][0]
+        self.assertEqual(row["status"], "open")
+        self.assertEqual(row["attempts"], 0)
 
     def test_budget_exhausted_releases_ticket_to_open(self):
-        env = {"NM_BUDGET_CNY": "0.10", "NM_TICKET_RESERVE_CNY": "0.50"}
+        # Reserve must not exceed the cap (that misconfiguration raises), so
+        # exhaust the cap by recorded spend instead.
+        ledger.add_cost(self.db, "T-1", 0.60)
+        env = {"NM_BUDGET_CNY": "1.00", "NM_TICKET_RESERVE_CNY": "0.50"}
         with mock.patch.dict(os.environ, env):
             result = fixer.fix_next(self.db, repo_dir=self.repo,
                                     tirion_cmd=self.tirion_cmd)
@@ -331,8 +824,101 @@ class FixerResilienceTests(unittest.TestCase):
         row = ledger.list_tickets(self.db)[0]
         self.assertEqual(row["status"], "open")
         self.assertEqual(row["attempts"], 0)
-        self.assertEqual(row["cost_cny"], 0)
+        self.assertEqual(row["cost_cny"], 0.60)
 
+
+    def test_agent_failure_stashes_edits_and_returns_to_clean_base(self):
+        failing = self.repo.parent / "failing_agent.py"
+        failing.write_text(
+            "import sys\n"
+            "with open('app.py', 'a', encoding='utf-8') as fh:\n"
+            "    fh.write('# failed edit\\n')\n"
+            "with open('untracked.txt', 'w', encoding='utf-8') as fh:\n"
+            "    fh.write('scratch\\n')\n"
+            "sys.exit(3)\n",
+            encoding="utf-8",
+        )
+        events = []
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            result = fixer.fix_next(
+                self.db, repo_dir=self.repo,
+                tirion_cmd=f"{sys.executable} {failing}",
+                log=lambda event, **fields: events.append(event),
+            )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "agent_failed")
+        self.assertEqual(
+            self.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip(),
+            "main",
+        )
+        self.assertEqual(self.git("status", "--porcelain").stdout.strip(), "")
+        self.assertIn("night-medic-failed-T-1-",
+                      self.git("stash", "list").stdout)
+        self.assertIn("fixer.stashed", events)
+
+    def test_agent_output_persisted_to_log_and_event(self):
+        chatty = self.repo.parent / "chatty_agent.py"
+        chatty.write_text(
+            "import sys\n"
+            "print('KNOWN-STDOUT-' + 'x' * 3000)\n"
+            "print('KNOWN-STDERR-tail', file=sys.stderr)\n"
+            "with open('app.py', 'a', encoding='utf-8') as fh:\n"
+            "    fh.write('# fixed\\n')\n",
+            encoding="utf-8",
+        )
+        events = []
+        log_file = self.repo.parent / "custom-logs" / "run.jsonl"
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50",
+               "NM_LOG_PATH": str(log_file)}
+        with mock.patch.dict(os.environ, env):
+            result = fixer.fix_next(
+                self.db, repo_dir=self.repo,
+                tirion_cmd=f"{sys.executable} {chatty}",
+                log=lambda event, **fields: events.append((event, fields)),
+            )
+        self.assertTrue(result["ok"], result)
+        agent_log = log_file.parent / "agent-T-1.log"
+        self.assertTrue(agent_log.is_file())
+        text = agent_log.read_text(encoding="utf-8")
+        self.assertIn("KNOWN-STDOUT-", text)
+        self.assertIn("x" * 3000, text)  # full output, not just a 2000-char tail
+        self.assertIn("KNOWN-STDERR-tail", text)
+        logged = [fields for event, fields in events if event == "fixer.agent_log"]
+        self.assertEqual(len(logged), 1)
+        self.assertEqual(logged[0]["ticket"], "T-1")
+        self.assertEqual(logged[0]["path"], str(agent_log))
+
+    def test_agent_log_caps_size_by_truncating_middle(self):
+        noisy = self.repo.parent / "noisy_agent.py"
+        noisy.write_text(
+            "print('HEAD-MARK-' + 'x' * 5000 + '-TAIL-MARK')\n"
+            "with open('app.py', 'a', encoding='utf-8') as fh:\n"
+            "    fh.write('# fixed\\n')\n",
+            encoding="utf-8",
+        )
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(fixer, "DEFAULT_AGENT_LOG_MAX_BYTES", 400):
+            result = fixer.fix_next(
+                self.db, repo_dir=self.repo,
+                tirion_cmd=f"{sys.executable} {noisy}",
+            )
+        self.assertTrue(result["ok"], result)
+        agent_log = Path(os.environ["NM_LOG_PATH"]).parent / "agent-T-1.log"
+        raw = agent_log.read_bytes()
+        self.assertLessEqual(len(raw), 400)
+        text = raw.decode("utf-8")
+        self.assertIn("HEAD-MARK-", text)
+        self.assertIn("-TAIL-MARK", text)
+        self.assertIn("[truncated]", text)
+        self.assertLess(text.count("x"), 4000)
+
+    def test_agent_log_path_defaults_to_logs_dir(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("NM_LOG_PATH", None)
+            self.assertEqual(fixer._agent_log_path("T-7"),
+                             Path("logs") / "agent-T-7.log")
 
     def test_branch_checkout_failure_charges_nothing(self):
         # fix/T-1 carries a different app.py; a dirty local edit then makes
@@ -348,8 +934,12 @@ class FixerResilienceTests(unittest.TestCase):
             result = fixer.fix_next(self.db, repo_dir=self.repo,
                                     tirion_cmd=self.tirion_cmd)
         self.assertFalse(result["ok"], result)
-        self.assertEqual(result["reason"], "branch_failed")
-        self.assertEqual(ledger.list_tickets(self.db)[0]["cost_cny"], 0)
+        # Pre-claim dirty guard fires before checkout is even attempted;
+        # either way the ticket is neither charged nor burned.
+        self.assertEqual(result["reason"], "dirty_tree")
+        row = ledger.list_tickets(self.db)[0]
+        self.assertEqual(row["status"], "open")
+        self.assertEqual(row["cost_cny"], 0)
 
 
 
@@ -447,8 +1037,168 @@ class RecoverAndMergeCleanupTests(unittest.TestCase):
         ok, detail = gatekeeper.merge_to_main(str(self.repo), "fix/T-1")
         self.assertFalse(ok)
         self.assertIn("merge failed", detail)
+        self.assertIn("conflicted files: app.py", detail)
         self.assertFalse((self.repo / ".git" / "MERGE_HEAD").exists())
         self.assertEqual(self.git("status", "--porcelain").stdout.strip(), "")
+
+    def test_gate_and_merge_conflict_logs_conflicted_file(self):
+        self.git("checkout", "-b", "fix/T-1")
+        (self.repo / "app.py").write_text("VALUE = 2\n", encoding="utf-8")
+        self.git("commit", "-am", "branch change")
+        self.git("checkout", "main")
+        (self.repo / "app.py").write_text("VALUE = 3\n", encoding="utf-8")
+        self.git("commit", "-am", "main change")
+        events = []
+        with mock.patch.object(gatekeeper, "run_tests", return_value=(0, "ok")), \
+                mock.patch.object(gatekeeper, "quality_gate_ok", return_value=True):
+            result = gatekeeper.gate_and_merge(
+                str(self.repo), "fix/T-1",
+                log=lambda event, **fields: events.append((event, fields)))
+        self.assertEqual(result["reason"], "merge_failed")
+        self.assertIn("conflicted files: app.py", result["detail"])
+        failed = [fields for event, fields in events
+                  if event == "gate.merge_failed"]
+        self.assertEqual(len(failed), 1)
+        self.assertIn("conflicted files: app.py", failed[0]["detail"])
+        self.assertFalse((self.repo / ".git" / "MERGE_HEAD").exists())
+
+
+class WatchdogLogRotationTests(unittest.TestCase):
+    def test_watchdog_log_over_one_megabyte_is_rotated_at_start(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            script = root / "scripts" / "night_watchdog.sh"
+            script.write_text(
+                (Path(__file__).resolve().parents[1] / "scripts" /
+                 "night_watchdog.sh").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            logs = root / "logs"
+            logs.mkdir()
+            (logs / "night-shift-state.json").write_text(
+                json.dumps({"deadline": "2020-01-01T00:00:00Z"}),
+                encoding="utf-8",
+            )
+            big = b"x" * (1024 * 1024 + 1)
+            (logs / "night-watchdog.log").write_bytes(big)
+            proc = subprocess.run(
+                ["bash", str(script)], cwd=root, text=True,
+                capture_output=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue((logs / "night-watchdog.log.1").exists())
+            self.assertEqual(
+                (logs / "night-watchdog.log.1").read_bytes(), big
+            )
+            self.assertLess((logs / "night-watchdog.log").stat().st_size, 1024)
+
+    def test_logs_at_five_megabytes_are_rotated_to_dot_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            script = root / "scripts" / "night_watchdog.sh"
+            script.write_text(
+                (Path(__file__).resolve().parents[1] / "scripts" /
+                 "night_watchdog.sh").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            logs = root / "logs"
+            logs.mkdir()
+            (logs / "night-shift-state.json").write_text(
+                json.dumps({"deadline": "2020-01-01T00:00:00Z"}),
+                encoding="utf-8",
+            )
+            big = b"x" * (5 * 1024 * 1024 + 1)
+            (logs / "night-watchdog.log").write_bytes(big)
+            (logs / "night-shift-stdout.log").write_bytes(big)
+            proc = subprocess.run(
+                ["bash", str(script)], cwd=root, text=True,
+                capture_output=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue((logs / "night-watchdog.log.1").exists())
+            self.assertGreaterEqual(
+                (logs / "night-watchdog.log.1").stat().st_size, len(big)
+            )
+            self.assertTrue((logs / "night-shift-stdout.log.1").exists())
+            self.assertEqual(
+                (logs / "night-shift-stdout.log.1").read_bytes(), big
+            )
+            self.assertLess((logs / "night-watchdog.log").stat().st_size, 1024)
+            self.assertFalse((logs / "night-shift-stdout.log").exists())
+
+
+class WatchdogRestartTests(unittest.TestCase):
+    def test_killed_sleeper_is_restarted_once(self):
+        root_script = (Path(__file__).resolve().parents[1] / "scripts" /
+                       "night_watchdog.sh")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "logs").mkdir()
+            (root / "scripts" / "night_watchdog.sh").write_text(
+                root_script.read_text(encoding="utf-8"), encoding="utf-8")
+            shift = root / "scripts" / "night_shift.sh"
+            shift.write_text(
+                "#!/usr/bin/env bash\n"
+                "echo relaunch >> logs/relaunches\n"
+                "exec sleep 30\n",
+                encoding="utf-8")
+            shift.chmod(0o755)
+            sleeper = subprocess.Popen(["sleep", "30"])
+            (root / "logs" / "dispatch.pid").write_text(
+                str(sleeper.pid), encoding="utf-8")
+            env = os.environ.copy()
+            env["NM_WATCHDOG_POLL_INTERVAL"] = "0.1"
+            watchdog = subprocess.Popen(
+                ["bash", str(root / "scripts" / "night_watchdog.sh")],
+                cwd=root, env=env,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            new_pid = None
+            try:
+                time.sleep(0.2)
+                sleeper.kill()
+                sleeper.wait(timeout=5)
+                relaunches = root / "logs" / "relaunches"
+                deadline = time.time() + 5
+                while time.time() < deadline and not relaunches.exists():
+                    time.sleep(0.05)
+                self.assertTrue(relaunches.exists(),
+                                "watchdog did not relaunch dead sleeper")
+                time.sleep(0.4)
+                lines = relaunches.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(len(lines), 1,
+                                 "watchdog must restart the sleeper once")
+                new_pid = int((root / "logs" / "dispatch.pid").read_text(
+                    encoding="utf-8").strip())
+                self.assertNotEqual(new_pid, sleeper.pid)
+                os.kill(new_pid, 0)
+            finally:
+                watchdog.kill()
+                watchdog.wait(timeout=5)
+                if new_pid is not None:
+                    try:
+                        os.kill(new_pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                if sleeper.poll() is None:
+                    sleeper.kill()
+                    sleeper.wait(timeout=5)
+
+
+class Kill9DrillWatchdogTests(unittest.TestCase):
+    def test_drill_prints_pass_after_watchdog_restart_phase(self):
+        root = Path(__file__).resolve().parents[1]
+        env = os.environ.copy()
+        env["NM_DRILL_WATCHDOG"] = "1"
+        proc = subprocess.run(
+            ["bash", str(root / "scripts" / "kill9_drill.sh")],
+            cwd=root, text=True, capture_output=True, env=env,
+            timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("DRILL PASS", proc.stdout)
+        self.assertIn("watchdog restarted sleeper once", proc.stdout)
 
 
 class ChroniclerTests(unittest.TestCase):
@@ -465,7 +1215,82 @@ class ChroniclerTests(unittest.TestCase):
         self.assertIn("¥0.50", text)
         self.assertIn("Escalated: 1", text)
         self.assertIn("T-2", text)
+        self.assertIn("Totals: attempts 0, cost ¥0.50", text)
         self.assertNotIn("placeholder", text)
+
+
+class NightShiftPreflightTests(unittest.TestCase):
+    SCRIPT = (Path(__file__).resolve().parents[1] / "scripts" /
+              "night_shift.sh")
+
+    def _repo(self, tmp):
+        root = Path(tmp) / "night-medic"
+        (root / "scripts").mkdir(parents=True)
+        (root / "logs").mkdir()
+        (root / "omega-agent").mkdir()
+        (root / "night_medic").mkdir()
+        (root / "night_medic" / "ok.py").write_text(
+            "VALUE = 1\n", encoding="utf-8")
+        (root / "scripts" / "night_shift.sh").write_text(
+            self.SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+        return root
+
+    def _run(self, root):
+        env = os.environ.copy()
+        env["NM_HOME"] = str(root / "nm-home")
+        return subprocess.run(
+            ["bash", str(root / "scripts" / "night_shift.sh")],
+            cwd=root, text=True, capture_output=True, env=env)
+
+    def _write_launcher(self, tmp):
+        (Path(tmp) / "with-deepseek.py").write_text(
+            "print('deepseek-ran')\n", encoding="utf-8")
+
+    def test_missing_with_deepseek_fails_with_clear_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            proc = self._run(root)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("missing with-deepseek.py", proc.stderr)
+            self.assertFalse((root / "logs" / "dispatch.lock").exists())
+
+    def test_preflight_compiles_and_execs_with_deepseek(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            self._write_launcher(tmp)
+            proc = self._run(root)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("deepseek-ran", proc.stdout)
+
+    def test_python_compile_failure_aborts_before_exec(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            self._write_launcher(tmp)
+            (root / "night_medic" / "bad.py").write_text(
+                "def broken(:\n", encoding="utf-8")
+            proc = self._run(root)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("compileall failed", proc.stderr)
+            self.assertNotIn("deepseek-ran", proc.stdout)
+
+    def test_typecheck_runs_only_when_node_modules_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            self._write_launcher(tmp)
+            proc = self._run(root)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("deepseek-ran", proc.stdout)
+            bin_dir = root / "omega-agent" / "node_modules" / ".bin"
+            bin_dir.mkdir(parents=True)
+            tsc = bin_dir / "tsc"
+            tsc.write_text(
+                "#!/usr/bin/env bash\necho typecheck-fake >&2\nexit 1\n",
+                encoding="utf-8")
+            tsc.chmod(0o755)
+            proc = self._run(root)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("omega-agent typecheck failed", proc.stderr)
+            self.assertNotIn("deepseek-ran", proc.stdout)
 
 
 if __name__ == "__main__":
