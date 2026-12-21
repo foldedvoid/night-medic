@@ -13,6 +13,13 @@
   "include": [
     "quickstart.ts",
     "tools.ts",
+    "helpers.ts",
+    "helpers.test.ts",
+    "orders.ts",
+    "orders.test.ts",
+    "dispatch.ts",
+    "state.ts",
+    "state.test.ts",
     "skills.ts",
     "scripts/**/*.ts"
   ]
