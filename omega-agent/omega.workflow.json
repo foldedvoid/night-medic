@@ -14,6 +14,15 @@
       "description": "Initial request or multimodal turn."
     },
     {
+      "id": "checkpoint",
+      "kind": "tool",
+      "label": "Shift checkpoint",
+      "description": "Recover lease-expired tickets, re-scout SonarQube, snapshot ledger status, and refresh the morning report (night_medic_checkpoint); runs at shift start and roughly hourly, matching dispatch.ts checkpoint rounds.",
+      "config": {
+        "tool": "night_medic_checkpoint"
+      }
+    },
+    {
       "id": "agent",
       "kind": "agent",
       "label": "Omega Agent",
@@ -22,7 +31,7 @@
         "agent": {
           "id": "omega-agent",
           "name": "Night Medic Dispatcher",
-          "instructions": "Recover, scout, then dispatch run_one until idle/budget/deadline; finish with report. Merges only via quality gate inside run_one.",
+          "instructions": "Checkpoint (recover + scout + status + report) at shift start and roughly hourly, dispatch one ticket via run_one until idle/budget/deadline, allow at most one bounded retry round for failed tickets, finish with the morning report. Merges only via quality gate inside run_one.",
           "model": "deepseek:deepseek-chat",
           "description": "Omega dispatcher for Night Medic overnight remediation.",
           "modalities": [
@@ -30,10 +39,13 @@
           ],
           "tools": [
             "night_medic_status",
+            "night_medic_status_json",
             "night_medic_scout",
             "night_medic_recover",
             "night_medic_run_one",
-            "night_medic_report"
+            "night_medic_report",
+            "night_medic_checkpoint",
+            "night_medic_retry_failed"
           ],
           "skills": [
             "approval-aware-execution"
@@ -44,8 +56,7 @@
           "memory": {
             "enabled": true,
             "scopes": [
-              "agent",
-              "workspace"
+              "agent"
             ],
             "kinds": [
               "semantic",
@@ -53,7 +64,7 @@
               "episodic"
             ],
             "topK": 8,
-            "contextBudget": 1200,
+            "contextBudget": 6000,
             "writeUserMessages": true,
             "writeAssistantMessages": true,
             "tags": [
@@ -62,12 +73,11 @@
             ]
           },
           "learning": {
-            "mode": "supervised",
+            "mode": "candidate",
             "minConfidence": 0.78,
             "promoteAfter": 3,
             "scopes": [
-              "agent",
-              "workspace"
+              "agent"
             ],
             "reviewRequiredFor": [
               "safety",
@@ -109,10 +119,13 @@
               ],
               "tools": [
                 "night_medic_status",
+                "night_medic_status_json",
                 "night_medic_scout",
                 "night_medic_recover",
                 "night_medic_run_one",
-                "night_medic_report"
+                "night_medic_report",
+                "night_medic_checkpoint",
+                "night_medic_retry_failed"
               ],
               "guardrails": [
                 "no-secrets",
@@ -129,6 +142,15 @@
             "omegaSchemaArtifactKind": "agent_spec"
           }
         }
+      }
+    },
+    {
+      "id": "retry",
+      "kind": "tool",
+      "label": "Bounded retry round",
+      "description": "Reset failed tickets back to open for one bounded retry round after a checkpoint shows failures (night_medic_retry_failed), matching dispatch.ts retry behavior.",
+      "config": {
+        "tool": "night_medic_retry_failed"
       }
     },
     {
@@ -154,14 +176,26 @@
   ],
   "edges": [
     {
-      "id": "input-agent",
+      "id": "input-checkpoint",
       "source": "input",
+      "target": "checkpoint",
+      "kind": "next"
+    },
+    {
+      "id": "checkpoint-agent",
+      "source": "checkpoint",
       "target": "agent",
       "kind": "next"
     },
     {
-      "id": "agent-approval",
+      "id": "agent-retry",
       "source": "agent",
+      "target": "retry",
+      "kind": "next"
+    },
+    {
+      "id": "retry-approval",
+      "source": "retry",
       "target": "approval",
       "kind": "next"
     },
@@ -180,10 +214,13 @@
     ],
     "tools": [
       "night_medic_status",
+      "night_medic_status_json",
       "night_medic_scout",
       "night_medic_recover",
       "night_medic_run_one",
-      "night_medic_report"
+      "night_medic_report",
+      "night_medic_checkpoint",
+      "night_medic_retry_failed"
     ],
     "skills": [
       "approval-aware-execution"

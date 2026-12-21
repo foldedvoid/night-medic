@@ -18,6 +18,19 @@ const tools = new ToolRegistry();
 for (const tool of nightMedicTools) {
   tools.register(tool);
 }
+// Fail loudly if the registered tools drift from the spec's declared tools list.
+// This keeps the offline smoke proving the checkpoint/retry wiring stays in sync.
+const registeredToolNames = tools.list().map((t) => t.name).sort();
+const specToolNames = [...(agent.tools ?? [])].sort();
+const missingTools = specToolNames.filter((name) => !registeredToolNames.includes(name));
+const extraTools = registeredToolNames.filter((name) => !specToolNames.includes(name));
+if (missingTools.length > 0 || extraTools.length > 0) {
+  throw new Error(
+    `Tool wiring drift: omega.agent.json declares [${specToolNames.join(", ")}] ` +
+      `but registered tools are [${registeredToolNames.join(", ")}] ` +
+      `(missing: ${missingTools.join(", ") || "none"}; extra: ${extraTools.join(", ") || "none"})`
+  );
+}
 // The spec's skills are registered too: a spec that declares a skill nothing registers is blocked
 // by the agent contract, so the generated app must supply every capability its own spec names.
 const skills = new SkillRegistry();
