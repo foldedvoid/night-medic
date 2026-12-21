@@ -120,12 +120,54 @@ cat "$TMP/run2.log"
 grep -q '"event": "resume.recovered"' "$TMP/logs/run.jsonl" \
     || fail "resume.recovered not in JSONL log"
 grep -q 'DRILL-1' "$TMP/logs/run.jsonl" || fail "ticket missing from JSONL log"
-git -C "$REPO" log --oneline main | grep -q 'DRILL-1' \
-    || fail "fix commit not merged into main"
+# Capture first: `git log | grep -q` under pipefail can SIGPIPE git and
+# report a merged fix as missing.
+MAIN_LOG="$(git -C "$REPO" log --oneline main)"
+case "$MAIN_LOG" in
+    *DRILL-1*) ;;
+    *) fail "fix commit not merged into main" ;;
+esac
 grep -q '# fixed by drill agent' "$REPO/app.py" \
     || fail "agent change missing on main"
 [[ -f "$TMP/report.md" ]] || fail "morning report not written"
 grep -q 'Cost: ¥' "$TMP/report.md" || fail "report lacks real cost line"
+
+# --- optional watchdog phase: kill a sleeper, watchdog must restart it once ---
+if [[ "${NM_DRILL_WATCHDOG:-1}" == "1" ]]; then
+    echo "drill: watchdog phase (kill sleeper, expect one restart)..."
+    WD="$TMP/watchdog"
+    mkdir -p "$WD/scripts" "$WD/logs"
+    cp "$ROOT/scripts/night_watchdog.sh" "$WD/scripts/night_watchdog.sh"
+    cat > "$WD/scripts/night_shift.sh" <<'SH'
+#!/usr/bin/env bash
+echo "relaunch" >> logs/relaunches
+exec sleep 300
+SH
+    chmod +x "$WD/scripts/night_shift.sh"
+    : > "$WD/logs/relaunches"
+    sleep 300 &
+    SLEEPER_PID=$!
+    echo "$SLEEPER_PID" > "$WD/logs/dispatch.pid"
+    NM_WATCHDOG_POLL_INTERVAL=0.2 bash "$WD/scripts/night_watchdog.sh" \
+        > "$WD/watchdog.log" 2>&1 &
+    WD_PID=$!
+    sleep 0.5
+    kill -9 "$SLEEPER_PID" 2>/dev/null || true
+    wait "$SLEEPER_PID" 2>/dev/null || true
+    for _ in $(seq 1 100); do
+        [[ -s "$WD/logs/relaunches" ]] && break
+        kill -0 "$WD_PID" 2>/dev/null || { cat "$WD/watchdog.log"; fail "watchdog exited before restarting sleeper"; }
+        sleep 0.1
+    done
+    sleep 0.6
+    RELAUNCHES=$(wc -l < "$WD/logs/relaunches")
+    [[ "$RELAUNCHES" -eq 1 ]] || { cat "$WD/watchdog.log"; fail "watchdog restarted sleeper $RELAUNCHES times, want 1"; }
+    NEW_PID=$(cat "$WD/logs/dispatch.pid")
+    [[ "$NEW_PID" != "$SLEEPER_PID" ]] && kill -0 "$NEW_PID" 2>/dev/null \
+        || { cat "$WD/watchdog.log"; fail "watchdog did not relaunch sleeper"; }
+    kill "$WD_PID" "$NEW_PID" 2>/dev/null || true
+    echo "drill: watchdog restarted sleeper once (new pid=$NEW_PID)"
+fi
 
 echo "drill: status=$(ticket_field status) attempts=$(ticket_field attempts) cost_cny=$(ticket_field cost_cny)"
 git -C "$REPO" log --oneline main | head -3

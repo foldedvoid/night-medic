@@ -1,0 +1,19 @@
+[Unit]
+Description=Night Medic shift dispatcher
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/nightshift-20261217/night-medic
+ExecStart=/bin/bash scripts/night_shift.sh
+Restart=on-failure
+RestartSec=20
+# Proxy env is injected by ensure_shift.sh via EnvironmentFile at install
+# time; without it Tirion cannot reach DeepSeek (no direct egress).
+EnvironmentFile=-/home/hatch/workspace/nightshift-20261217/night-medic/logs/proxy.env
+Environment=NM_TICKET_RESERVE_CNY=0.12
+Environment=NM_BUDGET_CNY=18
+Environment=NODE_USE_ENV_PROXY=1
+
+[Install]
+WantedBy=multi-user.target
