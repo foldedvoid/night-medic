@@ -16,7 +16,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FIXTURE = ROOT / "fixtures" / "issues.json"
@@ -30,7 +31,7 @@ SEVERITIES = ("BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO")
 DEFAULT_TYPES = ("CODE_SMELL", "BUG", "VULNERABILITY")
 
 
-def _first_line(message: Optional[str]) -> str:
+def _first_line(message: str | None) -> str:
     for line in (message or "").splitlines():
         line = line.strip()
         if line:
@@ -38,7 +39,7 @@ def _first_line(message: Optional[str]) -> str:
     return ""
 
 
-def _normalize(raw: Mapping[str, Any]) -> Dict[str, Any]:
+def _normalize(raw: Mapping[str, Any]) -> dict[str, Any]:
     component = raw.get("component", "")
     file_path = raw.get("file") or (
         component.split(":", 1)[1] if ":" in component else component
@@ -59,7 +60,7 @@ def _normalize(raw: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _normalize_types(
-        types: Optional[Union[str, Iterable[str]]]) -> Tuple[str, ...]:
+        types: str | Iterable[str] | None) -> tuple[str, ...]:
     if types is None:
         return DEFAULT_TYPES
     if isinstance(types, str):
@@ -70,7 +71,7 @@ def _normalize_types(
     return values or DEFAULT_TYPES
 
 
-def _severity_rank(severity: Optional[str]) -> int:
+def _severity_rank(severity: str | None) -> int:
     value = (severity or "").upper()
     if value in SEVERITIES:
         return SEVERITIES.index(value)
@@ -78,17 +79,16 @@ def _severity_rank(severity: Optional[str]) -> int:
 
 
 def _matches_filters(issue: Mapping[str, Any], types: Sequence[str],
-                      min_rank: Optional[int]) -> bool:
+                      min_rank: int | None) -> bool:
     issue_type = (issue.get("type") or "").upper()
     if issue_type and issue_type not in types:
         return False
-    if min_rank is not None and _severity_rank(issue.get("severity")) > min_rank:
-        return False
-    return True
+    return not (min_rank is not None
+                and _severity_rank(issue.get("severity")) > min_rank)
 
 
 def _load_fixture(
-        fixture_path: Optional[Union[str, Path]] = None) -> List[Dict[str, Any]]:
+        fixture_path: str | Path | None = None) -> list[dict[str, Any]]:
     path = Path(fixture_path or DEFAULT_FIXTURE)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -112,11 +112,11 @@ def _load_fixture(
 
 def _ruff_issue_id(file_path: str, code: str, row: int) -> str:
     """Stable id for a ruff finding from its file, code and row."""
-    key = f"{file_path}:{code}:{row}".encode("utf-8")
-    return hashlib.sha1(key).hexdigest()[:12]
+    key = f"{file_path}:{code}:{row}".encode()
+    return hashlib.sha256(key).hexdigest()[:12]
 
 
-def _normalize_ruff(raw: Mapping[str, Any]) -> Dict[str, Any]:
+def _normalize_ruff(raw: Mapping[str, Any]) -> dict[str, Any]:
     file_path = raw.get("filename") or raw.get("file") or ""
     code = raw.get("code") or ""
     location = raw.get("location") or {}
@@ -138,7 +138,7 @@ def _normalize_ruff(raw: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _load_ruff(ruff_path: Union[str, Path]) -> List[Dict[str, Any]]:
+def _load_ruff(ruff_path: str | Path) -> list[dict[str, Any]]:
     """Normalize `ruff check --output-format json` output."""
     data = json.loads(Path(ruff_path).read_text(encoding="utf-8"))
     if not isinstance(data, list):
@@ -149,11 +149,11 @@ def _load_ruff(ruff_path: Union[str, Path]) -> List[Dict[str, Any]]:
 def _jsonl_issue_id(file_path: str, rule: str, row: int,
                     message: str) -> str:
     """Stable id for an imported JSONL issue without an explicit id."""
-    key = f"{file_path}:{rule}:{row}:{message}".encode("utf-8")
-    return hashlib.sha1(key).hexdigest()[:12]
+    key = f"{file_path}:{rule}:{row}:{message}".encode()
+    return hashlib.sha256(key).hexdigest()[:12]
 
 
-def _normalize_jsonl(raw: Mapping[str, Any]) -> Dict[str, Any]:
+def _normalize_jsonl(raw: Mapping[str, Any]) -> dict[str, Any]:
     file_path = raw.get("file") or ""
     try:
         row = int(raw.get("line") or 0)
@@ -177,7 +177,7 @@ def _normalize_jsonl(raw: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _load_jsonl(jsonl_path: Union[str, Path]) -> List[Dict[str, Any]]:
+def _load_jsonl(jsonl_path: str | Path) -> list[dict[str, Any]]:
     """Normalize one JSON object per line; skip blanks, report bad lines.
 
     A malformed line is reported on stderr with its 1-based line number and
@@ -226,13 +226,21 @@ def _retry_delay(exc: BaseException, attempt: int,
     return min(RETRY_BASE_DELAY * (2 ** (attempt - 1)), max_delay)
 
 
-def _fetch_page(project_key: str, token: Optional[str], base_url: str,
+def _validated_sonar_base_url(base_url: str) -> str:
+    """Return ``base_url`` without trailing slash after scheme validation."""
+    base = base_url.rstrip("/")
+    if urllib.parse.urlparse(base).scheme not in ("http", "https"):
+        raise ValueError(f"unsupported Sonar URL scheme: {base_url}")
+    return base
+
+
+def _fetch_page(project_key: str, token: str | None, base_url: str,
                 timeout: float, page: int,
                 attempts: int = DEFAULT_ATTEMPTS,
                 sleep: Callable[[float], Any] = time.sleep,
                 max_retry_delay: float = MAX_RETRY_DELAY,
                 types: Sequence[str] = DEFAULT_TYPES,
-                branch: Optional[str] = None) -> Dict[str, Any]:
+                branch: str | None = None) -> dict[str, Any]:
     query = {
         "componentKeys": project_key,
         "resolved": "false",
@@ -246,12 +254,15 @@ def _fetch_page(project_key: str, token: Optional[str], base_url: str,
     headers = {"Accept": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(
-        f"{base_url.rstrip('/')}/api/issues/search?{params}", headers=headers
+    base = _validated_sonar_base_url(base_url)
+    request = urllib.request.Request(  # noqa: S310 - scheme checked above
+        f"{base}/api/issues/search?{params}", headers=headers
     )
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with urllib.request.urlopen(  # noqa: S310 - scheme checked above
+                request, timeout=timeout
+            ) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.URLError as exc:
             if not _transient_error(exc) or attempt >= attempts:
@@ -259,18 +270,18 @@ def _fetch_page(project_key: str, token: Optional[str], base_url: str,
             sleep(_retry_delay(exc, attempt, max_delay=max_retry_delay))
 
 
-def fetch_issues(project_key: Optional[str] = None,
-                 token: Optional[str] = None,
-                 fixture_path: Optional[Union[str, Path]] = None,
+def fetch_issues(project_key: str | None = None,
+                 token: str | None = None,
+                 fixture_path: str | Path | None = None,
                  base_url: str = SONAR_BASE_URL, timeout: float = 30,
                  force_sonar: bool = False,
                  attempts: int = DEFAULT_ATTEMPTS,
                  sleep: Callable[[float], Any] = time.sleep,
-                 min_severity: Optional[str] = None,
-                 types: Optional[Union[str, Iterable[str]]] = None,
-                 ruff_path: Optional[Union[str, Path]] = None,
-                 jsonl_path: Optional[Union[str, Path]] = None,
-                 branch: Optional[str] = None) -> List[Dict[str, Any]]:
+                 min_severity: str | None = None,
+                 types: str | Iterable[str] | None = None,
+                 ruff_path: str | Path | None = None,
+                 jsonl_path: str | Path | None = None,
+                 branch: str | None = None) -> list[dict[str, Any]]:
     """Return normalized issues for a project, paging through the API.
 
     Falls back to the fixture only when no project key is given and

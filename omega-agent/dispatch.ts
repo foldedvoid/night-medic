@@ -27,7 +27,7 @@ import agentJson from "./omega.agent.json" with { type: "json" };
 import { nightMedicTools } from "./tools.js";
 import { scaffoldSkills } from "./skills.js";
 import { normalizeState, type ShiftState } from "./state.js";
-import { budgetExhausted, parseBalanceCny } from "./helpers.js";
+import { budgetExhausted, parseBalanceCny, parseLedgerStatus, type LedgerStatus } from "./helpers.js";
 import {
   budgetOrder,
   checkpointOrder,
@@ -89,7 +89,6 @@ function saveState(s: ShiftState): void {
   renameSync(STATE_PATH + ".tmp", STATE_PATH);
 }
 
-interface LedgerStatus { open: number; claimed: number; done: number; failed: number; escalated: number; spent: number; cap: number; affordableCalls: number; }
 function writeSummary(state: ShiftState | null, status: LedgerStatus | null): void {
   const summary = {
     startedAt: state?.startedAt ?? null,
@@ -111,19 +110,7 @@ function writeSummary(state: ShiftState | null, status: LedgerStatus | null): vo
 async function ledgerStatus(): Promise<LedgerStatus> {
   const { stdout } = await exec("python3", ["-m", "night_medic.cli", "status"],
     { cwd: REPO_ROOT, env: process.env, timeout: 60_000 });
-  const num = (label: string) => {
-    const m = stdout.match(new RegExp(`^${label}:\\s*(\\d+)`, "m"));
-    return m ? parseInt(m[1], 10) : 0;
-  };
-  const cost = stdout.match(/cost: ¥([\d.]+) \/ ¥([\d.]+)/);
-  const affordable = stdout.match(/affordable calls: (\d+)/);
-  return {
-    open: num("open"), claimed: num("claimed"), done: num("done"),
-    failed: num("failed"), escalated: num("escalated"),
-    spent: cost ? parseFloat(cost[1]) : 0,
-    cap: cost ? parseFloat(cost[2]) : parseFloat(process.env.NM_BUDGET_CNY ?? "18"),
-    affordableCalls: affordable ? parseInt(affordable[1], 10) : 0
-  };
+  return parseLedgerStatus(stdout, parseFloat(process.env.NM_BUDGET_CNY ?? "18"));
 }
 async function ticketStatus(id: string): Promise<string> {
   try {

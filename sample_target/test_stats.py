@@ -9,9 +9,9 @@ import unittest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
-from stats import mean, median, mode
+from stats import mean, median, mode  # noqa: E402 - sys.path is set up above
 
-import sample_target.__main__ as demo
+import sample_target.__main__ as demo  # noqa: E402 - sys.path is set up above
 
 
 class StatsTests(unittest.TestCase):

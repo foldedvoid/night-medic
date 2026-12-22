@@ -1,5 +1,6 @@
 """Resilience tests: crash recovery, budget breaker, scout paging, gate."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -201,6 +202,17 @@ class BudgetTests(unittest.TestCase):
                     msg=severity,
                 )
 
+    def test_severity_scaling_can_be_enabled_explicitly(self):
+        env = {"NM_BUDGET_CNY": "10.00", "NM_TICKET_RESERVE_CNY": "0.50"}
+        with mock.patch.dict(os.environ, env):
+            for raw in ("1", "true", "yes", "on", " TRUE "):
+                with mock.patch.dict(os.environ,
+                                     {"NM_RESERVE_SEVERITY_SCALE": raw}):
+                    self.assertTrue(budget.severity_scale_enabled(), msg=raw)
+                    self.assertEqual(
+                        budget.reserve_for_severity("BLOCKER"), 1.0, msg=raw,
+                    )
+
     def test_invalid_severity_scale_fails_closed(self):
         env = {"NM_BUDGET_CNY": "10.00", "NM_TICKET_RESERVE_CNY": "0.50",
                "NM_RESERVE_SEVERITY_SCALE": "lots"}
@@ -270,6 +282,26 @@ class ScoutTests(unittest.TestCase):
             self.assertEqual(query["ps"], ["100"])
             self.assertNotIn("Authorization", request.headers)
 
+    def test_non_http_base_url_is_rejected(self):
+        for base_url in ("file:///etc/passwd", "ftp://example.invalid"):
+            with mock.patch.object(scout.urllib.request, "urlopen") as open_mock:
+                with self.assertRaises(ValueError):
+                    scout.fetch_issues(
+                        project_key="proj", token="", base_url=base_url)
+            open_mock.assert_not_called()
+
+    def test_imported_issue_ids_use_sha256(self):
+        ruff_key = "app.py:F401:4".encode("utf-8")
+        self.assertEqual(
+            scout._ruff_issue_id("app.py", "F401", 4),
+            hashlib.sha256(ruff_key).hexdigest()[:12],
+        )
+        jsonl_key = "app.py:R1:9:m".encode("utf-8")
+        self.assertEqual(
+            scout._jsonl_issue_id("app.py", "R1", 9, "m"),
+            hashlib.sha256(jsonl_key).hexdigest()[:12],
+        )
+
     def test_branch_param_is_passed_to_sonar_issues_api(self):
         requests = []
 
@@ -297,7 +329,7 @@ class ScoutTests(unittest.TestCase):
             return sonar_page(1, 1, 1)
 
         with mock.patch.object(scout.urllib.request, "urlopen", fake_urlopen):
-            issues = scout.fetch_issues(project_key="proj", token="sekret")
+            issues = scout.fetch_issues(project_key="proj", token="sekret")  # noqa: S106 - test token
         self.assertEqual(len(issues), 1)
         self.assertEqual(requests[0].headers.get("Authorization"), "Bearer sekret")
 
@@ -330,6 +362,15 @@ class ScoutTests(unittest.TestCase):
                     fixture_path=str(fixture), min_severity="CRITICAL",
                     types="BUG,CODE_SMELL")
         self.assertEqual([issue["id"] for issue in issues], ["B-1", "C-1"])
+
+    def test_matches_filters_handles_missing_and_unknown_severity(self):
+        issue = {"severity": "UNKNOWN", "type": "BUG"}
+        self.assertTrue(scout._matches_filters(issue, ("BUG",), None))
+        self.assertFalse(scout._matches_filters(issue, ("BUG",), 4))
+        self.assertTrue(scout._matches_filters(
+            {"severity": "INFO", "type": "BUG"}, ("BUG",), 4))
+        self.assertFalse(scout._matches_filters(
+            {"severity": "INFO", "type": "CODE_SMELL"}, ("BUG",), None))
 
     def test_fixture_rejects_malformed_json_syntax(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -565,6 +606,18 @@ class ScoutTests(unittest.TestCase):
                     project_key="proj", token="", sleep=lambda _delay: None)
         self.assertEqual(len(requests), 1)
 
+    def test_transient_error_accepts_urlerror_and_rejects_others(self):
+        self.assertTrue(
+            scout._transient_error(urllib.error.URLError("connection refused")))
+        self.assertFalse(scout._transient_error(ValueError("unexpected")))
+
+    def test_retry_delay_falls_back_when_retry_after_is_not_a_number(self):
+        exc = urllib.error.HTTPError(
+            scout.SONAR_BASE_URL, 429, "Too Many Requests",
+            {"Retry-After": "soon"}, None)
+        delay = scout._retry_delay(exc, attempt=2)
+        self.assertAlmostEqual(delay, scout.RETRY_BASE_DELAY * 2)
+
 
 class GatekeeperTests(unittest.TestCase):
     def test_no_token_tokenless_gate_and_no_gate_opt_in(self):
@@ -644,7 +697,8 @@ class GatekeeperTests(unittest.TestCase):
             gatekeeper, "quality_gate_status", return_value="NONE"
         ):
             ok = gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret", timeout=30, interval=15,
+                project_key="proj", token="sekret",  # noqa: S106 - test token
+                timeout=30, interval=15,
                 sleep=fake_sleep, now=fake_now,
             )
         self.assertFalse(ok)
@@ -663,7 +717,8 @@ class GatekeeperTests(unittest.TestCase):
             side_effect=["NONE"] * 5 + ["OK"],
         ):
             ok = gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret", timeout=1000, interval=15,
+                project_key="proj", token="sekret",  # noqa: S106 - test token
+                timeout=1000, interval=15,
                 sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.0,
             )
         self.assertTrue(ok)
@@ -681,7 +736,8 @@ class GatekeeperTests(unittest.TestCase):
             gatekeeper, "quality_gate_status", side_effect=["NONE", "OK"],
         ):
             ok = gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret", timeout=1000, interval=15,
+                project_key="proj", token="sekret",  # noqa: S106 - test token
+                timeout=1000, interval=15,
                 sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.5,
             )
         self.assertTrue(ok)
@@ -700,7 +756,8 @@ class GatekeeperTests(unittest.TestCase):
             gatekeeper, "quality_gate_status", return_value="NONE",
         ):
             ok = gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret", timeout=20, interval=15,
+                project_key="proj", token="sekret",  # noqa: S106 - test token
+                timeout=20, interval=15,
                 sleep=fake_sleep, now=lambda: clock["now"], random=lambda: 0.0,
             )
         self.assertFalse(ok)
@@ -745,7 +802,7 @@ class FixerResilienceTests(unittest.TestCase):
         ledger.add_ticket(self.db, "T-1", "smell", file="app.py", line=1)
 
     def git(self, *args):
-        proc = subprocess.run(
+        proc = subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; git from PATH
             ["git", *args], cwd=self.repo, text=True, capture_output=True
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -943,6 +1000,81 @@ class FixerResilienceTests(unittest.TestCase):
 
 
 
+class EndToEndFixAndMergeTests(unittest.TestCase):
+    """Full fixer+gatekeeper cycle in a temp git repo: fix committed, merged, done."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        log_patcher = mock.patch.dict(
+            os.environ, {"NM_LOG_PATH": str(root / "logs" / "run.jsonl")}
+        )
+        log_patcher.start()
+        self.addCleanup(log_patcher.stop)
+        self.db = str(root / "ledger.db")
+        self.repo = root / "repo"
+        self.repo.mkdir()
+        self.git("init", "-b", "main")
+        self.git("config", "user.email", "medic@example.invalid")
+        self.git("config", "user.name", "Night Medic")
+        (self.repo / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (self.repo / "test_app.py").write_text(
+            "import unittest\n\n\n"
+            "class AppTests(unittest.TestCase):\n"
+            "    def test_ok(self):\n"
+            "        self.assertTrue(True)\n",
+            encoding="utf-8",
+        )
+        self.git("add", "-A")
+        self.git("commit", "-m", "initial")
+        self.agent = root / "fake_agent.py"
+        self.agent.write_text(
+            "with open('app.py', 'a', encoding='utf-8') as fh:\n"
+            "    fh.write('# fixed\\n')\n",
+            encoding="utf-8",
+        )
+        ledger.add_ticket(self.db, "T-1", "smell", file="app.py", line=1)
+        patcher = mock.patch.object(cli, "LOG_PATH", root / "run.jsonl")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def git(self, *args):
+        proc = subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; git from PATH
+            ["git", *args], cwd=self.repo, text=True, capture_output=True
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc
+
+    def test_fixer_commit_then_gatekeeper_merge_marks_ticket_done(self):
+        args = SimpleNamespace(
+            db=self.db, repo=str(self.repo),
+            tirion_cmd=f"{sys.executable} {self.agent}",
+            project="", base=None, gate_timeout=1, gate_interval=0.1,
+        )
+        env = {"NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50",
+               "NM_ALLOW_NO_GATE": "1"}
+        with mock.patch.dict(os.environ, env, clear=False):
+            for key in ("SONAR_TOKEN", "SONAR_PROJECT_KEY",
+                        "NM_SKIP_GATE_TESTS"):
+                os.environ.pop(key, None)
+            outcome = cli._run_one(args)
+        self.assertEqual(outcome["outcome"], "merged", outcome)
+        row = ledger.list_tickets(self.db)[0]
+        self.assertEqual(row["status"], "done")
+        self.assertIsNone(row["lease_until"])
+        # The fix landed on main and the fix branch was cleaned up.
+        self.assertIn("# fixed", (self.repo / "app.py").read_text(encoding="utf-8"))
+        main_text = self.git("show", "main:app.py").stdout
+        self.assertIn("# fixed", main_text)
+        self.assertEqual(
+            self.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip(),
+            "main",
+        )
+        branches = self.git("branch", "--list", "fix/T-1").stdout.strip()
+        self.assertEqual(branches, "")
+
+
 class CliGateOutcomeTests(unittest.TestCase):
     """done only after merge lands; gate failure escalates, never drops."""
 
@@ -1004,7 +1136,8 @@ class RecoverAndMergeCleanupTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def git(self, *args, check=True):
-        proc = subprocess.run(["git", *args], cwd=self.repo,
+        proc = subprocess.run(["git", *args],  # noqa: S603, S607 - fixed argv list, no shell; git from PATH
+                              cwd=self.repo,
                               text=True, capture_output=True)
         if check:
             self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -1082,7 +1215,7 @@ class WatchdogLogRotationTests(unittest.TestCase):
             )
             big = b"x" * (1024 * 1024 + 1)
             (logs / "night-watchdog.log").write_bytes(big)
-            proc = subprocess.run(
+            proc = subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; bash from PATH
                 ["bash", str(script)], cwd=root, text=True,
                 capture_output=True,
             )
@@ -1112,7 +1245,7 @@ class WatchdogLogRotationTests(unittest.TestCase):
             big = b"x" * (5 * 1024 * 1024 + 1)
             (logs / "night-watchdog.log").write_bytes(big)
             (logs / "night-shift-stdout.log").write_bytes(big)
-            proc = subprocess.run(
+            proc = subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; bash from PATH
                 ["bash", str(script)], cwd=root, text=True,
                 capture_output=True,
             )
@@ -1146,12 +1279,12 @@ class WatchdogRestartTests(unittest.TestCase):
                 "exec sleep 30\n",
                 encoding="utf-8")
             shift.chmod(0o755)
-            sleeper = subprocess.Popen(["sleep", "30"])
+            sleeper = subprocess.Popen(["sleep", "30"])  # noqa: S603, S607 - fixed argv list, no shell; sleep from PATH
             (root / "logs" / "dispatch.pid").write_text(
                 str(sleeper.pid), encoding="utf-8")
             env = os.environ.copy()
             env["NM_WATCHDOG_POLL_INTERVAL"] = "0.1"
-            watchdog = subprocess.Popen(
+            watchdog = subprocess.Popen(  # noqa: S603, S607 - fixed argv list, no shell; bash from PATH
                 ["bash", str(root / "scripts" / "night_watchdog.sh")],
                 cwd=root, env=env,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -1192,7 +1325,7 @@ class Kill9DrillWatchdogTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         env = os.environ.copy()
         env["NM_DRILL_WATCHDOG"] = "1"
-        proc = subprocess.run(
+        proc = subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; bash from PATH
             ["bash", str(root / "scripts" / "kill9_drill.sh")],
             cwd=root, text=True, capture_output=True, env=env,
             timeout=60)
@@ -1238,7 +1371,7 @@ class NightShiftPreflightTests(unittest.TestCase):
     def _run(self, root):
         env = os.environ.copy()
         env["NM_HOME"] = str(root / "nm-home")
-        return subprocess.run(
+        return subprocess.run(  # noqa: S603, S607 - fixed argv list, no shell; bash from PATH
             ["bash", str(root / "scripts" / "night_shift.sh")],
             cwd=root, text=True, capture_output=True, env=env)
 

@@ -5,6 +5,7 @@ import {
   budgetExhausted,
   ENV_ALLOWLIST,
   parseBalanceCny,
+  parseLedgerStatus,
   STDERR_MAX_CHARS,
   STDOUT_MAX_CHARS,
   subprocessEnv,
@@ -61,6 +62,50 @@ test("budgetExhausted fires when affordable calls hit zero below cap", () => {
   assert.equal(budgetExhausted({ open: 2, spent: 27.99, cap: 28, affordableCalls: 1 }), false);
   assert.equal(budgetExhausted({ open: 0, spent: 27.99, cap: 28, affordableCalls: 0 }), false);
   assert.equal(budgetExhausted({ open: 0, spent: 28, cap: 28, affordableCalls: 0 }), true);
+});
+
+test("parseLedgerStatus parses counts, cost and affordable calls", () => {
+  const stdout = [
+    "open: 3",
+    "claimed: 1",
+    "done: 12",
+    "failed: 2",
+    "escalated: 1",
+    "cost: ¥27.99 / ¥28.00",
+    "affordable calls: 0"
+  ].join("\n");
+  assert.deepEqual(parseLedgerStatus(stdout, 18), {
+    open: 3,
+    claimed: 1,
+    done: 12,
+    failed: 2,
+    escalated: 1,
+    spent: 27.99,
+    cap: 28,
+    affordableCalls: 0
+  });
+});
+
+test("parseLedgerStatus falls back when cost is missing", () => {
+  const stdout = "open: 1\nclaimed: 0\ndone: 0\nfailed: 0\nescalated: 0\naffordable calls: 5";
+  assert.deepEqual(parseLedgerStatus(stdout, 18), {
+    open: 1,
+    claimed: 0,
+    done: 0,
+    failed: 0,
+    escalated: 0,
+    spent: 0,
+    cap: 18,
+    affordableCalls: 5
+  });
+});
+
+test("parseLedgerStatus keeps affordableCalls zero", () => {
+  const stdout = "open: 2\nclaimed: 0\ndone: 4\nfailed: 0\nescalated: 0\ncost: ¥27.99 / ¥28\naffordable calls: 0";
+  const status = parseLedgerStatus(stdout, 18);
+  assert.equal(status.affordableCalls, 0);
+  assert.equal(status.spent, 27.99);
+  assert.equal(status.cap, 28);
 });
 
 test("parseBalanceCny reads the CNY total balance", () => {

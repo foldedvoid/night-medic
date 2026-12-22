@@ -3,10 +3,11 @@ import inspect
 import io
 import sqlite3
 import tempfile
+import threading
 import time
 import typing
 import unittest
-from contextlib import closing, redirect_stdout
+from contextlib import closing, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -32,6 +33,17 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(tickets[0]["status"], "open")
         self.assertEqual(tickets[0]["title"], "mutable default")
         self.assertEqual(tickets[0]["line"], 4)
+
+    def test_db_size_bytes_sums_existing_sidecars_and_ignores_missing(self):
+        self.assertTrue(ledger.add_ticket(self.db, "T-1", "title"))
+        path = Path(self.db)
+        wal = path.with_name(path.name + "-wal")
+        wal.write_bytes(b"x" * 10)
+        expected = path.stat().st_size + 10
+        self.assertEqual(ledger.db_size_bytes(self.db), expected)
+        shm = path.with_name(path.name + "-shm")
+        shm.write_bytes(b"y" * 5)
+        self.assertEqual(ledger.db_size_bytes(self.db), expected + 5)
 
     def test_refresh_open_ticket_updates_only_open(self):
         for ticket_id in ("T-1", "T-2"):
@@ -334,6 +346,21 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(len(ledger.list_tickets(self.db, status="open")), 2)
         self.assertEqual(ledger.retry_failed(self.db, limit=0), [])
 
+    def test_retry_failed_rolls_back_transaction_on_error(self):
+        ledger.add_ticket(self.db, "T-1", "failed")
+        ledger.mark_failed(self.db, "T-1", note="boom")
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.execute(
+                "CREATE TRIGGER fail_retry BEFORE UPDATE ON tickets "
+                "WHEN OLD.status = 'failed' "
+                "BEGIN SELECT RAISE(ABORT, 'retry failed'); END"
+            )
+        with self.assertRaises(sqlite3.DatabaseError):
+            ledger.retry_failed(self.db)
+        tickets = ledger.list_tickets(self.db)
+        self.assertEqual(tickets[0]["status"], "failed")
+        self.assertEqual(tickets[0]["note"], "boom")
+
     def test_connect_enables_wal_busy_timeout_and_status_index(self):
         ledger.add_ticket(self.db, "T-1", "first")
         with sqlite3.connect(self.db) as conn:
@@ -538,6 +565,46 @@ class LedgerTests(unittest.TestCase):
                     self.assertIn(param.name, hints)
                     self.assertIsNot(param.annotation, inspect.Parameter.empty)
 
+    def test_claim_next_is_atomic_under_concurrent_claims(self):
+        ticket_ids = [f"NM-{i}" for i in range(20)]
+        for ticket_id in ticket_ids:
+            self.assertTrue(ledger.add_ticket(self.db, ticket_id, "concurrent"))
+
+        thread_count = 8
+        barrier = threading.Barrier(thread_count)
+        claimed = []
+        errors = []
+        lock = threading.Lock()
+
+        def worker():
+            try:
+                barrier.wait(timeout=10)
+                while True:
+                    ticket = ledger.claim_next(self.db)
+                    if ticket is None:
+                        return
+                    with lock:
+                        claimed.append(ticket["id"])
+            except Exception as exc:  # pragma: no cover - failure diagnostic
+                with lock:
+                    errors.append(exc)
+
+        threads = [threading.Thread(target=worker) for _ in range(thread_count)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+            self.assertFalse(thread.is_alive())
+
+        self.assertEqual(errors, [])
+        self.assertEqual(sorted(claimed), sorted(ticket_ids))
+        self.assertEqual(len(claimed), len(set(claimed)))
+        stored = {t["id"]: t for t in ledger.list_tickets(self.db)}
+        self.assertEqual(stored.keys(), set(ticket_ids))
+        for ticket_id in ticket_ids:
+            self.assertEqual(stored[ticket_id]["status"], "claimed")
+            self.assertEqual(stored[ticket_id]["attempts"], 1)
+
     def test_claim_next_accepts_callable_branch(self):
         ledger.add_ticket(self.db, "T-1", "first")
         claimed = ledger.claim_next(
@@ -575,6 +642,35 @@ class FindingsScriptTests(unittest.TestCase):
         docs.assert_not_called()
         self.assertEqual(ledger.list_tickets(self.db), [])
 
+    def test_coverage_findings_logs_reason_and_returns_empty(self):
+        err = io.StringIO()
+        with mock.patch.object(self.findings.subprocess, "run",
+                               side_effect=RuntimeError("No module named coverage")), \
+                redirect_stderr(err):
+            result = self.findings.coverage_findings()
+        self.assertEqual(result, [])
+        self.assertIn("coverage_findings failed", err.getvalue())
+        self.assertIn("No module named coverage", err.getvalue())
+
+    def test_docstring_findings_scans_scripts_directory(self):
+        root = Path(self.tmp.name) / "root"
+        (root / "scripts").mkdir(parents=True)
+        (root / "scripts" / "sample.py").write_text(
+            'def documented():\n    """Doc."""\n\n'
+            "def missing():\n    pass\n", encoding="utf-8")
+        with mock.patch.object(self.findings, "ROOT", root):
+            result = self.findings.docstring_findings()
+        self.assertEqual(len(result), 1)
+        title, file, line, message = result[0]
+        self.assertEqual(title, "Document public functions in scripts/sample.py")
+        self.assertEqual(file, "scripts/sample.py")
+        self.assertEqual(line, 1)
+        self.assertIn("missing", message)
+
+    def test_docstring_findings_exclude_findings_script(self):
+        result = self.findings.docstring_findings()
+        self.assertNotIn("scripts/findings.py", [f[1] for f in result])
+
     def test_main_still_adds_follow_on_ticket_for_populated_ledger(self):
         ledger.add_ticket(self.db, "NM-201", "existing")
         out = io.StringIO()
@@ -591,6 +687,26 @@ class FindingsScriptTests(unittest.TestCase):
         self.assertIn("findings: 1 ticket(s) added", out.getvalue())
         ids = [t["id"] for t in ledger.list_tickets(self.db)]
         self.assertEqual(ids, ["NM-201", "NM-202"])
+
+    def test_main_skips_findings_matching_open_tickets_by_title_and_file(self):
+        ledger.add_ticket(self.db, "NM-201", "Document public functions in x",
+                          file="x.py")
+        out = io.StringIO()
+        duplicate = ("Document public functions in x", "x.py", 1, "msg")
+        fresh = ("Document public functions in x", "y.py", 1, "msg")
+        with mock.patch.object(self.findings, "coverage_findings",
+                               return_value=[]), \
+                mock.patch.object(self.findings, "todo_findings",
+                                  return_value=[]), \
+                mock.patch.object(self.findings, "docstring_findings",
+                                  return_value=[duplicate, fresh]), \
+                redirect_stdout(out):
+            code = self.findings.main()
+        self.assertEqual(code, 0)
+        self.assertIn("findings: 1 ticket(s) added", out.getvalue())
+        tickets = ledger.list_tickets(self.db)
+        self.assertEqual([t["id"] for t in tickets], ["NM-201", "NM-202"])
+        self.assertEqual(tickets[1]["file"], "y.py")
 
 
 if __name__ == "__main__":

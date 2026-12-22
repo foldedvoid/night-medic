@@ -16,9 +16,9 @@ const run = promisify(execFile);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PROJECT = process.env.SONAR_PROJECT_KEY ?? "foldedvoid_night-medic";
 
-const DEFAULT_TOOL_TIMEOUT_MINUTES = 20;
+export const DEFAULT_TOOL_TIMEOUT_MINUTES = 20;
 
-function toolTimeoutMs(source: NodeJS.ProcessEnv = process.env): number {
+export function toolTimeoutMs(source: NodeJS.ProcessEnv = process.env): number {
   const raw = source.NM_TOOL_TIMEOUT_MINUTES;
   if (raw === undefined) return DEFAULT_TOOL_TIMEOUT_MINUTES * 60 * 1000;
   const minutes = Number(raw.trim());
@@ -31,11 +31,15 @@ function toolTimeoutMs(source: NodeJS.ProcessEnv = process.env): number {
   return minutes * 60 * 1000;
 }
 
+export function nightMedicCommand(args: string[]): string[] {
+  return ["-m", "night_medic.cli", ...args];
+}
+
 async function nightMedic(args: string[]): Promise<JsonObject> {
   try {
     const { stdout, stderr } = await run(
       "python3",
-      ["-m", "night_medic.cli", ...args],
+      nightMedicCommand(args),
       { cwd: REPO_ROOT, timeout: toolTimeoutMs(), env: subprocessEnv() }
     );
     return {
@@ -68,17 +72,25 @@ const annotations = (readOnly: boolean) => ({
   provenance: { kind: "local" as const, source: "night-medic" }
 });
 
-async function nightMedicStatusJson(): Promise<JsonObject> {
-  const jsonResult = await nightMedic(["status", "--json"]);
+export function parseStatusJson(jsonResult: JsonObject): JsonObject | null {
   if (jsonResult.ok && typeof jsonResult.stdout === "string") {
     try {
       const parsed: unknown = JSON.parse(jsonResult.stdout);
       if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return { ok: true, args: jsonResult.args, json: parsed as JsonObject };
+        return parsed as JsonObject;
       }
     } catch {
       // Older CLIs do not support --json; fall back to human-readable output.
     }
+  }
+  return null;
+}
+
+async function nightMedicStatusJson(): Promise<JsonObject> {
+  const jsonResult = await nightMedic(["status", "--json"]);
+  const parsed = parseStatusJson(jsonResult);
+  if (parsed !== null) {
+    return { ok: true, args: jsonResult.args, json: parsed };
   }
   const fallback = await nightMedic(["status"]);
   return { ...fallback, json: null, degraded: true };

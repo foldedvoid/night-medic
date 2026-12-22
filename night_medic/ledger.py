@@ -12,9 +12,10 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
-from contextlib import closing
+from collections.abc import Callable
+from contextlib import closing, suppress
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tickets (
@@ -92,7 +93,7 @@ _SCHEMA_VERSION_DDL = (
 )
 
 
-def _connect(db_path: Union[str, Path]) -> sqlite3.Connection:
+def _connect(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), timeout=30)
@@ -119,7 +120,7 @@ def _connect(db_path: Union[str, Path]) -> sqlite3.Connection:
     return conn
 
 
-def add_ticket(db_path: Union[str, Path], ticket_id: str, title: str, file: str = "",
+def add_ticket(db_path: str | Path, ticket_id: str, title: str, file: str = "",
                line: int = 0, message: str = "", rule: str = "",
                severity: str = "", blocked_by: str = "") -> bool:
     """Insert a ticket idempotently; existing tickets keep their status."""
@@ -136,7 +137,7 @@ def add_ticket(db_path: Union[str, Path], ticket_id: str, title: str, file: str 
         return cur.rowcount > 0
 
 
-def refresh_open_ticket(db_path: Union[str, Path], ticket_id: str, title: str,
+def refresh_open_ticket(db_path: str | Path, ticket_id: str, title: str,
                         file: str = "", line: int = 0, message: str = "",
                         rule: str = "", severity: str = "",
                         blocked_by: str = "") -> bool:
@@ -157,9 +158,9 @@ def refresh_open_ticket(db_path: Union[str, Path], ticket_id: str, title: str,
         return cur.rowcount > 0
 
 
-def claim_next(db_path: Union[str, Path], lease_seconds: float = 300.0,
-               branch: Optional[Union[str, Callable[[str], str]]] = None,
-               max_attempts: int = 2) -> Optional[Dict[str, Any]]:
+def claim_next(db_path: str | Path, lease_seconds: float = 300.0,
+               branch: str | Callable[[str], str] | None = None,
+               max_attempts: int = 2) -> dict[str, Any] | None:
     """Atomically claim the oldest open or lease-expired ticket.
 
     Increments ``attempts``.  ``branch`` optionally records the fix branch:
@@ -187,9 +188,9 @@ def claim_next(db_path: Union[str, Path], lease_seconds: float = 300.0,
                 (now, now, now, int(max_attempts)),
             )
             row = conn.execute(
-                "SELECT * FROM tickets WHERE "
+                "SELECT * FROM tickets WHERE "  # noqa: S608 - static order fragment, values parameterized
                 "(status = 'open' "
-                "OR (status = 'claimed' AND (lease_until IS NULL OR lease_until <= ?))) "
+                "OR (status='claimed' AND (lease_until IS NULL OR lease_until <= ?))) "
                 "AND (blocked_by = '' OR EXISTS (SELECT 1 FROM tickets AS blocker "
                 "WHERE blocker.id = tickets.blocked_by AND blocker.status = 'done')) "
                 f"ORDER BY {_CLAIM_ORDER_SQL} LIMIT 1",
@@ -231,13 +232,13 @@ def claim_next(db_path: Union[str, Path], lease_seconds: float = 300.0,
     return ticket
 
 
-def next_claimable(db_path: Union[str, Path], max_attempts: int = 2
-                   ) -> Optional[Dict[str, Any]]:
+def next_claimable(db_path: str | Path, max_attempts: int = 2
+                   ) -> dict[str, Any] | None:
     """Ticket that :func:`claim_next` would claim next, without mutating it."""
     now = time.time()
     with closing(_connect(db_path)) as conn:
         row = conn.execute(
-            "SELECT * FROM tickets WHERE "
+            "SELECT * FROM tickets WHERE "  # noqa: S608 - static order fragment, values parameterized
             "(status = 'open' "
             "OR (status = 'claimed' AND (lease_until IS NULL OR lease_until <= ?) "
             "AND attempts < ?)) "
@@ -249,7 +250,7 @@ def next_claimable(db_path: Union[str, Path], max_attempts: int = 2
     return dict(row) if row is not None else None
 
 
-def renew_lease(db_path: Union[str, Path], ticket_id: str,
+def renew_lease(db_path: str | Path, ticket_id: str,
                 lease_seconds: float) -> bool:
     """Extend the lease of a claimed ticket (heartbeat); False if not claimed."""
     now = time.time()
@@ -262,8 +263,8 @@ def renew_lease(db_path: Union[str, Path], ticket_id: str,
         return cur.rowcount > 0
 
 
-def recover_expired(db_path: Union[str, Path], max_attempts: int = 2
-                    ) -> List[Dict[str, Any]]:
+def recover_expired(db_path: str | Path, max_attempts: int = 2
+                    ) -> list[dict[str, Any]]:
     """Recover claimed tickets whose lease has expired (dead worker).
 
     Tickets that have already been claimed ``max_attempts`` times are
@@ -306,7 +307,7 @@ def recover_expired(db_path: Union[str, Path], max_attempts: int = 2
     return recovered
 
 
-def release(db_path: Union[str, Path], ticket_id: str, note: str = "") -> bool:
+def release(db_path: str | Path, ticket_id: str, note: str = "") -> bool:
     """Return a claimed ticket to ``open`` without counting the attempt.
 
     Used when no agent actually ran (e.g. budget exhausted before launch),
@@ -324,8 +325,8 @@ def release(db_path: Union[str, Path], ticket_id: str, note: str = "") -> bool:
         return cur.rowcount > 0
 
 
-def add_cost(db_path: Union[str, Path], ticket_id: str,
-             amount_cny: float) -> Optional[float]:
+def add_cost(db_path: str | Path, ticket_id: str,
+             amount_cny: float) -> float | None:
     """Add spend to a ticket; returns its new total, or None if unknown."""
     now = time.time()
     with closing(_connect(db_path)) as conn, conn:
@@ -341,8 +342,8 @@ def add_cost(db_path: Union[str, Path], ticket_id: str,
         return float(row["cost_cny"])
 
 
-def add_actual_cost(db_path: Union[str, Path], ticket_id: str,
-                    amount_cny: float) -> Optional[float]:
+def add_actual_cost(db_path: str | Path, ticket_id: str,
+                    amount_cny: float) -> float | None:
     """Add agent-reported actual spend to a ticket; new total or None."""
     now = time.time()
     with closing(_connect(db_path)) as conn, conn:
@@ -359,7 +360,7 @@ def add_actual_cost(db_path: Union[str, Path], ticket_id: str,
         return float(row["actual_cost_cny"])
 
 
-def total_actual_cost(db_path: Union[str, Path]) -> float:
+def total_actual_cost(db_path: str | Path) -> float:
     """Total agent-reported actual spend across all tickets, in CNY."""
     with closing(_connect(db_path)) as conn:
         row = conn.execute(
@@ -368,7 +369,7 @@ def total_actual_cost(db_path: Union[str, Path]) -> float:
     return float(row["total"])
 
 
-def total_cost(db_path: Union[str, Path]) -> float:
+def total_cost(db_path: str | Path) -> float:
     """Total recorded spend across all tickets, in CNY."""
     with closing(_connect(db_path)) as conn:
         row = conn.execute(
@@ -377,7 +378,7 @@ def total_cost(db_path: Union[str, Path]) -> float:
     return float(row["total"])
 
 
-def spent_since(db_path: Union[str, Path], since_epoch: float) -> float:
+def spent_since(db_path: str | Path, since_epoch: float) -> float:
     """Recorded spend on tickets updated at or after ``since_epoch``, in CNY."""
     with closing(_connect(db_path)) as conn:
         row = conn.execute(
@@ -388,7 +389,7 @@ def spent_since(db_path: Union[str, Path], since_epoch: float) -> float:
     return float(row["total"])
 
 
-def _finish(db_path: Union[str, Path], ticket_id: str, status: str,
+def _finish(db_path: str | Path, ticket_id: str, status: str,
             note: str) -> bool:
     now = time.time()
     with closing(_connect(db_path)) as conn, conn:
@@ -400,7 +401,7 @@ def _finish(db_path: Union[str, Path], ticket_id: str, status: str,
         return cur.rowcount > 0
 
 
-def set_priority(db_path: Union[str, Path], ticket_id: str,
+def set_priority(db_path: str | Path, ticket_id: str,
                  priority: int) -> bool:
     """Override a ticket's claim priority; higher values are claimed first."""
     now = time.time()
@@ -412,7 +413,7 @@ def set_priority(db_path: Union[str, Path], ticket_id: str,
         return cur.rowcount > 0
 
 
-def mark_done(db_path: Union[str, Path], ticket_id: str, note: str = "") -> bool:
+def mark_done(db_path: str | Path, ticket_id: str, note: str = "") -> bool:
     """Mark a ticket as done with an optional closing note. Arguments:
     db_path and ticket_id identify the ticket; note is stored in the ticket's
     note column. Clears the lease and sets updated_at and finished_at. Returns
@@ -422,7 +423,7 @@ def mark_done(db_path: Union[str, Path], ticket_id: str, note: str = "") -> bool
     return _finish(db_path, ticket_id, "done", note)
 
 
-def mark_failed(db_path: Union[str, Path], ticket_id: str, note: str = ""
+def mark_failed(db_path: str | Path, ticket_id: str, note: str = ""
                 ) -> bool:
     """Mark a ticket as failed with an optional closing note. Arguments:
     db_path and ticket_id identify the ticket; note is stored in the ticket's
@@ -433,14 +434,14 @@ def mark_failed(db_path: Union[str, Path], ticket_id: str, note: str = ""
     return _finish(db_path, ticket_id, "failed", note)
 
 
-def mark_escalated(db_path: Union[str, Path], ticket_id: str, note: str = ""
+def mark_escalated(db_path: str | Path, ticket_id: str, note: str = ""
                    ) -> bool:
     """Park a ticket for a human; it will not be claimed again."""
     return _finish(db_path, ticket_id, "escalated", note)
 
 
-def retry_failed(db_path: Union[str, Path], limit: Optional[int] = None,
-                 include_escalated: bool = False) -> List[Dict[str, Any]]:
+def retry_failed(db_path: str | Path, limit: int | None = None,
+                 include_escalated: bool = False) -> list[dict[str, Any]]:
     """Reset failed (and optionally escalated) tickets to ``open``.
 
     Attempts are preserved, leases are cleared, and a retry marker is
@@ -459,7 +460,7 @@ def retry_failed(db_path: Union[str, Path], limit: Optional[int] = None,
         conn.execute("BEGIN IMMEDIATE")
         try:
             sql = (
-                f"SELECT * FROM tickets WHERE status IN ({placeholders}) "
+                f"SELECT * FROM tickets WHERE status IN ({placeholders}) "  # noqa: S608 - placeholder list from fixed statuses
                 f"ORDER BY {_CLAIM_ORDER_SQL}"
             )
             params = list(statuses)
@@ -486,7 +487,7 @@ def retry_failed(db_path: Union[str, Path], limit: Optional[int] = None,
     return retried
 
 
-def db_size_bytes(db_path: Union[str, Path]) -> int:
+def db_size_bytes(db_path: str | Path) -> int:
     """On-disk size of the ledger DB plus its WAL/SHM sidecars, in bytes."""
     path = Path(db_path)
     total = 0
@@ -495,14 +496,12 @@ def db_size_bytes(db_path: Union[str, Path]) -> int:
         path.with_name(path.name + "-wal"),
         path.with_name(path.name + "-shm"),
     ):
-        try:
+        with suppress(OSError):
             total += candidate.stat().st_size
-        except OSError:
-            pass
     return total
 
 
-def vacuum(db_path: Union[str, Path]) -> Tuple[int, int]:
+def vacuum(db_path: str | Path) -> tuple[int, int]:
     """Run VACUUM and ANALYZE; returns (before_bytes, after_bytes)."""
     before = db_size_bytes(db_path)
     with closing(_connect(db_path)) as conn:
@@ -512,9 +511,9 @@ def vacuum(db_path: Union[str, Path]) -> Tuple[int, int]:
     return before, db_size_bytes(db_path)
 
 
-def list_tickets(db_path: Union[str, Path], status: Optional[str] = None,
-                 limit: Optional[int] = None, offset: int = 0
-                 ) -> List[Dict[str, Any]]:
+def list_tickets(db_path: str | Path, status: str | None = None,
+                 limit: int | None = None, offset: int = 0
+                 ) -> list[dict[str, Any]]:
     """List tickets as dicts ordered by id, optionally filtered by status.
     Arguments: db_path is the ledger database; status restricts rows to one
     status when truthy; limit caps the number of rows (None means no cap) and
@@ -524,7 +523,7 @@ def list_tickets(db_path: Union[str, Path], status: Optional[str] = None,
     propagate.
     """
     query = "SELECT * FROM tickets"
-    params: List[Any] = []
+    params: list[Any] = []
     if status:
         query += " WHERE status = ?"
         params.append(status)
@@ -545,7 +544,7 @@ _EXPORT_COLUMNS = (
 )
 
 
-def export_tickets(db_path: Union[str, Path], out_path: Union[str, Path]
+def export_tickets(db_path: str | Path, out_path: str | Path
                    ) -> int:
     """Write every ticket to ``out_path`` as JSON; returns the ticket count."""
     tickets = list_tickets(db_path)
@@ -558,7 +557,7 @@ def export_tickets(db_path: Union[str, Path], out_path: Union[str, Path]
     return len(tickets)
 
 
-def _import_record(raw: Any) -> Dict[str, Any]:
+def _import_record(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict) or not raw.get("id"):
         raise ValueError("ticket record must be an object with an id")
     lease = raw.get("lease_until")
@@ -589,7 +588,7 @@ def _import_record(raw: Any) -> Dict[str, Any]:
     }
 
 
-def import_tickets(db_path: Union[str, Path], in_path: Union[str, Path]
+def import_tickets(db_path: str | Path, in_path: str | Path
                    ) -> int:
     """Restore tickets from a JSON export; returns how many were applied.
 
@@ -613,7 +612,7 @@ def import_tickets(db_path: Union[str, Path], in_path: Union[str, Path]
             if existing is not None and existing["status"] == "done":
                 continue
             conn.execute(
-                f"INSERT INTO tickets ({', '.join(_EXPORT_COLUMNS)}) "
+                f"INSERT INTO tickets ({', '.join(_EXPORT_COLUMNS)}) "  # noqa: S608 - fixed column names, values parameterized
                 f"VALUES ({placeholders}) "
                 f"ON CONFLICT(id) DO UPDATE SET {assignments}",
                 [record[column] for column in _EXPORT_COLUMNS],

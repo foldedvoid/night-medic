@@ -5,9 +5,11 @@ import html
 import json
 import os
 import re
+import subprocess
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 from . import budget, ledger
 
@@ -32,7 +34,7 @@ _COST_BAR_WIDTH = 20
 
 
 def _cost_lines(tickets: Sequence[Mapping[str, Any]],
-                actual_spent: float) -> List[str]:
+                actual_spent: float) -> list[str]:
     """Per-ticket cost breakdown sorted by recorded cost descending."""
     recorded = sum(float(t.get("cost_cny") or 0) for t in tickets)
     lines = [
@@ -49,7 +51,7 @@ def _cost_lines(tickets: Sequence[Mapping[str, Any]],
     max_cost = max(float(t.get("cost_cny") or 0) for t in ordered)
     for ticket in ordered:
         cost = float(ticket.get("cost_cny") or 0)
-        width = (int(round(_COST_BAR_WIDTH * cost / max_cost))
+        width = (round(_COST_BAR_WIDTH * cost / max_cost)
                  if max_cost > 0 else 0)
         bar = "#" * max(0, min(_COST_BAR_WIDTH, width))
         lines.append(f"- {ticket.get('id')}: ¥{cost:.2f} {bar}".rstrip())
@@ -64,7 +66,7 @@ _ESCALATION_NEXT_STEPS = (
 )
 
 
-def _escalation_next_step(note: Optional[str]) -> str:
+def _escalation_next_step(note: str | None) -> str:
     text = (note or "").lower()
     for reason, step in _ESCALATION_NEXT_STEPS:
         if reason in text:
@@ -74,7 +76,7 @@ def _escalation_next_step(note: Optional[str]) -> str:
 
 def _table(tickets: Sequence[Mapping[str, Any]],
            extra_column: str = "Status", use_note: bool = False,
-           next_step: bool = False) -> List[str]:
+           next_step: bool = False) -> list[str]:
     headers = ["Ticket", "Title", "File", extra_column, "Attempts", "Cost", "Branch"]
     if next_step:
         headers.append("Next step")
@@ -84,7 +86,11 @@ def _table(tickets: Sequence[Mapping[str, Any]],
     ]
     for ticket in tickets:
         location = f"{ticket['file']}:{ticket['line']}" if ticket["file"] else "-"
-        value = (ticket.get("note") or ticket["status"]) if use_note else ticket["status"]
+        value = (
+            (ticket.get("note") or ticket["status"])
+            if use_note
+            else ticket["status"]
+        )
         attempts = int(ticket.get("attempts") or 0)
         cost = float(ticket.get("cost_cny") or 0)
         branch = ticket.get("branch") or "-"
@@ -98,14 +104,35 @@ def _table(tickets: Sequence[Mapping[str, Any]],
     return rows
 
 
-def _resolve_log_path(log_path: Optional[Union[str, Path]]) -> Path:
+def _resolve_log_path(log_path: str | Path | None) -> Path:
     if log_path is not None:
         return Path(log_path)
     override = os.environ.get("NM_LOG_PATH")
     return Path(override) if override else LOG_PATH
 
 
-def _parse_hour(raw_ts: Any) -> Optional[str]:
+def _unknown_cost_count(log_path: str | Path | None = None) -> int:
+    """Count fixer.actual_cost_unknown events in the run log; never crash."""
+    path = _resolve_log_path(log_path)
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except (FileNotFoundError, OSError):
+        return 0
+    count = 0
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if (isinstance(entry, dict)
+                and entry.get("event") == "fixer.actual_cost_unknown"):
+            count += 1
+    return count
+
+
+def _parse_hour(raw_ts: Any) -> str | None:
     if not isinstance(raw_ts, str) or not raw_ts.strip():
         return None
     text = raw_ts.strip()
@@ -120,8 +147,17 @@ def _parse_hour(raw_ts: Any) -> Optional[str]:
     return stamp.astimezone(timezone.utc).strftime("%Y-%m-%d %H:00 UTC")
 
 
+def _timeline_entry(line: str) -> dict[str, Any] | None:
+    """Decode one log line into a JSON object, or None if unreadable."""
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return None
+    return entry if isinstance(entry, dict) else None
+
+
 def _timeline_lines(
-        log_path: Optional[Union[str, Path]] = None) -> List[str]:
+        log_path: str | Path | None = None) -> list[str]:
     """Bucket claimed/merged/failed log events by hour; never crash."""
     path = _resolve_log_path(log_path)
     try:
@@ -130,17 +166,13 @@ def _timeline_lines(
         return [f"_Timeline unavailable: log not found ({path})._"]
     except OSError as exc:
         return [f"_Timeline unavailable: could not read log ({path}): {exc}._"]
-    buckets: Dict[str, Dict[str, int]] = {}
+    buckets: dict[str, dict[str, int]] = {}
     skipped = 0
     for line in raw.splitlines():
         if not line.strip():
             continue
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            skipped += 1
-            continue
-        if not isinstance(entry, dict):
+        entry = _timeline_entry(line)
+        if entry is None:
             skipped += 1
             continue
         bucket = _EVENT_BUCKETS.get(entry.get("event"))
@@ -177,7 +209,7 @@ def _timeline_lines(
 
 
 def _evidence_lines(
-        log_path: Optional[Union[str, Path]] = None) -> List[str]:
+        log_path: str | Path | None = None) -> list[str]:
     """List log evidence paths and event counts; never crash."""
     run_path = _resolve_log_path(log_path)
     shift_path = run_path.parent / "night-shift.jsonl"
@@ -216,9 +248,9 @@ _ARCHIVE_NAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-morning-report\.md$")
 _COST_RE = re.compile(r"^[¥￥]?\s*([+-]?\d+(?:\.\d+)?)")
 
 
-def _parse_summary_fields(text: str) -> Dict[str, float]:
+def _parse_summary_fields(text: str) -> dict[str, float]:
     """Extract Fixed/Failed/Escalated/Cost counts from a report summary."""
-    fields: Dict[str, float] = {}
+    fields: dict[str, float] = {}
     for line in text.splitlines():
         stripped = line.strip()
         if not stripped.startswith("- "):
@@ -238,12 +270,12 @@ def _parse_summary_fields(text: str) -> Dict[str, float]:
     return fields
 
 
-def _find_previous_archive(out: Path, today: str) -> Optional[Path]:
+def _find_previous_archive(out: Path, today: str) -> Path | None:
     try:
         entries = list(out.parent.glob("*-morning-report.md"))
     except OSError:
         return None
-    dated: List[Tuple[str, str, Path]] = []
+    dated: list[tuple[str, str, Path]] = []
     for entry in entries:
         match = _ARCHIVE_NAME_RE.match(entry.name)
         if match and match.group(1) < today:
@@ -255,7 +287,7 @@ def _find_previous_archive(out: Path, today: str) -> Optional[Path]:
 
 
 def _delta_lines(out: Path, today: str,
-                 current: Mapping[str, float]) -> Optional[List[str]]:
+                 current: Mapping[str, float]) -> list[str] | None:
     previous = _find_previous_archive(out, today)
     if previous is None:
         return None
@@ -266,7 +298,7 @@ def _delta_lines(out: Path, today: str,
     prev = _parse_summary_fields(text)
     if not prev:
         return None
-    lines: List[str] = []
+    lines: list[str] = []
     for key, label in (("fixed", "Fixed"), ("failed", "Failed"),
                        ("escalated", "Escalated")):
         if key not in prev:
@@ -288,7 +320,7 @@ def _delta_lines(out: Path, today: str,
 
 
 def next_actions(tickets: Sequence[Mapping[str, Any]], budget_calls: int,
-                 now_epoch: Optional[float] = None) -> List[str]:
+                 now_epoch: float | None = None) -> list[str]:
     """Derive Next actions bullets purely from tickets and budget headroom."""
     now = (datetime.now(timezone.utc).timestamp()
            if now_epoch is None else float(now_epoch))
@@ -337,7 +369,7 @@ def _shift_window(tickets: Sequence[Mapping[str, Any]]) -> str:
     return f"{_format_timestamp(start)} to {_format_timestamp(end)}"
 
 
-def _ticket_json(ticket: Mapping[str, Any]) -> Dict[str, Any]:
+def _ticket_json(ticket: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "id": ticket.get("id"),
         "title": ticket.get("title"),
@@ -355,9 +387,30 @@ def _ticket_json(ticket: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def write_report(db_path: Union[str, Path],
-                 out_path: Union[str, Path] = "reports/morning-report.md",
-                 log_path: Optional[Union[str, Path]] = None) -> Path:
+def _recovery_stashes(repo_dir: str | Path) -> list[str]:
+    """List night-medic recovery/failed stashes from git; never crash."""
+    try:
+        proc = subprocess.run(
+            ["git", "stash", "list", "--format=%gd%x09%gs"],
+            cwd=str(repo_dir), text=True, capture_output=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if proc.returncode != 0:
+        return []
+    stashes: list[str] = []
+    for line in proc.stdout.splitlines():
+        ref, _, message = line.partition("\t")
+        if ("night-medic-recovery-" in message
+                or "night-medic-failed-" in message):
+            stashes.append(f"{ref}: {message}" if ref else message)
+    return stashes
+
+
+def write_report(db_path: str | Path,
+                 out_path: str | Path = "reports/morning-report.md",
+                 log_path: str | Path | None = None,
+                 repo_dir: str | Path = ".") -> Path:
     """Render fixed/failed/escalated/outstanding tickets and recorded cost."""
     tickets = ledger.list_tickets(db_path)
     fixed = [t for t in tickets if t["status"] == "done"]
@@ -368,6 +421,7 @@ def write_report(db_path: Union[str, Path],
     ]
     spent = ledger.total_cost(db_path)
     actual_spent = ledger.total_actual_cost(db_path)
+    unknown_cost = _unknown_cost_count(log_path)
     now = datetime.now(timezone.utc)
     generated_at = now.isoformat(timespec='seconds')
     lines = [
@@ -385,6 +439,8 @@ def write_report(db_path: Union[str, Path],
         f"(¥{budget.ticket_reserve_cny():.2f} pre-deducted per agent call; "
         "conservative, actual spend may be lower)",
         f"- Actual cost: ¥{actual_spent:.2f} (agent-reported)",
+        f"- Unknown actual cost: {unknown_cost} ticket(s) "
+        f"(actual cost unknown; fixer.actual_cost_unknown events)",
         f"- Shift window: {_shift_window(tickets)}",
         "",
     ]
@@ -397,7 +453,7 @@ def write_report(db_path: Union[str, Path],
          "escalated": len(escalated), "cost": spent},
     )
     if delta:
-        lines += ["## Delta", ""] + delta + [""]
+        lines += ["## Delta", "", *delta, ""]
     lines += ["## Timeline", ""]
     lines += _timeline_lines(log_path)
     lines += [""]
@@ -405,15 +461,22 @@ def write_report(db_path: Union[str, Path],
     lines += ["", "## Fixed", ""]
     lines += _table(fixed) if fixed else ["_None._"]
     lines += ["", "## Failed", ""]
-    lines += _table(failed, extra_column="Note", use_note=True) if failed else ["_None._"]
+    lines += (
+        _table(failed, extra_column="Note", use_note=True)
+        if failed
+        else ["_None._"]
+    )
     lines += ["", "## Escalated (needs a human)", ""]
     lines += (
         _table(escalated, extra_column="Note", use_note=True, next_step=True)
         if escalated
         else ["_None._"]
     )
+    stashes = _recovery_stashes(repo_dir)
+    lines += ["", "Recovery stashes (inspect with `git stash list`):"]
+    lines += [f"- {stash}" for stash in stashes] if stashes else ["_None._"]
     if pending:
-        lines += ["", "## Outstanding", ""] + _table(pending)
+        lines += ["", "## Outstanding", "", *_table(pending)]
     lines += ["", "## Next actions", ""]
     lines += next_actions(tickets, budget.affordable_calls(db_path),
                           now.timestamp())
@@ -434,6 +497,7 @@ def write_report(db_path: Union[str, Path],
         "cost": {
             "recorded_cny": round(spent, 2),
             "actual_cny": round(actual_spent, 2),
+            "actual_cost_unknown": unknown_cost,
             "budget_cny": budget.cap_cny(),
             "ticket_reserve_cny": budget.ticket_reserve_cny(),
         },
@@ -498,9 +562,9 @@ def _html_table(tickets: Sequence[Mapping[str, Any]],
 
 
 def write_html_report(
-        db_path: Union[str, Path],
-        out_path: Union[str, Path] = "reports/morning-report.html",
-        log_path: Optional[Union[str, Path]] = None) -> Path:
+        db_path: str | Path,
+        out_path: str | Path = "reports/morning-report.html",
+        log_path: str | Path | None = None) -> Path:
     """Render a self-contained HTML morning report with escaped fields."""
     del log_path  # accepted for parity with write_report; not rendered in HTML
     tickets = ledger.list_tickets(db_path)

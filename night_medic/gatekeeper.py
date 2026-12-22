@@ -34,7 +34,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple, Union
+from typing import Any, Callable
 
 from .fixer import git, run_tests
 
@@ -44,7 +44,7 @@ MAX_GATE_POLL_DELAY = 60.0
 GATE_POLL_JITTER = 1.0
 
 
-def gate_configured(token: Optional[str] = None) -> bool:
+def gate_configured(token: str | None = None) -> bool:
     """True when a Sonar token is available for the quality gate."""
     token = os.environ.get("SONAR_TOKEN") if token is None else token
     return bool(token)
@@ -72,16 +72,16 @@ def _transient_gate_error(exc: BaseException) -> bool:
 class _GateStatus(str):
     """Gate status string that also carries failing condition details."""
 
-    conditions: Tuple[Dict[str, str], ...]
+    conditions: tuple[dict[str, str], ...]
 
     def __new__(cls, status: str,
-                conditions: Tuple[Dict[str, str], ...] = ()) -> "_GateStatus":
+                conditions: tuple[dict[str, str], ...] = ()) -> _GateStatus:
         obj = super().__new__(cls, status)
         obj.conditions = conditions
         return obj
 
 
-def _parse_gate_status(data: Any) -> Tuple[str, Tuple[Dict[str, str], ...]]:
+def _parse_gate_status(data: Any) -> tuple[str, tuple[dict[str, str], ...]]:
     """Extract the gate status and failing conditions from a Sonar payload."""
     project_status = data.get("projectStatus", {}) if isinstance(data, dict) else {}
     if not isinstance(project_status, dict):
@@ -103,7 +103,7 @@ def _parse_gate_status(data: Any) -> Tuple[str, Tuple[Dict[str, str], ...]]:
     return status, tuple(failing)
 
 
-def _format_failing_conditions(conditions: Tuple[Dict[str, str], ...]) -> str:
+def _format_failing_conditions(conditions: tuple[dict[str, str], ...]) -> str:
     """Human-readable summary of failing gate conditions."""
     return "; ".join(
         f"{item['metric']} threshold {item['threshold']} actual {item['actual']}"
@@ -111,12 +111,20 @@ def _format_failing_conditions(conditions: Tuple[Dict[str, str], ...]) -> str:
     )
 
 
-def quality_gate_status(project_key: str, token: Optional[str] = None,
+def _validated_sonar_base_url(base_url: str) -> str:
+    """Return ``base_url`` without trailing slash after scheme validation."""
+    base = base_url.rstrip("/")
+    if urllib.parse.urlparse(base).scheme not in ("http", "https"):
+        raise ValueError(f"unsupported Sonar URL scheme: {base_url}")
+    return base
+
+
+def quality_gate_status(project_key: str, token: str | None = None,
                         base_url: str = DEFAULT_BASE_URL,
                         timeout: float = 30, attempts: int = 3,
                         retry_delay: float = 0.25,
                         sleep: Callable[[float], Any] = time.sleep,
-                        branch: Optional[str] = None) -> str:
+                        branch: str | None = None) -> str:
     """Gate status of the project's last analysis (historical ``main``).
 
     Queries tokenless when no token is set (public projects).  This does
@@ -133,13 +141,16 @@ def quality_gate_status(project_key: str, token: Optional[str] = None,
     if branch:
         query_params["branch"] = branch
     query = urllib.parse.urlencode(query_params)
-    request = urllib.request.Request(
-        f"{base_url.rstrip('/')}/api/qualitygates/project_status?{query}",
+    base = _validated_sonar_base_url(base_url)
+    request = urllib.request.Request(  # noqa: S310 - scheme checked above
+        f"{base}/api/qualitygates/project_status?{query}",
         headers=headers,
     )
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with urllib.request.urlopen(  # noqa: S310 - scheme checked above
+                request, timeout=timeout
+            ) as response:
                 data = json.loads(response.read().decode("utf-8"))
             break
         except (urllib.error.URLError, http.client.HTTPException,
@@ -152,7 +163,7 @@ def quality_gate_status(project_key: str, token: Optional[str] = None,
 
 
 def sonar_measures(project_key: str, base_url: str = DEFAULT_BASE_URL,
-                   timeout: float = 30) -> Dict[str, Any]:
+                   timeout: float = 30) -> dict[str, Any]:
     """Tokenless snapshot of the project's Sonar measures."""
     if not project_key:
         return {}
@@ -160,13 +171,16 @@ def sonar_measures(project_key: str, base_url: str = DEFAULT_BASE_URL,
         "component": project_key,
         "metricKeys": ",".join(SONAR_MEASURE_METRICS),
     })
-    request = urllib.request.Request(
-        f"{base_url.rstrip('/')}/api/measures/component?{query}",
+    base = _validated_sonar_base_url(base_url)
+    request = urllib.request.Request(  # noqa: S310 - scheme checked above
+        f"{base}/api/measures/component?{query}",
         headers={"Accept": "application/json"},
     )
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with urllib.request.urlopen(  # noqa: S310 - scheme checked above
+                request, timeout=timeout
+            ) as response:
                 data = json.loads(response.read().decode("utf-8"))
             break
         except (urllib.error.URLError, http.client.HTTPException,
@@ -182,15 +196,15 @@ def sonar_measures(project_key: str, base_url: str = DEFAULT_BASE_URL,
     }
 
 
-def quality_gate_ok(project_key: Optional[str] = None,
-                    token: Optional[str] = None,
+def quality_gate_ok(project_key: str | None = None,
+                    token: str | None = None,
                     base_url: str = DEFAULT_BASE_URL, timeout: float = 300,
                     interval: float = 15,
                     sleep: Callable[[float], Any] = time.sleep,
                     now: Callable[[], float] = time.monotonic,
-                    branch: Optional[str] = None,
+                    branch: str | None = None,
                     random: Callable[[], float] = random.random,
-                    details: Optional[Dict[str, Any]] = None) -> bool:
+                    details: dict[str, Any] | None = None) -> bool:
     """True only when the gate reports OK, or no-gate mode was opted into.
 
     Queries tokenless when no token is set and a project key is available;
@@ -234,7 +248,7 @@ def quality_gate_ok(project_key: Optional[str] = None,
         delay = min(delay * 2, MAX_GATE_POLL_DELAY)
 
 
-def default_base_branch(repo_dir: Union[str, Path] = ".") -> str:
+def default_base_branch(repo_dir: str | Path = ".") -> str:
     """Pick the base branch to merge fixes into.
     Arguments: repo_dir is the git repository to inspect. Returns ``main`` if
     that ref exists, otherwise ``master``, otherwise the current HEAD branch
@@ -243,16 +257,19 @@ def default_base_branch(repo_dir: Union[str, Path] = ".") -> str:
     detached branch simply falls through to the next candidate.
     """
     for candidate in ("main", "master"):
-        check = git(repo_dir, "show-ref", "--verify", "--quiet", f"refs/heads/{candidate}")
+        check = git(
+            repo_dir, "show-ref", "--verify", "--quiet",
+            f"refs/heads/{candidate}",
+        )
         if check.returncode == 0:
             return candidate
     current = git(repo_dir, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     return current if current and current != "HEAD" else "main"
 
 
-def merge_to_main(repo_dir: Union[str, Path], branch: str,
-                  base_branch: Optional[str] = None,
-                  message: Optional[str] = None) -> Tuple[bool, str]:
+def merge_to_main(repo_dir: str | Path, branch: str,
+                  base_branch: str | None = None,
+                  message: str | None = None) -> tuple[bool, str]:
     """Merge branch into the base branch with a no-ff merge commit.
     Arguments: repo_dir is the git repository, branch the branch to merge,
     base_branch the target branch (defaults to ``default_base_branch``), and
@@ -266,7 +283,10 @@ def merge_to_main(repo_dir: Union[str, Path], branch: str,
     checkout = git(repo_dir, "checkout", base)
     if checkout.returncode != 0:
         return False, f"checkout failed: {checkout.stderr.strip()}"
-    merge = git(repo_dir, "merge", "--no-ff", branch, "-m", message or f"Merge {branch}")
+    merge = git(
+        repo_dir, "merge", "--no-ff", branch,
+        "-m", message or f"Merge {branch}",
+    )
     if merge.returncode != 0:
         # Record the unmerged paths before aborting: merge --abort clears the
         # conflicted index state, so they must be read first.
@@ -287,12 +307,46 @@ def merge_to_main(repo_dir: Union[str, Path], branch: str,
     return True, merge.stdout.strip()
 
 
-def gate_and_merge(repo_dir: Union[str, Path], branch: str,
-                   project_key: Optional[str] = None,
-                   base_branch: Optional[str] = None,
-                   log: Optional[Callable[..., Any]] = None,
+def _evaluate_quality_gate(project_key: str | None, gate_timeout: float,
+                           gate_interval: float,
+                           emit: Callable[..., None], branch: str
+                           ) -> dict[str, Any] | None:
+    """Run the quality gate, returning a failure result or None when green."""
+    gate_details: dict[str, Any] = {}
+    try:
+        gate_ok = quality_gate_ok(
+            project_key=project_key, timeout=gate_timeout,
+            interval=gate_interval, details=gate_details,
+        )
+    except Exception as exc:
+        emit("gate.error", branch=branch, detail=str(exc))
+        return {"ok": False, "reason": "gate_error", "detail": str(exc)}
+    if gate_ok:
+        return None
+    configured = gate_configured() or bool(
+        project_key or os.environ.get("SONAR_PROJECT_KEY")
+    )
+    reason = "quality_gate_failed" if configured else "gate_not_configured"
+    conditions = tuple(gate_details.get("conditions") or ())
+    if not conditions:
+        emit("gate.blocked", branch=branch, reason=reason)
+        return {"ok": False, "reason": reason}
+    first = conditions[0]
+    summary = _format_failing_conditions(conditions)
+    emit("gate.blocked", branch=branch, reason=reason,
+         metric=first["metric"], threshold=first["threshold"],
+         actual=first["actual"], condition=summary,
+         conditions=list(conditions))
+    return {"ok": False, "reason": reason, "detail": summary,
+            "conditions": list(conditions)}
+
+
+def gate_and_merge(repo_dir: str | Path, branch: str,
+                   project_key: str | None = None,
+                   base_branch: str | None = None,
+                   log: Callable[..., Any] | None = None,
                    gate_timeout: float = 300,
-                   gate_interval: float = 15) -> Dict[str, Any]:
+                   gate_interval: float = 15) -> dict[str, Any]:
     """Run tests, check the gate, and merge branch into the base only if both pass."""
     def emit(event: str, **fields: Any) -> None:
         """Report one gate event to the optional log callback.
@@ -304,38 +358,20 @@ def gate_and_merge(repo_dir: Union[str, Path], branch: str,
         if log:
             log(event, **fields)
 
-    test_code, output = (0, "skipped: fixer already ran full tests") if os.environ.get("NM_SKIP_GATE_TESTS") == "1" else run_tests(repo_dir)
+    if os.environ.get("NM_SKIP_GATE_TESTS") == "1":
+        test_code, output = 0, "skipped: fixer already ran full tests"
+    else:
+        test_code, output = run_tests(repo_dir)
     if test_code != 0:
         emit("gate.tests_failed", branch=branch, detail=output[-2000:])
         return {"ok": False, "reason": "tests_failed", "detail": output}
     emit("gate.tests_passed", branch=branch)
 
-    gate_details: Dict[str, Any] = {}
-    try:
-        gate_ok = quality_gate_ok(
-            project_key=project_key, timeout=gate_timeout,
-            interval=gate_interval, details=gate_details,
-        )
-    except Exception as exc:
-        emit("gate.error", branch=branch, detail=str(exc))
-        return {"ok": False, "reason": "gate_error", "detail": str(exc)}
-    if not gate_ok:
-        configured = gate_configured() or bool(
-            project_key or os.environ.get("SONAR_PROJECT_KEY")
-        )
-        reason = "quality_gate_failed" if configured else "gate_not_configured"
-        conditions = tuple(gate_details.get("conditions") or ())
-        if conditions:
-            first = conditions[0]
-            summary = _format_failing_conditions(conditions)
-            emit("gate.blocked", branch=branch, reason=reason,
-                 metric=first["metric"], threshold=first["threshold"],
-                 actual=first["actual"], condition=summary,
-                 conditions=list(conditions))
-            return {"ok": False, "reason": reason, "detail": summary,
-                    "conditions": list(conditions)}
-        emit("gate.blocked", branch=branch, reason=reason)
-        return {"ok": False, "reason": reason}
+    gate_failure = _evaluate_quality_gate(
+        project_key, gate_timeout, gate_interval, emit, branch
+    )
+    if gate_failure is not None:
+        return gate_failure
     measures = {}
     measures_project = project_key or os.environ.get("SONAR_PROJECT_KEY", "")
     if measures_project and log:
@@ -357,4 +393,8 @@ def gate_and_merge(repo_dir: Union[str, Path], branch: str,
         deleted = git(repo_dir, "branch", "-d", branch)
         if deleted.returncode == 0:
             emit("gate.branch_deleted", branch=branch)
-    return {"ok": merged, "reason": "merged" if merged else "merge_failed", "detail": detail}
+    return {
+        "ok": merged,
+        "reason": "merged" if merged else "merge_failed",
+        "detail": detail,
+    }

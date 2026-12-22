@@ -47,6 +47,33 @@ export interface BudgetStatus {
   affordableCalls: number;
 }
 
+export interface LedgerStatus extends BudgetStatus {
+  claimed: number;
+  done: number;
+  failed: number;
+  escalated: number;
+}
+
+/** Parse `night_medic.cli status` stdout into ledger counts and budget state. */
+export function parseLedgerStatus(stdout: string, fallbackCap: number): LedgerStatus {
+  const num = (label: string) => {
+    const m = stdout.match(new RegExp(`^${label}:\\s*(\\d+)`, "m"));
+    return m ? parseInt(m[1], 10) : 0;
+  };
+  const cost = stdout.match(/cost: ¥([\d.]+) \/ ¥([\d.]+)/);
+  const affordable = stdout.match(/affordable calls: (\d+)/);
+  return {
+    open: num("open"),
+    claimed: num("claimed"),
+    done: num("done"),
+    failed: num("failed"),
+    escalated: num("escalated"),
+    spent: cost ? parseFloat(cost[1]) : 0,
+    cap: cost ? parseFloat(cost[2]) : fallbackCap,
+    affordableCalls: affordable ? parseInt(affordable[1], 10) : 0
+  };
+}
+
 /** True when no further ticket reserve fits under the cap.
  * Checking only spent >= cap missed the 2026-12-21 stop: spent 27.99 of
  * cap 28 left affordable_calls 0, so dispatch hit budget_exhausted

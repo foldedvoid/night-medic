@@ -49,6 +49,9 @@ Python 3.9+ with only the standard library. `git` must be installed for `run-one
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 -m unittest discover -s sample_target -p 'test_*.py'
 
+# Reproducible lint scan (rules configured in pyproject.toml)
+ruff check .
+
 # Prove crash recovery works
 bash scripts/kill9_drill.sh
 
@@ -132,13 +135,14 @@ Every environment variable read by the code (Python CLI, shell scripts and Omega
 | `NM_ALLOW_NO_GATE` | unset | `night_medic/gatekeeper.py`, `scripts/night_shift.sh`, `scripts/kill9_drill.sh`, `omega-agent/dispatch.ts` | When exactly `1`, allows tests-only merging without a Sonar gate (local/drill runs only). `scripts/night_shift.sh` defaults it to `1` until NM-108 merges. |
 | `NM_SKIP_GATE_TESTS` | unset | `night_medic/gatekeeper.py`, `scripts/night_shift.sh` | When exactly `1`, gatekeeper skips re-running tests the fixer just ran in the same round. |
 | `NM_AGENT_TIMEOUT_SECONDS` | `900`; config `[agent].timeout_seconds` | `night_medic/fixer.py` | Timeout for one agent run in seconds; fail-closed parsing. On timeout the agent's whole process group is killed. |
+| `NM_TEST_TIMEOUT_SECONDS` | `600` | `night_medic/fixer.py` | Timeout for each test run in seconds; fail-closed parsing. |
 | `NM_LOG_PATH` | `logs/run.jsonl` | `night_medic/cli.py` | JSONL run-log path (relative or absolute); parent directories are created. |
 | `NM_LOG_MAX_BYTES` | `5242880` (5 MiB) | `night_medic/cli.py` | Log rotation threshold in bytes; must be a positive integer or the CLI fails closed. |
 | `NM_CHECKPOINT_MINUTES` | `60`; config `[loop].checkpoint_minutes` | `night_medic/cli.py` | Interval between `run-loop` checkpoint reports; `0` disables checkpoints, negative/non-integer fails closed. |
 | `NM_STOP_FILE` | `logs/STOP` | `night_medic/cli.py` | Graceful `run-loop` stop file: when it exists the loop finishes the current ticket, writes the report and exits with reason `stop_file`. |
 | `NM_HOME` | `/tmp/nm-home` | `scripts/night_shift.sh` | Private `HOME` for the Tirion agent during a shift (copies provider config in, mode `700`). |
 | `NM_SHIFT_HOURS` | `6.25` | `scripts/night_shift.sh` | Default `--hours` passed to `omega-agent/dispatch.ts`. |
-| `NM_WATCHDOG_MAX_RESTARTS` | `10` | `scripts/night_watchdog.sh` | Maximum dispatcher restarts before the watchdog exits non-zero. |
+| `NM_WATCHDOG_MAX_RESTARTS` | `60` | `scripts/night_watchdog.sh` | Maximum dispatcher restarts before the watchdog exits non-zero. |
 | `NM_WATCHDOG_POLL_INTERVAL` | `60` | `scripts/night_watchdog.sh` | Seconds between watchdog liveness checks. |
 | `NM_DRILL_KEEP` | unset (`0`) | `scripts/kill9_drill.sh` | When `1`, keeps the temporary drill directory for inspection. |
 | `NM_DRILL_WATCHDOG` | `1` | `scripts/kill9_drill.sh` | When `0`, skips the optional watchdog-restart phase of the kill-9 drill. |
@@ -188,7 +192,7 @@ No credentials are stored in this repository.
    bash scripts/night_shift.sh
    ```
    The wrapper exports `NM_BUDGET_CNY`, `NM_TICKET_RESERVE_CNY`, `NM_ALLOW_NO_GATE` (when unset) and `NM_HOME`, then runs `omega-agent/dispatch.ts --hours "${NM_SHIFT_HOURS:-6.5}"`.
-4. **Watchdog** - restarts a dead dispatcher until the shift deadline, bounded by `NM_WATCHDOG_MAX_RESTARTS`:
+4. **Watchdog** - restarts a dead dispatcher until the shift deadline, bounded by the restart budget `NM_WATCHDOG_MAX_RESTARTS` (default 60) and checking liveness every `NM_WATCHDOG_POLL_INTERVAL` seconds (default 60):
    ```bash
    bash scripts/night_watchdog.sh
    # progress: tail -f logs/night-shift.jsonl logs/night-watchdog.log logs/run.jsonl
@@ -202,6 +206,14 @@ No credentials are stored in this repository.
    git log --oneline -10                                   # merged fix commits
    ```
    Read the report (fixed/failed/escalated/outstanding, recorded cost vs budget) and treat `escalated` tickets as human follow-ups. The recorded cost overstates real spend (reserve pre-deducted), and the Sonar gate reflects `main`'s last analysis, so verify escalated and merged fixes against fresh CI.
+
+### Planned start, ensure cron and persisted budget config
+
+To reproduce an unattended shift (including a VM restart mid-shift):
+
+- Write the planned start in `logs/shift-plan.json` (`{"startEpoch": <epoch seconds>}`). `scripts/ensure_cron.sh` runs every 5 minutes: before `startEpoch` it waits (or skips if the start is more than 7 minutes away), at the planned start it runs `scripts/start_shift.sh` once, and during the shift it delegates to `scripts/ensure_shift.sh` to relaunch a dead dispatcher or watchdog.
+- Set the real-account spend floor with `NM_BALANCE_FLOOR_CNY`; `omega-agent/dispatch.ts` stops when the DeepSeek balance reaches it. The per-shift cap, reserve and balance floor are persisted by `scripts/start_shift.sh` to `logs/budget-cny.txt`, `logs/reserve-cny.txt` and `logs/balance-floor-cny.txt` (plus `logs/shift-hours.txt`), and `scripts/ensure_shift.sh` re-exports those exact values on relaunch instead of hardcoded defaults.
+- For example, the 2026-12-21 shift set `NM_BALANCE_FLOOR_CNY`, wrote `logs/shift-plan.json`, and relied on the ensure cron entry calling `bash scripts/ensure_cron.sh`.
 
 ## Evidence
 
@@ -234,7 +246,7 @@ fix itself passes Sonar.
 
 - **Tirion** builds the project and runs the headless agent loop that fixes one ticket at a time (`night_medic/fixer.py`).
 - **Omega** schedules the night shift round by round (`omega-agent/dispatch.ts`, DeepSeek via `omega-core`) rather than merely "running agents". Each round Omega receives a deterministic order (`omega-agent/orders.ts`) and acts from tool evidence: a checkpoint round (`night_medic_checkpoint`) recovers expired leases, re-scouts SonarQube, snapshots status and refreshes the morning report; a dispatch round calls `night_medic_run_one` exactly once; final rounds summarize from tool evidence. Checkpoints run at shift start, roughly hourly (55 minutes), and when the queue looks empty. When the queue drains with failures, Omega can issue one bounded retry round per shift (`night_medic_retry_failed`); when the seeded queue drains before the deadline it can run `scripts/findings.py` up to three times to turn real findings (uncovered lines, TODO/FIXME markers, missing docstrings) into fresh NM-2xx tickets instead of inventing work. Deterministic guardrails in `dispatch.ts` enforce only the deadline, budget cap, stop file, progress/stall detection and restart resume; Omega never merges code - merges happen only inside `run_one` behind tests + gate.
-- **Watchdog** (`scripts/night_watchdog.sh`) restarts a dead dispatcher until the shift deadline, bounded by `NM_WATCHDOG_MAX_RESTARTS` (default 10). State in `logs/night-shift-state.json` (deadline, startedAt, rounds, checkpoints, retry/findings usage) plus ledger leases make a restart a resume, not a redo; an already-ended shift exits immediately.
+- **Watchdog** (`scripts/night_watchdog.sh`) restarts a dead dispatcher until the shift deadline, bounded by `NM_WATCHDOG_MAX_RESTARTS` (default 60) and polling every `NM_WATCHDOG_POLL_INTERVAL` seconds (default 60). State in `logs/night-shift-state.json` (deadline, startedAt, rounds, checkpoints, retry/findings usage) plus ledger leases make a restart a resume, not a redo; an already-ended shift exits immediately.
 - **Budget accounting with reserve** - before every agent call the ledger checks `NM_BUDGET_CNY` and pre-deducts the per-call reserve (`NM_TICKET_RESERVE_CNY`, optionally severity-scaled via `NM_RESERVE_SEVERITY_SCALE`) into the ticket's recorded cost; the reserve is never refunded if actual spend is lower, so recorded cost overstates real spend and the breaker trips early rather than late. Set-but-invalid, zero or negative budget/reserve values fail closed.
 - **DeepSeek** powers the Omega dispatcher and the Tirion agents.
 

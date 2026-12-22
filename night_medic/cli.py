@@ -13,9 +13,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 from . import (
     __version__, budget, chronicler, config, fixer, gatekeeper, ledger, scout
@@ -50,10 +51,10 @@ def _log_max_bytes() -> int:
         return DEFAULT_LOG_MAX_BYTES
     try:
         value = int(raw)
-    except ValueError:
+    except ValueError as exc:
         raise ValueError(
             f"NM_LOG_MAX_BYTES={raw!r} is not an integer; refusing to guess a log cap"
-        )
+        ) from exc
     if value <= 0:
         raise ValueError(
             f"NM_LOG_MAX_BYTES={raw!r} must be positive; refusing to guess a log cap"
@@ -73,11 +74,11 @@ def _checkpoint_seconds() -> int:
         return minutes * 60
     try:
         minutes = int(raw)
-    except ValueError:
+    except ValueError as exc:
         raise ValueError(
             f"NM_CHECKPOINT_MINUTES={raw!r} is not an integer; "
             "refusing to guess a checkpoint interval"
-        )
+        ) from exc
     if minutes < 0:
         raise ValueError(
             f"NM_CHECKPOINT_MINUTES={raw!r} must be >= 0 "
@@ -94,7 +95,7 @@ def _checkpoint_due(last_checkpoint: float, now: float,
     return now - last_checkpoint >= interval_seconds
 
 
-def log_event(event: str, **fields: Any) -> Dict[str, Any]:
+def log_event(event: str, **fields: Any) -> dict[str, Any]:
     """Append one structured event to the JSONL log and return its entry.
     Arguments: event is the event name and **fields are extra JSON-serializable
     attributes merged into the record. Returns the written dict. Raises OSError
@@ -119,6 +120,37 @@ def log_event(event: str, **fields: Any) -> Dict[str, Any]:
     return entry
 
 
+def _scout_kwargs(args: argparse.Namespace) -> dict[str, Any]:
+    """Build scout.fetch_issues keyword arguments from CLI options; returns dict."""
+    kwargs: dict[str, Any] = {
+        "project_key": args.project or None,
+        "fixture_path": args.fixture,
+        "force_sonar": args.sonar,
+    }
+    for attr, key in (
+        ("min_severity", "min_severity"),
+        ("types", "types"),
+        ("ruff_file", "ruff_path"),
+        ("jsonl_file", "jsonl_path"),
+        ("branch", "branch"),
+    ):
+        value = getattr(args, attr, None)
+        if value:
+            kwargs[key] = value
+    return kwargs
+
+
+def _scout_source(args: argparse.Namespace) -> str:
+    """Return the scout source label implied by CLI options; returns str."""
+    if args.sonar or args.project:
+        return "sonar"
+    if getattr(args, "ruff_file", None):
+        return "ruff"
+    if getattr(args, "jsonl_file", None):
+        return "jsonl"
+    return "fixture"
+
+
 def cmd_scout(args: argparse.Namespace) -> int:
     """Fetch issues and upsert them into the ledger; return the exit code.
     Arguments: args carries the ``scout`` subcommand options (project, fixture,
@@ -127,27 +159,7 @@ def cmd_scout(args: argparse.Namespace) -> int:
     (the message is printed to stderr and the ledger is left unchanged).
     """
     try:
-        kwargs = {
-            "project_key": args.project or None,
-            "fixture_path": args.fixture,
-            "force_sonar": args.sonar,
-        }
-        min_severity = getattr(args, "min_severity", None)
-        if min_severity:
-            kwargs["min_severity"] = min_severity
-        types = getattr(args, "types", None)
-        if types:
-            kwargs["types"] = types
-        ruff_file = getattr(args, "ruff_file", None)
-        if ruff_file:
-            kwargs["ruff_path"] = ruff_file
-        jsonl_file = getattr(args, "jsonl_file", None)
-        if jsonl_file:
-            kwargs["jsonl_path"] = jsonl_file
-        branch = getattr(args, "branch", None)
-        if branch:
-            kwargs["branch"] = branch
-        issues = scout.fetch_issues(**kwargs)
+        issues = scout.fetch_issues(**_scout_kwargs(args))
     except ValueError as exc:
         print(f"scout: {exc}", file=sys.stderr)
         return 2
@@ -164,14 +176,7 @@ def cmd_scout(args: argparse.Namespace) -> int:
         else:
             ledger.refresh_open_ticket(args.db, issue["id"], issue["title"],
                                        **fields)
-    if args.sonar or args.project:
-        source = "sonar"
-    elif getattr(args, "ruff_file", None):
-        source = "ruff"
-    elif getattr(args, "jsonl_file", None):
-        source = "jsonl"
-    else:
-        source = "fixture"
+    source = _scout_source(args)
     log_event("scout.done", project=args.project, source=source,
               found=len(issues), added=added)
     print(f"scouted {len(issues)} issue(s) from {source}, added {added} new ticket(s)")
@@ -216,7 +221,7 @@ def cmd_prioritize(args: argparse.Namespace) -> int:
     return 0
 
 
-def _recover(args: argparse.Namespace) -> Tuple[List[Dict[str, Any]], str]:
+def _recover(args: argparse.Namespace) -> tuple[list[dict[str, Any]], str]:
     """Recover lease-expired tickets and park the repo back on the base branch.
 
     A crashed worker can leave the tree dirty (half-finished agent edits),
@@ -343,10 +348,10 @@ def _since_epoch(raw: str) -> float:
     """Parse a YYYY-MM-DD date into a UTC epoch timestamp (fail closed)."""
     try:
         parsed = datetime.strptime(raw, "%Y-%m-%d")
-    except ValueError:
+    except ValueError as exc:
         raise ValueError(
             f"--since={raw!r} is not a YYYY-MM-DD date; refusing to guess a window"
-        )
+        ) from exc
     return parsed.replace(tzinfo=timezone.utc).timestamp()
 
 
@@ -459,17 +464,78 @@ def cmd_stale(args: argparse.Namespace) -> int:
 
 
 def _sonar_project_reachable(project_key: str,
-                             base_url: Optional[str] = None,
+                             base_url: str | None = None,
                              timeout: float = SONAR_PROBE_TIMEOUT) -> bool:
     """Tokenless Sonar probe with a short timeout (no Authorization header)."""
     base = (base_url or scout.SONAR_BASE_URL).rstrip("/")
+    if urllib.parse.urlparse(base).scheme not in ("http", "https"):
+        raise ValueError(f"unsupported Sonar URL scheme: {base}")
     query = urllib.parse.urlencode({"projectKey": project_key})
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - scheme checked above
         f"{base}/api/qualitygates/project_status?{query}",
         headers={"Accept": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(  # noqa: S310 - scheme checked above
+        request, timeout=timeout
+    ) as response:
         return 200 <= getattr(response, "status", 200) < 300
+
+
+def _doctor_worktree(repo: str) -> tuple[str, str]:
+    """Check the git worktree; return a (level, detail) result tuple."""
+    try:
+        proc = fixer.git(repo, "rev-parse", "--is-inside-work-tree")
+    except OSError as exc:
+        return "FAIL", f"cannot run git: {exc}"
+    if proc.returncode == 0 and proc.stdout.strip() == "true":
+        return "PASS", f"{repo} is a git worktree"
+    detail = (proc.stderr or proc.stdout).strip() or "not a git worktree"
+    return "FAIL", f"{repo}: {detail}"
+
+
+def _doctor_budget() -> tuple[str, str]:
+    """Check the budget cap and reserve; return a (level, detail) tuple."""
+    try:
+        cap = budget.cap_cny()
+        reserve = budget.ticket_reserve_cny()
+        if reserve > cap:
+            raise ValueError(
+                f"NM_TICKET_RESERVE_CNY (¥{reserve:.2f}) exceeds NM_BUDGET_CNY "
+                f"(¥{cap:.2f}); no agent call could fit under the cap"
+            )
+    except ValueError as exc:
+        return "FAIL", str(exc)
+    return "PASS", f"cap ¥{cap:.2f}, reserve ¥{reserve:.2f}"
+
+
+def _doctor_tirion(raw_cmd: str) -> tuple[str, str]:
+    """Check the tirion command; return a (level, detail) result tuple."""
+    try:
+        tokens = shlex.split(raw_cmd)
+    except ValueError:
+        tokens = []
+    if not tokens:
+        return "FAIL", f"TIRION_CMD={raw_cmd!r} has no command"
+    if shutil.which(tokens[0]):
+        return "PASS", f"{tokens[0]} found on PATH"
+    return "FAIL", f"{tokens[0]} not found on PATH"
+
+
+def _doctor_sonar(project_key: str) -> tuple[str, str]:
+    """Check Sonar reachability; return a (level, detail) result tuple."""
+    if not project_key:
+        return ("WARN", "no project key (--project or SONAR_PROJECT_KEY); "
+                        "the gate will block merges unless NM_ALLOW_NO_GATE=1")
+    try:
+        _sonar_project_reachable(project_key)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            return ("WARN", f"project {project_key} not reachable tokenless "
+                             f"(HTTP {exc.code}); set SONAR_TOKEN")
+        return "FAIL", f"project {project_key} check failed: HTTP {exc.code}"
+    except (urllib.error.URLError, OSError) as exc:
+        return "FAIL", f"project {project_key} unreachable: {exc}"
+    return "PASS", f"project {project_key} reachable (tokenless)"
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -491,16 +557,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     if results[-1][1] == "FAIL":
         record("worktree", "FAIL", "skipped: git is not available")
     else:
-        try:
-            proc = fixer.git(args.repo, "rev-parse", "--is-inside-work-tree")
-        except OSError as exc:
-            record("worktree", "FAIL", f"cannot run git: {exc}")
-        else:
-            if proc.returncode == 0 and proc.stdout.strip() == "true":
-                record("worktree", "PASS", f"{args.repo} is a git worktree")
-            else:
-                detail = (proc.stderr or proc.stdout).strip() or "not a git worktree"
-                record("worktree", "FAIL", f"{args.repo}: {detail}")
+        record("worktree", *_doctor_worktree(args.repo))
 
     try:
         ledger.list_tickets(args.db)
@@ -509,59 +566,23 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     else:
         record("db", "PASS", f"{args.db} writable")
 
-    try:
-        cap = budget.cap_cny()
-        reserve = budget.ticket_reserve_cny()
-        if reserve > cap:
-            raise ValueError(
-                f"NM_TICKET_RESERVE_CNY (¥{reserve:.2f}) exceeds NM_BUDGET_CNY "
-                f"(¥{cap:.2f}); no agent call could fit under the cap"
-            )
-    except ValueError as exc:
-        record("budget", "FAIL", str(exc))
-    else:
-        record("budget", "PASS", f"cap ¥{cap:.2f}, reserve ¥{reserve:.2f}")
+    record("budget", *_doctor_budget())
 
-    raw_cmd = getattr(args, "tirion_cmd", None) or os.environ.get("TIRION_CMD", "tirion")
-    try:
-        tokens = shlex.split(raw_cmd)
-    except ValueError:
-        tokens = []
-    if not tokens:
-        record("tirion", "FAIL", f"TIRION_CMD={raw_cmd!r} has no command")
-    elif shutil.which(tokens[0]):
-        record("tirion", "PASS", f"{tokens[0]} found on PATH")
-    else:
-        record("tirion", "FAIL", f"{tokens[0]} not found on PATH")
+    raw_cmd = getattr(args, "tirion_cmd", None) or os.environ.get(
+        "TIRION_CMD", "tirion"
+    )
+    record("tirion", *_doctor_tirion(raw_cmd))
 
     project_key = (getattr(args, "project", None)
                    or os.environ.get("SONAR_PROJECT_KEY", ""))
-    if not project_key:
-        record("sonar", "WARN", "no project key (--project or SONAR_PROJECT_KEY); "
-                                  "the gate will block merges unless NM_ALLOW_NO_GATE=1")
-    else:
-        try:
-            _sonar_project_reachable(project_key)
-        except urllib.error.HTTPError as exc:
-            if exc.code in (401, 403):
-                record("sonar", "WARN",
-                       f"project {project_key} not reachable tokenless "
-                       f"(HTTP {exc.code}); set SONAR_TOKEN")
-            else:
-                record("sonar", "FAIL",
-                       f"project {project_key} check failed: HTTP {exc.code}")
-        except (urllib.error.URLError, OSError) as exc:
-            record("sonar", "FAIL", f"project {project_key} unreachable: {exc}")
-        else:
-            record("sonar", "PASS",
-                   f"project {project_key} reachable (tokenless)")
+    record("sonar", *_doctor_sonar(project_key))
 
     for name, level, detail in results:
         print(f"{level} {name}: {detail}")
     return 1 if any(level == "FAIL" for _name, level, _detail in results) else 0
 
 
-def _run_one(args: argparse.Namespace) -> Dict[str, Any]:
+def _run_one(args: argparse.Namespace) -> dict[str, Any]:
     """Fix one ticket and merge if green.
 
     Returns a dict with ``outcome`` in {idle, budget_exhausted, failed,
@@ -659,6 +680,82 @@ def _validate_run_loop_limits(args: argparse.Namespace) -> bool:
     return True
 
 
+def _loop_checkpoint(args: argparse.Namespace, processed: int, merged: int,
+                     last_checkpoint: float, now: float,
+                     checkpoint_interval: float) -> float:
+    """Write a checkpoint report when due; return the updated checkpoint time."""
+    if not _checkpoint_due(last_checkpoint, now, checkpoint_interval):
+        return last_checkpoint
+    report_path = chronicler.write_report(
+        args.db, args.out, repo_dir=args.repo)
+    chronicler.write_html_report(
+        args.db, Path(args.out).parent / "morning-report.html")
+    log_event("loop.checkpoint", processed=processed, merged=merged,
+              spent_cny=round(budget.spent_cny(args.db), 2),
+              report=str(report_path))
+    return now
+
+
+def _loop_handle_outcome(outcome: dict[str, Any], processed: int, merged: int
+                         ) -> tuple[int, int, str | None]:
+    """Account for one run-one outcome; return (processed, merged, stop_reason)."""
+    if outcome["outcome"] == "idle":
+        return processed, merged, "no_tickets"
+    if outcome["outcome"] == "budget_exhausted":
+        return processed, merged, "budget_exhausted"
+    processed += 1
+    if outcome["outcome"] == "merged":
+        merged += 1
+        print(f"ticket {outcome['ticket']} fixed and merged "
+              f"from {outcome['branch']}")
+    else:
+        print(f"ticket {outcome['ticket']} failed: "
+              f"{outcome.get('reason', 'unknown')}")
+    return processed, merged, None
+
+
+def _loop_budget_stop(args: argparse.Namespace, processed: int, merged: int
+                      ) -> tuple[list[str], float]:
+    """Log a budget-exhausted stop; return (remaining_ids, resume_budget)."""
+    remaining = ledger.list_tickets(args.db, status="open")
+    remaining_ids = [str(ticket["id"]) for ticket in remaining]
+    spent = budget.spent_cny(args.db)
+    reserve_total = sum(
+        budget.reserve_for_severity(ticket.get("severity"))
+        for ticket in remaining
+    )
+    resume_budget = round(spent + reserve_total, 2)
+    log_event("loop.budget_stop",
+              remaining=len(remaining_ids), tickets=remaining_ids,
+              processed=processed, merged=merged,
+              spent_cny=round(spent, 2), cap_cny=budget.cap_cny(),
+              resume_budget_cny=resume_budget)
+    return remaining_ids, resume_budget
+
+
+def _loop_finish(args: argparse.Namespace, stop_reason: str, processed: int,
+                 merged: int, started: float, remaining_ids: list[str],
+                 resume_budget: float | None) -> int:
+    """Write the final report, log loop.stop and print; returns 0."""
+    report_path = chronicler.write_report(
+        args.db, args.out, repo_dir=args.repo)
+    chronicler.write_html_report(
+        args.db, Path(args.out).parent / "morning-report.html")
+    log_event("loop.stop", reason=stop_reason, processed=processed,
+              merged=merged,
+              elapsed_seconds=round(time.monotonic() - started, 1),
+              spent_cny=round(budget.spent_cny(args.db), 2),
+              cap_cny=budget.cap_cny(), report=str(report_path))
+    print(f"loop stopped ({stop_reason}): {processed} ticket(s) processed, "
+          f"{merged} merged, ¥{budget.spent_cny(args.db):.2f} spent; "
+          f"report written to {report_path}")
+    if stop_reason == "budget_exhausted":
+        print(f"remaining tickets: {len(remaining_ids)}"
+              + (f" ({', '.join(remaining_ids)})" if remaining_ids else ""))
+        print(f"to resume, set NM_BUDGET_CNY={resume_budget:.2f}")
+    return 0
+
+
 def cmd_run_loop(args: argparse.Namespace) -> int:
     """Overnight loop: recover, then run-one until a stop condition hits."""
     if not _validate_run_loop_limits(args):
@@ -690,62 +787,20 @@ def cmd_run_loop(args: argparse.Namespace) -> int:
         if now >= deadline:
             stop_reason = "timeout"
             break
-        if _checkpoint_due(last_checkpoint, now, checkpoint_interval):
-            report_path = chronicler.write_report(args.db, args.out)
-            chronicler.write_html_report(
-                args.db, Path(args.out).parent / "morning-report.html")
-            log_event("loop.checkpoint", processed=processed, merged=merged,
-                      spent_cny=round(budget.spent_cny(args.db), 2),
-                      report=str(report_path))
-            last_checkpoint = now
-        outcome = _run_one(args)
-        if outcome["outcome"] == "idle":
-            stop_reason = "no_tickets"
+        last_checkpoint = _loop_checkpoint(
+            args, processed, merged, last_checkpoint, now, checkpoint_interval)
+        processed, merged, outcome_stop = _loop_handle_outcome(
+            _run_one(args), processed, merged)
+        if outcome_stop:
+            stop_reason = outcome_stop
             break
-        if outcome["outcome"] == "budget_exhausted":
-            stop_reason = "budget_exhausted"
-            break
-        processed += 1
-        if outcome["outcome"] == "merged":
-            merged += 1
-            print(f"ticket {outcome['ticket']} fixed and merged "
-                  f"from {outcome['branch']}")
-        else:
-            print(f"ticket {outcome['ticket']} failed: "
-                  f"{outcome.get('reason', 'unknown')}")
 
-    remaining_ids: List[str] = []
-    resume_budget: Optional[float] = None
+    remaining_ids: list[str] = []
+    resume_budget: float | None = None
     if stop_reason == "budget_exhausted":
-        remaining = ledger.list_tickets(args.db, status="open")
-        remaining_ids = [str(ticket["id"]) for ticket in remaining]
-        spent = budget.spent_cny(args.db)
-        reserve_total = sum(
-            budget.reserve_for_severity(ticket.get("severity"))
-            for ticket in remaining
-        )
-        resume_budget = round(spent + reserve_total, 2)
-        log_event("loop.budget_stop",
-                  remaining=len(remaining_ids), tickets=remaining_ids,
-                  processed=processed, merged=merged,
-                  spent_cny=round(spent, 2), cap_cny=budget.cap_cny(),
-                  resume_budget_cny=resume_budget)
-    report_path = chronicler.write_report(args.db, args.out)
-    chronicler.write_html_report(
-        args.db, Path(args.out).parent / "morning-report.html")
-    log_event("loop.stop", reason=stop_reason, processed=processed,
-              merged=merged,
-              elapsed_seconds=round(time.monotonic() - started, 1),
-              spent_cny=round(budget.spent_cny(args.db), 2),
-              cap_cny=budget.cap_cny(), report=str(report_path))
-    print(f"loop stopped ({stop_reason}): {processed} ticket(s) processed, "
-          f"{merged} merged, ¥{budget.spent_cny(args.db):.2f} spent; "
-          f"report written to {report_path}")
-    if stop_reason == "budget_exhausted":
-        print(f"remaining tickets: {len(remaining_ids)}"
-              + (f" ({', '.join(remaining_ids)})" if remaining_ids else ""))
-        print(f"to resume, set NM_BUDGET_CNY={resume_budget:.2f}")
-    return 0
+        remaining_ids, resume_budget = _loop_budget_stop(args, processed, merged)
+    return _loop_finish(args, stop_reason, processed, merged, started,
+                        remaining_ids, resume_budget)
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -755,7 +810,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     or sqlite3.Error if a report cannot be written; on success each written
     path is logged and the markdown path is printed.
     """
-    path = chronicler.write_report(args.db, args.out)
+    path = chronicler.write_report(args.db, args.out, repo_dir=args.repo)
     log_event("report.written", path=str(path))
     html_path = getattr(args, "html", None)
     if html_path:
@@ -807,7 +862,10 @@ def cmd_import(args: argparse.Namespace) -> int:
 def _add_run_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--project", default=os.environ.get("SONAR_PROJECT_KEY", ""))
     parser.add_argument("--tirion-cmd", default=None, help="override TIRION_CMD")
-    parser.add_argument("--base", default=None, help="base branch (default: main, then master)")
+    parser.add_argument(
+        "--base", default=None,
+        help="base branch (default: main, then master)",
+    )
     parser.add_argument("--gate-timeout", type=float, default=300.0)
     parser.add_argument("--gate-interval", type=float, default=15.0)
 
@@ -835,7 +893,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_scout.add_argument("--project", default=os.environ.get("SONAR_PROJECT_KEY", ""))
     p_scout.add_argument("--branch", default=None,
-                         help="Sonar branch to query (default: the project's main branch)")
+                         help="Sonar branch to query "
+                              "(default: the project's main branch)")
     p_scout.add_argument("--fixture", default=None,
                          help="fixture JSON used when no project is given")
     p_scout.add_argument("--ruff-file", default=None,
@@ -891,7 +950,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_loop = sub.add_parser(
         "run-loop", parents=[common],
         help="recover, then fix tickets until budget/queue/time runs out",
-        epilog="Example: night-medic run-loop --repo . --max-tickets 10 --out report.md",
+        epilog="Example: night-medic run-loop --repo . --max-tickets 10 "
+               "--out report.md",
     )
     _add_run_options(p_loop)
     p_loop.add_argument("--max-tickets", type=int, default=50)
@@ -950,8 +1010,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="report open tickets not seen in this many days")
     p_stale.set_defaults(func=cmd_stale)
 
-    p_doctor = sub.add_parser("doctor", parents=[common],
-                              help="preflight a night shift (PASS/WARN/FAIL, exit 1 on FAIL)")
+    p_doctor = sub.add_parser(
+        "doctor", parents=[common],
+        help="preflight a night shift (PASS/WARN/FAIL, exit 1 on FAIL)",
+    )
     p_doctor.add_argument("--project", default=os.environ.get("SONAR_PROJECT_KEY", ""))
     p_doctor.add_argument("--tirion-cmd", default=None, help="override TIRION_CMD")
     p_doctor.set_defaults(func=cmd_doctor)
@@ -982,7 +1044,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Parse argv and dispatch the selected subcommand; return its exit code.
     Arguments: argv is an optional argument sequence (defaults to sys.argv).
     Returns the subcommand's integer exit code, or 2 when a ValueError (such as

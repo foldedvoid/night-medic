@@ -18,7 +18,6 @@ from __future__ import annotations
 import math
 import os
 from pathlib import Path
-from typing import Optional, Tuple, Union
 
 from . import config, ledger
 
@@ -42,8 +41,10 @@ def _setting_float(name: str, section: str, key: str, default: float) -> float:
         return default if value is None else value
     try:
         value = float(raw)
-    except ValueError:
-        raise ValueError(f"{name}={raw!r} is not a number; refusing to guess a budget")
+    except ValueError as exc:
+        raise ValueError(
+            f"{name}={raw!r} is not a number; refusing to guess a budget"
+        ) from exc
     if not math.isfinite(value) or value <= 0:
         raise ValueError(
             f"{name}={raw!r} must be a positive amount; refusing to guess a budget"
@@ -82,19 +83,25 @@ def severity_scale_enabled() -> bool:
     )
 
 
-def severity_scale(severity: Optional[str]) -> float:
+def severity_scale(severity: str | None) -> float:
     """Reserve multiplier for a ticket severity; absent/unknown stays flat."""
     if not severity_scale_enabled():
         return 1.0
     return SEVERITY_SCALES.get((severity or "").strip().upper(), 1.0)
 
 
-def spent_cny(db_path: Union[str, Path]) -> float:
-    """Total spend recorded in the ledger, in CNY, used to compare against the budget cap. Arguments: db_path is the ledger database path (str or Path), created and migrated on access if missing. Returns the sum of each ticket's cost_cny as a float, or 0.0 when no spend is recorded; raises sqlite3.Error if the database cannot be opened or queried, and OSError if its parent directory cannot be created."""
+def spent_cny(db_path: str | Path) -> float:
+    """Total spend recorded in the ledger, in CNY, used to compare against
+    the budget cap. Arguments: db_path is the ledger database path (str or
+    Path), created and migrated on access if missing. Returns the sum of each
+    ticket's cost_cny as a float, or 0.0 when no spend is recorded; raises
+    sqlite3.Error if the database cannot be opened or queried, and OSError if
+    its parent directory cannot be created.
+    """
     return ledger.total_cost(db_path)
 
 
-def _cap_and_reserve() -> Tuple[float, float]:
+def _cap_and_reserve() -> tuple[float, float]:
     cap = cap_cny()
     reserve = ticket_reserve_cny()
     if reserve > cap:
@@ -105,28 +112,28 @@ def _cap_and_reserve() -> Tuple[float, float]:
     return cap, reserve
 
 
-def reserve_for_severity(severity: Optional[str] = None) -> float:
+def reserve_for_severity(severity: str | None = None) -> float:
     """Flat reserve scaled by a ticket's severity (1x when absent/unknown)."""
     _cap, reserve = _cap_and_reserve()
     return reserve * severity_scale(severity)
 
 
-def _reserve_for(db_path: Union[str, Path],
-                 severity: Optional[str]) -> float:
+def _reserve_for(db_path: str | Path,
+                 severity: str | None) -> float:
     if severity is None:
         ticket = ledger.next_claimable(db_path)
         severity = ticket.get("severity") if ticket else None
     return reserve_for_severity(severity)
 
 
-def remaining_cny(db_path: Union[str, Path]) -> float:
+def remaining_cny(db_path: str | Path) -> float:
     """Unspent headroom under the cap, never negative."""
     cap, _reserve = _cap_and_reserve()
     return max(0.0, cap - spent_cny(db_path))
 
 
-def affordable_calls(db_path: Union[str, Path],
-                     severity: Optional[str] = None) -> int:
+def affordable_calls(db_path: str | Path,
+                     severity: str | None = None) -> int:
     """Number of further agent calls whose reserves still fit under the cap."""
     cap, _reserve = _cap_and_reserve()
     reserve = _reserve_for(db_path, severity)
@@ -134,8 +141,8 @@ def affordable_calls(db_path: Union[str, Path],
     return math.floor(remaining / reserve + 1e-9)
 
 
-def can_afford(db_path: Union[str, Path],
-               severity: Optional[str] = None) -> bool:
+def can_afford(db_path: str | Path,
+               severity: str | None = None) -> bool:
     """True when one more agent call's reserve still fits under the cap.
 
     Without an explicit severity, uses the severity of the next claimable

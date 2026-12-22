@@ -1,11 +1,12 @@
 """Tiny sample module with one deliberate code smell for Night Medic."""
 
-from typing import Iterable, List, Optional, Union
+from collections.abc import Iterable
+from typing import Optional, Union
 
 Number = Union[int, float]
 
 
-def add_item(item: Number, items: Optional[List[Number]] = None) -> List[Number]:
+def add_item(item: Number, items: Optional[list[Number]] = None) -> list[Number]:
     """Append item to items and return the list.
 
     When items is None a new list is created, so callers do not share state.

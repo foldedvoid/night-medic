@@ -1,6 +1,7 @@
 import ast
 import inspect
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -58,6 +59,37 @@ class ReadmeDocsTests(unittest.TestCase):
             "Morning checks",
         ):
             self.assertIn(step, runbook, f"runbook missing step: {step}")
+
+    def test_runbook_documents_floor_plan_ensure_cron_and_persisted_budget(self):
+        text = _read()
+        runbook = text.split("## Night-shift runbook", 1)[1].split("\n## ", 1)[0]
+        for expected in (
+            "NM_BALANCE_FLOOR_CNY",
+            "logs/shift-plan.json",
+            "scripts/ensure_cron.sh",
+            "logs/budget-cny.txt",
+            "logs/reserve-cny.txt",
+            "logs/balance-floor-cny.txt",
+        ):
+            self.assertIn(expected, runbook, f"runbook missing: {expected}")
+
+    def test_watchdog_env_vars_match_script_defaults(self):
+        text = _read()
+        script = (ROOT / "scripts" / "night_watchdog.sh").read_text(encoding="utf-8")
+        for var in ("NM_WATCHDOG_MAX_RESTARTS", "NM_WATCHDOG_POLL_INTERVAL"):
+            match = re.search(rf'{var}:-([0-9]+)', script)
+            self.assertIsNotNone(match, f"watchdog script does not set {var} default")
+            expected = match.group(1)
+            row = re.search(
+                rf'^\| `{var}` \| `([0-9]+)` \| `scripts/night_watchdog.sh` \|',
+                text,
+                re.M,
+            )
+            self.assertIsNotNone(row, f"README env table missing {var}")
+            self.assertEqual(row.group(1), expected, f"README default for {var} is stale")
+        runbook = text.split("## Night-shift runbook", 1)[1].split("\n## ", 1)[0]
+        for var in ("NM_WATCHDOG_MAX_RESTARTS", "NM_WATCHDOG_POLL_INTERVAL"):
+            self.assertIn(var, runbook, f"runbook missing {var}")
 
     def test_env_table_documents_every_nm_var_read_by_code(self):
         text = _read()
@@ -162,10 +194,11 @@ class ReadmeDocsTests(unittest.TestCase):
         ):
             self.assertTrue((ROOT / rel).is_file(), f"demo references missing file: {rel}")
         parser = cli.build_parser()
+        tmp = tempfile.gettempdir()
         for argv in (
             ["scout", "--db", "x.db", "--repo", ".", "--fixture", "fixtures/issues.json"],
-            ["run-one", "--db", "x.db", "--repo", ".", "--tirion-cmd", "/tmp/fake.sh"],
-            ["report", "--db", "x.db", "--out", "/tmp/report.md"],
+            ["run-one", "--db", "x.db", "--repo", ".", "--tirion-cmd", f"{tmp}/fake.sh"],
+            ["report", "--db", "x.db", "--out", f"{tmp}/report.md"],
         ):
             parser.parse_args(argv)
 

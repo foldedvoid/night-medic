@@ -88,6 +88,8 @@ class ConfigFileTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as ctx:
                     func()
             self.assertIn(name, str(ctx.exception))
+            if func is not fixer.agent_timeout_seconds:
+                self.assertIsInstance(ctx.exception.__cause__, ValueError)
 
     def test_invalid_config_values_fail_closed(self):
         cases = (
@@ -125,6 +127,15 @@ class ConfigFileTests(unittest.TestCase):
         with self.assertRaises(ValueError) as ctx:
             budget.cap_cny()
         self.assertIn(config.CONFIG_FILENAME, str(ctx.exception))
+
+    def test_non_table_top_level_fails_closed(self):
+        self.write_config(VALID_CONFIG)
+        fake_tomllib = mock.Mock(load=mock.Mock(return_value=["not-a-table"]))
+        with mock.patch.object(config, "tomllib", fake_tomllib):
+            with self.assertRaises(ValueError) as ctx:
+                budget.cap_cny()
+        self.assertIn(config.CONFIG_FILENAME, str(ctx.exception))
+        self.assertIn("top level must be a TOML table", str(ctx.exception))
 
     def test_without_tomllib_config_is_ignored_gracefully(self):
         self.write_config(VALID_CONFIG)

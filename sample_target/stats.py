@@ -1,12 +1,13 @@
 """Small statistics helpers with explicit edge-case behavior."""
 
 from collections import Counter
-from typing import Iterable, List, Union
+from collections.abc import Iterable
+from typing import Union
 
 Number = Union[int, float]
 
 
-def _as_list(values: Iterable[Number]) -> List[Number]:
+def _as_list(values: Iterable[Number]) -> list[Number]:
     """Materialize values so one-shot iterables can be inspected repeatedly."""
     return list(values)
 

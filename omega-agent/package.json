@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx quickstart.ts",
-    "test": "tsx --test helpers.test.ts orders.test.ts state.test.ts",
+    "test": "tsx --test helpers.test.ts orders.test.ts state.test.ts tools.test.ts",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",
     "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",

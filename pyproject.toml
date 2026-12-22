@@ -14,3 +14,17 @@ night-medic = "night_medic.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["night_medic*"]
+
+[tool.ruff]
+target-version = "py39"
+exclude = [".ruff_cache", ".omega", "logs", "reports", "fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C90", "SIM", "UP", "S", "RUF"]
+
+[tool.coverage.run]
+source = ["night_medic", "sample_target"]
+omit = ["tests/*", "scripts/*"]
+
+[tool.coverage.report]
+show_missing = true

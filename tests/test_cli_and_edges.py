@@ -9,6 +9,7 @@ ledger rollback on error.
 """
 import ast
 import contextlib
+import hashlib
 import inspect
 import http.client
 import io
@@ -19,7 +20,6 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
 import time
 import typing
 import unittest
@@ -86,7 +86,10 @@ class TempDbCase(unittest.TestCase):
         path = self.root / "logs" / "run.jsonl"
         if not path.exists():
             return []
-        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        return [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
 
 
 class GitRepoCase(TempDbCase):
@@ -112,8 +115,8 @@ class GitRepoCase(TempDbCase):
         self.git("commit", "-m", "initial")
 
     def git(self, *args, check=True):
-        proc = subprocess.run(["git", *args], cwd=self.repo,
-                              text=True, capture_output=True)
+        proc = subprocess.run(["git", *args],  # noqa: S603, S607 - fixed argv list, no shell; git from PATH
+                              cwd=self.repo, text=True, capture_output=True)
         if check:
             self.assertEqual(proc.returncode, 0, proc.stderr)
         return proc
@@ -251,7 +254,9 @@ class CliScoutStatusReportTests(TempDbCase):
     def test_scout_project_source_label_and_sonar_flag(self):
         issue = {"id": "S-1", "title": "t", "file": "a.py", "line": 1,
                  "message": "m", "rule": "r"}
-        with mock.patch.object(cli.scout, "fetch_issues", return_value=[issue]) as fetch:
+        with mock.patch.object(
+            cli.scout, "fetch_issues", return_value=[issue]
+        ) as fetch:
             rc, out, _ = capture(
                 cli.cmd_scout, self.scout_args(project="proj", sonar=True))
         self.assertEqual(rc, 0)
@@ -364,7 +369,9 @@ class CliScoutStatusReportTests(TempDbCase):
     def test_scout_cli_forwards_filters_to_fetch_issues(self):
         issue = {"id": "S-1", "title": "t", "file": "a.py", "line": 1,
                  "message": "m", "rule": "r"}
-        with mock.patch.object(cli.scout, "fetch_issues", return_value=[issue]) as fetch:
+        with mock.patch.object(
+            cli.scout, "fetch_issues", return_value=[issue]
+        ) as fetch:
             rc, _out, _ = capture(cli.cmd_scout, self.scout_args(
                 project="proj", sonar=True, min_severity="MAJOR",
                 types="BUG"))
@@ -376,7 +383,9 @@ class CliScoutStatusReportTests(TempDbCase):
     def test_scout_cli_forwards_branch_to_fetch_issues(self):
         issue = {"id": "S-1", "title": "t", "file": "a.py", "line": 1,
                  "message": "m", "rule": "r"}
-        with mock.patch.object(cli.scout, "fetch_issues", return_value=[issue]) as fetch:
+        with mock.patch.object(
+            cli.scout, "fetch_issues", return_value=[issue]
+        ) as fetch:
             rc, _out, _ = capture(cli.cmd_scout, self.scout_args(
                 project="proj", sonar=True, branch="feature-x"))
         self.assertEqual(rc, 0)
@@ -414,7 +423,9 @@ class CliScoutStatusReportTests(TempDbCase):
     def test_scout_cli_forwards_ruff_file(self):
         issue = {"id": "R-1", "title": "t", "file": "a.py", "line": 1,
                  "message": "m", "rule": "F401"}
-        with mock.patch.object(cli.scout, "fetch_issues", return_value=[issue]) as fetch:
+        with mock.patch.object(
+            cli.scout, "fetch_issues", return_value=[issue]
+        ) as fetch:
             rc, out, _ = capture(cli.cmd_scout,
                                  self.scout_args(ruff_file="ruff.json"))
         self.assertEqual(rc, 0)
@@ -451,10 +462,33 @@ class CliScoutStatusReportTests(TempDbCase):
         self.assertEqual(rc, 0)
         self.assertIn("added 0 new ticket(s)", out)  # re-scout never duplicates
 
+    def test_scout_jsonl_generates_ids_and_defaults_bad_line(self):
+        jsonl = self.root / "issues.jsonl"
+        jsonl.write_text(
+            json.dumps({"file": "app.py", "line": "not-a-number",
+                        "message": "first line\nsecond line", "rule": "R9"})
+            + "\n",
+            encoding="utf-8",
+        )
+        rc, out, _ = capture(cli.cmd_scout,
+                             self.scout_args(jsonl_file=str(jsonl)))
+        self.assertEqual(rc, 0)
+        self.assertIn("scouted 1 issue(s) from jsonl, added 1", out)
+        expected_id = hashlib.sha256(
+            b"app.py:R9:0:first line\nsecond line"
+        ).hexdigest()[:12]
+        tickets = {t["id"]: t for t in ledger.list_tickets(self.db)}
+        self.assertIn(expected_id, tickets)
+        ticket = tickets[expected_id]
+        self.assertEqual(ticket["line"], 0)
+        self.assertEqual(ticket["title"], "first line")
+
     def test_scout_cli_forwards_jsonl_file(self):
         issue = {"id": "J-1", "title": "t", "file": "a.py", "line": 1,
                  "message": "m", "rule": "R1"}
-        with mock.patch.object(cli.scout, "fetch_issues", return_value=[issue]) as fetch:
+        with mock.patch.object(
+            cli.scout, "fetch_issues", return_value=[issue]
+        ) as fetch:
             rc, out, _ = capture(cli.cmd_scout,
                                  self.scout_args(jsonl_file="issues.jsonl"))
         self.assertEqual(rc, 0)
@@ -472,7 +506,7 @@ class CliScoutStatusReportTests(TempDbCase):
         self.assertIn("scout: project_key is required", err)
         self.assertEqual(ledger.list_tickets(self.db), [])
 
-    def test_every_function_is_fully_type_annotated(self):
+    def test_every_scout_function_is_fully_type_annotated(self):
         functions = [
             obj for name, obj in inspect.getmembers(scout, inspect.isfunction)
             if obj.__module__ == scout.__name__
@@ -489,7 +523,7 @@ class CliScoutStatusReportTests(TempDbCase):
                     self.assertIn(param.name, hints)
                     self.assertIsNot(param.annotation, inspect.Parameter.empty)
 
-    def test_every_nested_function_is_type_annotated(self):
+    def test_every_scout_nested_function_is_type_annotated(self):
         tree = ast.parse(Path(scout.__file__).read_text(encoding="utf-8"))
         defs = [node for node in ast.walk(tree)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
@@ -558,12 +592,14 @@ class CliScoutStatusReportTests(TempDbCase):
             cli.main, ["status", "--db", self.db, "--since", "not-a-date"])
         self.assertEqual(rc, 2)
         self.assertIn("YYYY-MM-DD", err)
+        with self.assertRaises(ValueError) as ctx:
+            cli._since_epoch("not-a-date")
+        self.assertIsInstance(ctx.exception.__cause__, ValueError)
 
     def test_status_fails_closed_when_reserve_exceeds_cap(self):
         env = {"NM_BUDGET_CNY": "0.25", "NM_TICKET_RESERVE_CNY": "0.50"}
-        with mock.patch.dict(os.environ, env):
-            with self.assertRaises(ValueError):
-                capture(cli.cmd_status, SimpleNamespace(db=self.db, repo="."))
+        with mock.patch.dict(os.environ, env), self.assertRaises(ValueError):
+            capture(cli.cmd_status, SimpleNamespace(db=self.db, repo="."))
 
     def test_status_json_includes_version_and_counts(self):
         ledger.add_ticket(self.db, "T-1", "open one")
@@ -600,9 +636,9 @@ class CliScoutStatusReportTests(TempDbCase):
 
     def test_cli_version_flag_prints_version(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            with self.assertRaises(SystemExit) as ctx:
-                cli.main(["--version"])
+        with contextlib.redirect_stdout(out), \
+                self.assertRaises(SystemExit) as ctx:
+            cli.main(["--version"])
         self.assertEqual(ctx.exception.code, 0)
         self.assertEqual(out.getvalue().strip(), __version__)
 
@@ -615,7 +651,9 @@ class CliScoutStatusReportTests(TempDbCase):
         rc, out, _ = capture(cli.main, ["list", "--db", self.db])
         self.assertEqual(rc, 0)
         lines = out.splitlines()
-        self.assertEqual(lines[0].split(), ["id", "status", "severity", "file", "title"])
+        self.assertEqual(
+            lines[0].split(), ["id", "status", "severity", "file", "title"]
+        )
         self.assertIn("T-1", out)
         self.assertIn("T-2", out)
         self.assertIn("app.py", out)
@@ -737,7 +775,8 @@ class CliScoutStatusReportTests(TempDbCase):
         entry = cli.log_event("test.event", ticket="T-1", count=2)
         self.assertEqual(entry["event"], "test.event")
         self.assertIn("ts", entry)
-        lines = (self.root / "logs" / "run.jsonl").read_text(encoding="utf-8").splitlines()
+        log_path = self.root / "logs" / "run.jsonl"
+        lines = log_path.read_text(encoding="utf-8").splitlines()
         self.assertEqual(json.loads(lines[0])["ticket"], "T-1")
 
     def test_log_event_uses_default_path_without_override(self):
@@ -795,8 +834,10 @@ class CliScoutStatusReportTests(TempDbCase):
     def test_log_max_bytes_invalid_env_fails_closed(self):
         for raw in ("lots", "-1", "0", "nan", "inf"):
             with mock.patch.dict(os.environ, {"NM_LOG_MAX_BYTES": raw}):
-                with self.assertRaises(ValueError, msg=raw):
+                with self.assertRaises(ValueError, msg=raw) as ctx:
                     cli.log_event("test.invalid")
+                if raw == "lots":
+                    self.assertIsInstance(ctx.exception.__cause__, ValueError)
 
 
 class CliExportImportTests(TempDbCase):
@@ -975,7 +1016,9 @@ class CliRunLoopTests(TempDbCase):
         merged = {"outcome": "merged", "ticket": "T-1", "branch": "fix/T-1"}
         rc, out, _ = self.run_loop([merged, merged, merged], max_tickets=2)
         self.assertEqual(rc, 0)
-        self.assertIn("loop stopped (max_tickets): 2 ticket(s) processed, 2 merged", out)
+        self.assertIn(
+            "loop stopped (max_tickets): 2 ticket(s) processed, 2 merged", out
+        )
 
     def test_loop_budget_stop_reports_remaining_and_resume_env(self):
         ledger.add_ticket(self.db, "T-2", "second", severity="MAJOR")
@@ -1080,7 +1123,7 @@ class CliRunLoopTests(TempDbCase):
 
         merged = {"outcome": "merged", "ticket": "T-1", "branch": "fix/T-1"}
         with mock.patch.object(cli.time, "monotonic", side_effect=fake_monotonic):
-            rc, out, _ = self.run_loop([merged, merged, {"outcome": "idle"}])
+            rc, _, _ = self.run_loop([merged, merged, {"outcome": "idle"}])
         self.assertEqual(rc, 0)
         entries = self.log_entries()
         events = [e["event"] for e in entries]
@@ -1257,9 +1300,10 @@ class ParserAndMainTests(TempDbCase):
         ):
             with self.subTest(command=command):
                 out, err = io.StringIO(), io.StringIO()
-                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                    with self.assertRaises(SystemExit) as ctx:
-                        cli.main([command, "--help"])
+                with contextlib.redirect_stdout(out), \
+                        contextlib.redirect_stderr(err), \
+                        self.assertRaises(SystemExit) as ctx:
+                    cli.main([command, "--help"])
                 self.assertEqual(ctx.exception.code, 0)
                 self.assertIn(f"Example: night-medic {command}", out.getvalue())
 
@@ -1322,10 +1366,19 @@ class ParserAndMainTests(TempDbCase):
 
     def test_module_main_guard(self):
         with mock.patch.object(sys, "argv",
-                               ["night-medic", "status", "--db", self.db]):
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                with self.assertRaises(SystemExit) as ctx:
-                    runpy.run_module("night_medic.cli", run_name="__main__")
+                               ["night-medic", "status", "--db", self.db]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                self.assertRaises(SystemExit) as ctx:
+            runpy.run_module("night_medic.cli", run_name="__main__")
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("open: 0", out.getvalue())
+
+    def test_package_main_guard(self):
+        with mock.patch.object(sys, "argv",
+                               ["night-medic", "status", "--db", self.db]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                self.assertRaises(SystemExit) as ctx:
+            runpy.run_module("night_medic", run_name="__main__")
         self.assertEqual(ctx.exception.code, 0)
         self.assertIn("open: 0", out.getvalue())
 
@@ -1351,11 +1404,50 @@ class CliDoctorTests(GitRepoCase):
         failure = subprocess.CompletedProcess(
             ["git"], 128, "", "fatal: not a git repository")
         with mock.patch.object(cli.fixer, "git", return_value=failure):
-            rc, out, err = self.run_doctor(
+            rc, out, _ = self.run_doctor(
                 "--project", "p", "--tirion-cmd", sys.executable)
         self.assertEqual(rc, 1)
         self.assertIn("FAIL worktree:", out)
         self.assertIn("not a git repository", out)
+
+    def test_doctor_worktree_checks_cover_pass_fail_and_git_error(self):
+        level, detail = cli._doctor_worktree(str(self.repo))
+        self.assertEqual(level, "PASS")
+        self.assertIn("is a git worktree", detail)
+
+        not_worktree = subprocess.CompletedProcess(
+            ["git"], 0, "false\n", "")
+        with mock.patch.object(cli.fixer, "git", return_value=not_worktree):
+            level, detail = cli._doctor_worktree(str(self.repo))
+        self.assertEqual(level, "FAIL")
+        self.assertIn("false", detail)
+
+        empty_detail = subprocess.CompletedProcess(["git"], 1, "  \n", "")
+        with mock.patch.object(cli.fixer, "git", return_value=empty_detail):
+            level, detail = cli._doctor_worktree(str(self.repo))
+        self.assertEqual(level, "FAIL")
+        self.assertIn("not a git worktree", detail)
+
+        with mock.patch.object(cli.fixer, "git", side_effect=OSError("no git")):
+            level, detail = cli._doctor_worktree(str(self.repo))
+        self.assertEqual(level, "FAIL")
+        self.assertIn("cannot run git", detail)
+
+    def test_doctor_budget_checks_cover_pass_and_reserve_exceeds_cap(self):
+        with mock.patch.object(cli.budget, "cap_cny", return_value=10.0), \
+                mock.patch.object(cli.budget, "ticket_reserve_cny",
+                                  return_value=2.0):
+            level, detail = cli._doctor_budget()
+        self.assertEqual(level, "PASS")
+        self.assertIn("cap ¥10.00", detail)
+
+        with mock.patch.object(cli.budget, "cap_cny", return_value=1.0), \
+                mock.patch.object(cli.budget, "ticket_reserve_cny",
+                                  return_value=2.0):
+            level, detail = cli._doctor_budget()
+        self.assertEqual(level, "FAIL")
+        self.assertIn("NM_TICKET_RESERVE_CNY", detail)
+        self.assertIn("exceeds NM_BUDGET_CNY", detail)
 
     def test_doctor_warns_without_project_key_and_skips_network(self):
         with mock.patch.object(cli, "_sonar_project_reachable") as probe:
@@ -1366,11 +1458,11 @@ class CliDoctorTests(GitRepoCase):
         probe.assert_not_called()
 
     def test_doctor_fails_on_invalid_budget_env(self):
-        with mock.patch.dict(os.environ, {"NM_BUDGET_CNY": "banana"}):
-            with mock.patch.object(cli, "_sonar_project_reachable",
-                                   return_value=True):
-                rc, out, err = self.run_doctor(
-                    "--project", "p", "--tirion-cmd", sys.executable)
+        with mock.patch.dict(os.environ, {"NM_BUDGET_CNY": "banana"}), \
+                mock.patch.object(cli, "_sonar_project_reachable",
+                                  return_value=True):
+            rc, out, _ = self.run_doctor(
+                "--project", "p", "--tirion-cmd", sys.executable)
         self.assertEqual(rc, 1)
         self.assertIn("FAIL budget:", out)
         self.assertIn("NM_BUDGET_CNY", out)
@@ -1378,7 +1470,7 @@ class CliDoctorTests(GitRepoCase):
     def test_doctor_fails_when_tirion_command_is_not_on_path(self):
         with mock.patch.object(cli, "_sonar_project_reachable",
                                return_value=True):
-            rc, out, err = self.run_doctor(
+            rc, out, _ = self.run_doctor(
                 "--project", "p", "--tirion-cmd", "definitely-no-such-tirion")
         self.assertEqual(rc, 1)
         self.assertIn("FAIL tirion:", out)
@@ -1389,14 +1481,14 @@ class CliDoctorTests(GitRepoCase):
                                project="p", tirion_cmd=sys.executable)
         with mock.patch.object(cli, "_sonar_project_reachable",
                                return_value=True):
-            rc, out, err = capture(cli.cmd_doctor, args)
+            rc, out, _ = capture(cli.cmd_doctor, args)
         self.assertEqual(rc, 1)
         self.assertIn("FAIL db:", out)
 
     def test_doctor_reports_unreachable_sonar_as_fail(self):
         with mock.patch.object(cli, "_sonar_project_reachable",
                                side_effect=urllib.error.URLError("timed out")):
-            rc, out, err = self.run_doctor(
+            rc, out, _ = self.run_doctor(
                 "--project", "p", "--tirion-cmd", sys.executable)
         self.assertEqual(rc, 1)
         self.assertIn("FAIL sonar:", out)
@@ -1429,6 +1521,13 @@ class CliDoctorTests(GitRepoCase):
         self.assertLessEqual(captured["timeout"], cli.SONAR_PROBE_TIMEOUT)
         self.assertIn("projectKey=my-project", request.full_url)
 
+    def test_sonar_probe_rejects_non_http_base_url(self):
+        with mock.patch.object(cli.urllib.request, "urlopen") as open_mock, \
+                self.assertRaises(ValueError):
+            cli._sonar_project_reachable(
+                "my-project", base_url="file:///etc/passwd")
+        open_mock.assert_not_called()
+
 
 class GatekeeperEdgeTests(GitRepoCase):
     def test_quality_gate_status_without_token_queries_public_api(self):
@@ -1448,17 +1547,62 @@ class GatekeeperEdgeTests(GitRepoCase):
         self.assertNotIn("Authorization", requests[0].headers)
         self.assertEqual(gatekeeper.quality_gate_status("", token=""), "NONE")
         self.assertFalse(gatekeeper.gate_configured(token=""))
-        self.assertTrue(gatekeeper.gate_configured(token="sekret"))
+        self.assertTrue(gatekeeper.gate_configured(token="sekret"))  # noqa: S106 - test token
+
+    def test_parse_gate_status_handles_malformed_payloads(self):
+        self.assertEqual(gatekeeper._parse_gate_status("not-a-dict"), ("UNKNOWN", ()))
+        self.assertEqual(
+            gatekeeper._parse_gate_status({"projectStatus": ["bad"]}),
+            ("UNKNOWN", ()))
+        self.assertEqual(
+            gatekeeper._parse_gate_status(
+                {"projectStatus": {"status": "ERROR", "conditions": ["bad"]}}),
+            ("ERROR", ()))
+
+    def test_sonar_queries_reject_non_http_base_url(self):
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen") as open_mock:
+            with self.assertRaises(ValueError):
+                gatekeeper.quality_gate_status(
+                    "proj", token="", base_url="file:///etc/passwd")
+            with self.assertRaises(ValueError):
+                gatekeeper.sonar_measures(
+                    "proj", base_url="file:///etc/passwd")
+        open_mock.assert_not_called()
+
+    def test_sonar_measures_empty_project_key_returns_empty(self):
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen") as open_mock:
+            self.assertEqual(gatekeeper.sonar_measures(""), {})
+        open_mock.assert_not_called()
 
     def test_quality_gate_ok_tokenless_ok_and_fail_closed_statuses(self):
-        with mock.patch.object(gatekeeper, "quality_gate_status", return_value="OK") as status:
+        with mock.patch.object(
+            gatekeeper, "quality_gate_status", return_value="OK"
+        ) as status:
             self.assertTrue(gatekeeper.quality_gate_ok(project_key="proj", token=""))
         status.assert_called_once_with("proj", token="",
                                        base_url=gatekeeper.DEFAULT_BASE_URL)
         for value in ("NONE", "UNKNOWN", "ERROR"):
-            with mock.patch.object(gatekeeper, "quality_gate_status", return_value=value):
+            with mock.patch.object(
+                gatekeeper, "quality_gate_status", return_value=value
+            ):
                 self.assertFalse(gatekeeper.quality_gate_ok(
                     project_key="proj", token="", timeout=0))
+
+    def test_quality_gate_ok_branch_forwards_branch_to_status_query(self):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            payload = {"projectStatus": {"status": "OK"}}
+            return FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen", fake_urlopen):
+            self.assertTrue(gatekeeper.quality_gate_ok(
+                project_key="proj", token="", branch="fix/T-1", timeout=0))
+        self.assertEqual(len(requests), 1)
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlparse(requests[0].full_url).query)
+        self.assertEqual(query["branch"], ["fix/T-1"])
 
     def test_quality_gate_ok_tokenless_network_error_blocks(self):
         with mock.patch.object(gatekeeper.urllib.request, "urlopen",
@@ -1616,10 +1760,12 @@ class GatekeeperEdgeTests(GitRepoCase):
         with mock.patch.object(gatekeeper.urllib.request, "urlopen", fake_urlopen):
             self.assertEqual(
                 gatekeeper.quality_gate_status(
-                    "my proj", token="sekret", base_url="https://example.invalid/"),
+                    "my proj", token="sekret",  # noqa: S106 - test token
+                    base_url="https://example.invalid/"),
                 "OK")
             self.assertEqual(
-                gatekeeper.quality_gate_status("proj", token="sekret"), "UNKNOWN")
+                gatekeeper.quality_gate_status("proj", token="sekret"),  # noqa: S106 - test token
+                "UNKNOWN")
         query = urllib.parse.parse_qs(urllib.parse.urlparse(requests[0].full_url).query)
         self.assertEqual(query["projectKey"], ["my proj"])
         self.assertEqual(requests[0].headers.get("Authorization"), "Bearer sekret")
@@ -1652,7 +1798,8 @@ class GatekeeperEdgeTests(GitRepoCase):
             calls = []
             sleeps = []
 
-            def flaky_urlopen(request, timeout=None, code=code):
+            def flaky_urlopen(request, timeout=None, code=code,
+                              calls=calls, sleeps=sleeps):
                 calls.append(request)
                 if len(calls) == 1:
                     raise self._http_error(code)
@@ -1675,10 +1822,11 @@ class GatekeeperEdgeTests(GitRepoCase):
             calls.append(request)
             raise self._http_error(404)
 
-        with mock.patch.object(gatekeeper.urllib.request, "urlopen", fake_urlopen):
-            with self.assertRaises(urllib.error.HTTPError):
-                gatekeeper.quality_gate_status(
-                    "proj", token="", sleep=sleeps.append)
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen",
+                               fake_urlopen), \
+                self.assertRaises(urllib.error.HTTPError):
+            gatekeeper.quality_gate_status(
+                "proj", token="", sleep=sleeps.append)
         self.assertEqual(len(calls), 1)
         self.assertEqual(sleeps, [])
 
@@ -1690,10 +1838,11 @@ class GatekeeperEdgeTests(GitRepoCase):
             calls.append(request)
             raise urllib.error.URLError("offline")
 
-        with mock.patch.object(gatekeeper.urllib.request, "urlopen", always_down):
-            with self.assertRaises(urllib.error.URLError):
-                gatekeeper.quality_gate_status(
-                    "proj", token="", sleep=sleeps.append)
+        with mock.patch.object(gatekeeper.urllib.request, "urlopen",
+                               always_down), \
+                self.assertRaises(urllib.error.URLError):
+            gatekeeper.quality_gate_status(
+                "proj", token="", sleep=sleeps.append)
         self.assertEqual(len(calls), 3)
         self.assertEqual(sleeps, [0.25, 0.5])
 
@@ -1741,17 +1890,17 @@ class GatekeeperEdgeTests(GitRepoCase):
     def test_quality_gate_ok_ok_error_and_missing_project(self):
         with mock.patch.object(gatekeeper, "quality_gate_status", return_value="OK"):
             self.assertTrue(gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret"))
+                project_key="proj", token="sekret"))  # noqa: S106 - test token
         with mock.patch.object(gatekeeper, "quality_gate_status", return_value="ERROR"):
             self.assertFalse(gatekeeper.quality_gate_ok(
-                project_key="proj", token="sekret"))
+                project_key="proj", token="sekret"))  # noqa: S106 - test token
         with self.assertRaises(ValueError):
-            gatekeeper.quality_gate_ok(project_key="", token="sekret")
+            gatekeeper.quality_gate_ok(project_key="", token="sekret")  # noqa: S106 - test token
         with mock.patch.dict(os.environ, {"SONAR_PROJECT_KEY": "env-proj"}), \
                 mock.patch.object(gatekeeper, "quality_gate_status",
                                   return_value="OK") as status:
-            self.assertTrue(gatekeeper.quality_gate_ok(token="sekret"))
-        status.assert_called_once_with("env-proj", token="sekret",
+            self.assertTrue(gatekeeper.quality_gate_ok(token="sekret"))  # noqa: S106 - test token
+        status.assert_called_once_with("env-proj", token="sekret",  # noqa: S106 - test token
                                        base_url=gatekeeper.DEFAULT_BASE_URL)
 
     def test_default_base_branch_falls_back_to_current_then_main(self):
@@ -1877,7 +2026,9 @@ class GatekeeperEdgeTests(GitRepoCase):
                 log=lambda event, **fields: events.append((event, fields)))
         self.assertEqual(result["reason"], "merged")
         self.assertIn("gate.branch_deleted", [event for event, _fields in events])
-        ref = self.git("show-ref", "--verify", "--quiet", "refs/heads/fix/T-1", check=False)
+        ref = self.git(
+            "show-ref", "--verify", "--quiet", "refs/heads/fix/T-1", check=False
+        )
         self.assertNotEqual(ref.returncode, 0)
 
     def test_gate_and_merge_keeps_branch_when_merge_fails(self):
@@ -1895,7 +2046,9 @@ class GatekeeperEdgeTests(GitRepoCase):
                 log=lambda event, **fields: events.append((event, fields)))
         self.assertEqual(result["reason"], "merge_failed")
         self.assertNotIn("gate.branch_deleted", [event for event, _fields in events])
-        ref = self.git("show-ref", "--verify", "--quiet", "refs/heads/fix/T-1", check=False)
+        ref = self.git(
+            "show-ref", "--verify", "--quiet", "refs/heads/fix/T-1", check=False
+        )
         self.assertEqual(ref.returncode, 0)
 
     def test_every_function_is_fully_type_annotated(self):
@@ -2071,6 +2224,78 @@ class FixerEdgeTests(GitRepoCase):
         self.assertEqual((code, output), (0, "1 passed"))
         self.assertIn("pytest", run.call_args[0][0])
 
+    def test_run_tests_restores_skip_gate_tests_env(self):
+        proc = SimpleNamespace(returncode=0, stdout="ok\n", stderr="")
+        seen = []
+
+        def fake_run(*args, **kwargs):
+            seen.append(os.environ.get("NM_SKIP_GATE_TESTS"))
+            return proc
+
+        with mock.patch.dict(os.environ, {"NM_SKIP_GATE_TESTS": "1"}), \
+                mock.patch.object(fixer.importlib.util, "find_spec",
+                                  return_value=object()), \
+                mock.patch.object(fixer, "run", side_effect=fake_run):
+            self.assertEqual(fixer.run_tests(self.repo), (0, "ok"))
+            self.assertEqual(os.environ.get("NM_SKIP_GATE_TESTS"), "1")
+        self.assertEqual(seen, [None])
+
+    def test_recent_commit_subjects_nonzero_log_returns_empty(self):
+        proc = SimpleNamespace(returncode=128, stdout="", stderr="fatal")
+        with mock.patch.object(fixer, "git", return_value=proc):
+            self.assertEqual(
+                fixer._recent_commit_subjects(self.repo, base="main"), [])
+
+    def test_run_tests_skips_node_modules_and_vendor_trees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "test_ok.py").write_text(
+                "import unittest\n\n\n"
+                "class OkTests(unittest.TestCase):\n"
+                "    def test_ok(self):\n"
+                "        self.assertTrue(True)\n",
+                encoding="utf-8",
+            )
+            for name in ("node_modules", "vendor", ".venv", "venv", "__pycache__",
+                         "dist", "build", "omega-agent", ".hidden"):
+                nested = root / name / "sub"
+                nested.mkdir(parents=True)
+                (nested / "test_x.py").write_text(
+                    "raise RuntimeError('vendor test must not run')\n",
+                    encoding="utf-8",
+                )
+            (root / "pkg" / "node_modules").mkdir(parents=True)
+            (root / "pkg" / "node_modules" / "test_x.py").write_text(
+                "raise RuntimeError('nested vendor test must not run')\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(fixer.importlib.util, "find_spec",
+                                   return_value=None):
+                code, output = fixer.run_tests(root)
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("node_modules", output)
+        self.assertNotIn("vendor", output)
+        self.assertNotIn("omega-agent", output)
+
+    def test_test_timeout_env_parsing_and_fail_closed(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("NM_TEST_TIMEOUT_SECONDS", None)
+            self.assertEqual(fixer.test_timeout_seconds(), 600.0)
+        with mock.patch.dict(os.environ, {"NM_TEST_TIMEOUT_SECONDS": "12.5"}):
+            self.assertEqual(fixer.test_timeout_seconds(), 12.5)
+        for raw in ("lots", "-1", "0", "nan", "inf"):
+            with mock.patch.dict(os.environ,
+                                 {"NM_TEST_TIMEOUT_SECONDS": raw}), \
+                    self.assertRaises(ValueError, msg=raw):
+                fixer.test_timeout_seconds()
+        proc = SimpleNamespace(returncode=0, stdout="ok\n", stderr="")
+        with mock.patch.object(fixer.importlib.util, "find_spec",
+                               return_value=object()), \
+                mock.patch.object(fixer, "run", return_value=proc) as run, \
+                mock.patch.dict(os.environ, {"NM_TEST_TIMEOUT_SECONDS": "12.5"}):
+            fixer.run_tests(self.repo)
+        self.assertEqual(run.call_args.kwargs["timeout"], 12.5)
+
     def test_commits_ahead_guards_and_real_count(self):
         self.assertEqual(fixer._commits_ahead(self.repo, None, "fix/T-1"), 0)
         self.assertEqual(fixer._commits_ahead(self.repo, "main", "main"), 0)
@@ -2178,9 +2403,43 @@ class FixerEdgeTests(GitRepoCase):
         row = ledger.list_tickets(self.db)[0]
         self.assertAlmostEqual(row["actual_cost_cny"], 0.072)
 
+    def test_fix_next_emits_event_when_actual_cost_unknown(self):
+        agent = self.write_agent(
+            "with open('app.py', 'a', encoding='utf-8') as fh:\n"
+            "    fh.write('# fixed\\n')\n")
+        events = []
+        result = self.fix(agent, log=lambda e, **f: events.append((e, f)))
+        self.assertTrue(result["ok"], result)
+        unknown = [fields for event, fields in events
+                   if event == "fixer.actual_cost_unknown"]
+        self.assertEqual(unknown, [{"ticket": "T-1"}])
+        self.assertEqual(ledger.list_tickets(self.db)[0]["actual_cost_cny"], 0)
+
     def test_parse_agent_cost_prefers_tirion_summary(self):
         text = "budget $5 discussed\ntokens, $0.02\n"
         self.assertAlmostEqual(fixer.parse_agent_cost(text), 0.144)
+
+    def test_parse_agent_cost_empty_stdout_is_none(self):
+        self.assertIsNone(fixer.parse_agent_cost(""))
+        self.assertIsNone(fixer.parse_agent_cost(None))
+
+    def test_truncate_middle_cap_smaller_than_marker(self):
+        self.assertEqual(fixer._truncate_middle(b"abcdefghij", 4), b"abcd")
+
+    def test_persist_agent_log_oserror_reports_failure(self):
+        path = self.root / "logs" / "agent-T-1.log"
+        events = []
+        with mock.patch.object(fixer, "_agent_log_path", return_value=path), \
+                mock.patch.object(Path, "write_bytes",
+                                  side_effect=OSError("disk full")):
+            result = fixer._persist_agent_log(
+                "T-1", "out", "err",
+                lambda event, **fields: events.append((event, fields)))
+        self.assertIsNone(result)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0][0], "fixer.agent_log_failed")
+        self.assertEqual(events[0][1]["path"], str(path))
+        self.assertIn("disk full", events[0][1]["detail"])
 
     def test_tests_only_allowed_for_coverage_ticket(self):
         self.assertTrue(fixer._tests_only_allowed(
@@ -2224,7 +2483,8 @@ class FixerEdgeTests(GitRepoCase):
         breaker = self.write_agent(
             "with open('test_app.py', 'w', encoding='utf-8') as fh:\n"
             "    fh.write('import unittest\\n\\n\\nclass T(unittest.TestCase):\\n'"
-            "             '    def test_bad(self):\\n        self.assertTrue(False)\\n')\n",
+            "             '    def test_bad(self):\\n"
+            "        self.assertTrue(False)\\n')\n",
             name="breaker.py")
         result = self.fix(breaker)
         self.assertEqual(result["reason"], "tests_failed")
@@ -2332,11 +2592,12 @@ class FixerEdgeTests(GitRepoCase):
                 raise RuntimeError("db busy")
             return True
 
-        with mock.patch.object(fixer.ledger, "renew_lease", side_effect=flaky_renew):
-            with fixer._Heartbeat(self.db, "T-1", 900, 0.005):
-                deadline = time.time() + 2
-                while len(calls) < 2 and time.time() < deadline:
-                    time.sleep(0.01)
+        with mock.patch.object(fixer.ledger, "renew_lease",
+                               side_effect=flaky_renew), \
+                fixer._Heartbeat(self.db, "T-1", 900, 0.005):
+            deadline = time.time() + 2
+            while len(calls) < 2 and time.time() < deadline:
+                time.sleep(0.01)
         self.assertGreaterEqual(len(calls), 2)
 
     def test_heartbeat_counts_failures_calls_on_error_and_resets(self):
@@ -2375,12 +2636,13 @@ class FixerEdgeTests(GitRepoCase):
         def bad_on_error(exc, consecutive):
             raise ValueError("logger broken")
 
-        with mock.patch.object(fixer.ledger, "renew_lease", side_effect=renew):
-            with fixer._Heartbeat(self.db, "T-1", 900, 0.005,
-                                  on_error=bad_on_error):
-                deadline = time.time() + 2
-                while len(attempts) < 2 and time.time() < deadline:
-                    time.sleep(0.01)
+        with mock.patch.object(fixer.ledger, "renew_lease",
+                               side_effect=renew), \
+                fixer._Heartbeat(self.db, "T-1", 900, 0.005,
+                                 on_error=bad_on_error):
+            deadline = time.time() + 2
+            while len(attempts) < 2 and time.time() < deadline:
+                time.sleep(0.01)
         self.assertGreaterEqual(len(attempts), 2)
 
     def test_fix_next_logs_heartbeat_failures(self):
@@ -2417,6 +2679,27 @@ class FixerEdgeTests(GitRepoCase):
         self.assertIn("--prompt", proc.stdout)
         self.assertIn("Ticket: T-1", proc.stdout)
 
+    def test_invoke_agent_timeout_handles_missing_process_and_kill_fallback(self):
+        proc = mock.Mock(pid=1234)
+        proc.communicate.side_effect = [
+            subprocess.TimeoutExpired(["cmd"], 5),
+            subprocess.TimeoutExpired(["cmd"], 5),
+            ("out", "err"),
+        ]
+        with mock.patch.object(fixer.subprocess, "Popen",
+                               return_value=proc), \
+                mock.patch.object(fixer.os, "killpg",
+                                  side_effect=ProcessLookupError), \
+                mock.patch.dict(os.environ, {"NM_AGENT_TIMEOUT_SECONDS": "5"}), \
+                self.assertRaises(subprocess.TimeoutExpired) as ctx:
+            fixer.invoke_agent(
+                {"id": "T-1", "title": "smell", "file": "app.py",
+                 "line": 1},
+                repo_dir=self.repo)
+        proc.kill.assert_called_once()
+        self.assertEqual(ctx.exception.output, "out")
+        self.assertEqual(ctx.exception.stderr, "err")
+
     def test_agent_timeout_env_parsing_and_fail_closed(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("NM_AGENT_TIMEOUT_SECONDS", None)
@@ -2424,15 +2707,15 @@ class FixerEdgeTests(GitRepoCase):
         with mock.patch.dict(os.environ, {"NM_AGENT_TIMEOUT_SECONDS": "12.5"}):
             self.assertEqual(fixer.agent_timeout_seconds(), 12.5)
         for raw in ("lots", "-1", "0", "nan", "inf"):
-            with mock.patch.dict(os.environ, {"NM_AGENT_TIMEOUT_SECONDS": raw}):
-                with self.assertRaises(ValueError, msg=raw):
-                    fixer.agent_timeout_seconds()
+            with mock.patch.dict(os.environ,
+                                 {"NM_AGENT_TIMEOUT_SECONDS": raw}), \
+                    self.assertRaises(ValueError, msg=raw):
+                fixer.agent_timeout_seconds()
         with mock.patch.dict(os.environ, {
             "NM_AGENT_TIMEOUT_SECONDS": "lots",
             "NM_BUDGET_CNY": "28", "NM_TICKET_RESERVE_CNY": "0.50",
-        }):
-            with self.assertRaises(ValueError):
-                self.fix(self.write_agent("pass\n"))
+        }), self.assertRaises(ValueError):
+            self.fix(self.write_agent("pass\n"))
         row = ledger.list_tickets(self.db)[0]
         self.assertEqual((row["status"], row["attempts"], row["cost_cny"]),
                          ("open", 0, 0))
@@ -2456,6 +2739,65 @@ class FixerEdgeTests(GitRepoCase):
         self.assertEqual(result["reason"], "agent_error")
         time.sleep(1.5)
         self.assertFalse(late.exists())
+
+    def test_fail_ticket_checks_out_base_when_different(self):
+        events = []
+        with mock.patch.object(
+                fixer, "git",
+                return_value=SimpleNamespace(returncode=0, stdout="", stderr="")
+        ) as git_mock:
+            result = fixer._fail_ticket(
+                self.db, self.repo, "T-1", "fix/T-1", "main",
+                lambda event, **fields: events.append((event, fields)),
+                False, "branch_failed", "branch failed", "detail")
+        git_mock.assert_called_once_with(self.repo, "checkout", "main")
+        self.assertEqual(result, {"ticket": "T-1", "ok": False,
+                                  "branch": "fix/T-1",
+                                  "reason": "branch_failed"})
+        self.assertEqual(events[0][0], "fixer.failed")
+        self.assertEqual(events[0][1]["detail"], "detail")
+
+    def test_budget_guard_returns_none_when_affordable(self):
+        with mock.patch.object(fixer.budget, "can_afford", return_value=True) as can:
+            result = fixer._budget_guard(
+                self.db, {"severity": "INFO"}, "T-1", "fix/T-1",
+                lambda event, **fields: None)
+        self.assertIsNone(result)
+        can.assert_called_once_with(self.db, severity="INFO")
+
+    def test_budget_guard_exhausted_releases_ticket_and_emits(self):
+        events = []
+        with mock.patch.object(fixer.budget, "can_afford", return_value=False), \
+                mock.patch.object(fixer.budget, "spent_cny", return_value=1.234), \
+                mock.patch.object(fixer.budget, "cap_cny", return_value=2.0):
+            result = fixer._budget_guard(
+                self.db, {"severity": "INFO"}, "T-1", "fix/T-1",
+                lambda event, **fields: events.append((event, fields)))
+        self.assertEqual(result, {"ticket": "T-1", "ok": False,
+                                  "branch": "fix/T-1",
+                                  "reason": "budget_exhausted"})
+        self.assertEqual(events, [("fixer.budget_exhausted", {
+            "ticket": "T-1", "spent_cny": 1.23, "cap_cny": 2.0})])
+
+    def test_prepare_fix_branch_checkout_failure_clears_branch(self):
+        emitted = []
+        failures = []
+
+        def fail(reason, note, detail=None):
+            failures.append((reason, note, detail))
+            return {"ticket": "T-1", "ok": False, "branch": "fix/T-1",
+                    "reason": reason}
+
+        checkout = SimpleNamespace(returncode=1, stdout="", stderr="checkout boom")
+        with mock.patch.object(fixer, "_checkout_fix_branch",
+                               return_value=(checkout, False)):
+            result = fixer._prepare_fix_branch(
+                self.repo, "T-1", "fix/T-1", "main", fail,
+                lambda event, **fields: emitted.append((event, fields)))
+        self.assertEqual(result, {"ticket": "T-1", "ok": False,
+                                  "branch": None, "reason": "branch_failed"})
+        self.assertEqual(failures, [("branch_failed", "branch failed",
+                                      "checkout boom")])
 
     def test_every_function_is_fully_type_annotated(self):
         functions = [
@@ -2924,6 +3266,25 @@ class ChroniclerEdgeTests(TempDbCase):
         self.assertLess(text.index("## Timeline"), text.index("## Evidence"))
         self.assertLess(text.index("## Evidence"), text.index("## Fixed"))
 
+    def test_report_surfaces_unknown_actual_cost_event_count(self):
+        log_path = self._write_synthetic_log([
+            json.dumps({"ts": "2026-12-20T10:00:00Z",
+                        "event": "fixer.actual_cost_unknown", "ticket": "T-1"}),
+            json.dumps({"ts": "2026-12-20T10:05:00Z",
+                        "event": "fixer.actual_cost_unknown", "ticket": "T-2"}),
+        ])
+        ledger.add_ticket(self.db, "T-1", "done one")
+        ledger.mark_done(self.db, "T-1")
+        out = chronicler.write_report(
+            self.db, self.root / "reports" / "morning-report.md",
+            log_path=log_path)
+        text = out.read_text(encoding="utf-8")
+        self.assertIn("- Unknown actual cost: 2 ticket(s)", text)
+        payload = json.loads(
+            (self.root / "reports" / "morning-report.json").read_text(
+                encoding="utf-8"))
+        self.assertEqual(payload["cost"]["actual_cost_unknown"], 2)
+
     def test_report_evidence_is_defensive_when_logs_missing(self):
         missing = self.root / "logs" / "absent.jsonl"
         out = chronicler.write_report(self.db, self.root / "r.md",
@@ -2933,6 +3294,88 @@ class ChroniclerEdgeTests(TempDbCase):
         self.assertIn(f"- run: `{missing}` (not found)", text)
         self.assertNotIn("- night-shift:", text)
         self.assertIn("## Fixed", text)
+
+    def test_unknown_cost_count_handles_missing_log(self):
+        missing = self.root / "logs" / "absent.jsonl"
+        self.assertEqual(chronicler._unknown_cost_count(missing), 0)
+
+    def test_unknown_cost_count_skips_blank_and_bad_lines(self):
+        log_path = self._write_synthetic_log([
+            "",
+            "   ",
+            "{broken",
+            json.dumps(["not", "an", "object"]),
+            json.dumps({"event": "fixer.claimed"}),
+            json.dumps({"event": "fixer.actual_cost_unknown"}),
+        ])
+        self.assertEqual(chronicler._unknown_cost_count(log_path), 1)
+
+    def test_parse_hour_handles_blank_invalid_and_timezone_variants(self):
+        for raw in (None, 123, "", "   ", "not-a-timestamp"):
+            with self.subTest(raw=raw):
+                self.assertIsNone(chronicler._parse_hour(raw))
+        self.assertEqual(chronicler._parse_hour("2026-12-20T10:04:10Z"),
+                         "2026-12-20 10:00 UTC")
+        self.assertEqual(chronicler._parse_hour("2026-12-20T10:04:10"),
+                         "2026-12-20 10:00 UTC")
+        self.assertEqual(
+            chronicler._parse_hour("2026-12-20T12:04:10+02:00"),
+            "2026-12-20 10:00 UTC")
+
+    def test_report_evidence_handles_unreadable_log(self):
+        log_dir = self.root / "logs" / "run.jsonl"
+        log_dir.mkdir(parents=True)
+        out = chronicler.write_report(self.db, self.root / "r.md",
+                                      log_path=log_dir)
+        text = out.read_text(encoding="utf-8")
+        self.assertIn(f"- run: `{log_dir}` (unreadable:", text)
+        self.assertIn("## Fixed", text)
+
+    def test_report_evidence_ignores_blank_lines(self):
+        log_dir = self.root / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        run_log = log_dir / "run.jsonl"
+        run_log.write_text(
+            "\n   \n" + json.dumps({"ts": "2026-12-20T10:00:00Z",
+                                    "event": "a"}) + "\n",
+            encoding="utf-8")
+        out = chronicler.write_report(self.db, self.root / "r.md",
+                                      log_path=run_log)
+        text = out.read_text(encoding="utf-8")
+        self.assertIn(f"- run: `{run_log}` (1 event(s))", text)
+
+    def test_parse_summary_fields_ignores_lines_without_colon(self):
+        self.assertEqual(
+            chronicler._parse_summary_fields("- Fixed: 2\n- not a field\n"),
+            {"fixed": 2})
+
+    def test_find_previous_archive_returns_none_on_glob_error(self):
+        with mock.patch.object(Path, "glob", side_effect=OSError("denied")):
+            self.assertIsNone(
+                chronicler._find_previous_archive(self.root / "r.md",
+                                                  "2026-12-21"))
+
+    def test_find_previous_archive_picks_latest_previous_dated_archive(self):
+        older = self.root / "2026-12-19-morning-report.md"
+        newer = self.root / "2026-12-20-morning-report.md"
+        ignored = self.root / "2026-12-20-other.md"
+        today = self.root / "2026-12-21-morning-report.md"
+        future = self.root / "2026-12-22-morning-report.md"
+        for path in (newer, older, ignored, today, future):
+            path.write_text("", encoding="utf-8")
+        self.assertEqual(
+            chronicler._find_previous_archive(self.root / "r.md",
+                                              "2026-12-21"),
+            newer)
+
+    def test_find_previous_archive_returns_none_when_no_earlier_archive(self):
+        for name in ("2026-12-20-other.md",
+                     "2026-12-21-morning-report.md",
+                     "2026-12-22-morning-report.md"):
+            (self.root / name).write_text("", encoding="utf-8")
+        self.assertIsNone(
+            chronicler._find_previous_archive(self.root / "r.md",
+                                              "2026-12-21"))
 
 
 class BudgetAnnotationTests(unittest.TestCase):
@@ -2976,7 +3419,7 @@ class ModuleEntryPointTests(TempDbCase):
     def run_module(self, *args):
         env = os.environ.copy()
         env["NM_LOG_PATH"] = str(self.root / "logs" / "run.jsonl")
-        return subprocess.run(
+        return subprocess.run(  # noqa: S603 - fixed argv list, no shell; module invocation
             [sys.executable, "-m", "night_medic", *args],
             cwd=Path(__file__).resolve().parents[1],
             env=env, text=True, capture_output=True,
@@ -2999,6 +3442,48 @@ class ModuleEntryPointTests(TempDbCase):
         self.assertIn("open: 0", proc.stdout)
         self.assertIn("cost:", proc.stdout)
         self.assertTrue(Path(self.db).exists())
+
+
+class ChroniclerStashReportTests(GitRepoCase):
+    def _make_stash(self, name):
+        (self.repo / f"{name}.txt").write_text("rescued\n", encoding="utf-8")
+        self.git("stash", "push", "-u", "-m", name)
+
+    def test_report_lists_recovery_and_failed_stashes_in_escalated_footer(self):
+        recovery = "night-medic-recovery-20260101T000000Z"
+        failed = "night-medic-failed-T-1-20260101T000000Z"
+        self._make_stash(recovery)
+        self._make_stash(failed)
+        self._make_stash("unrelated-experiment")
+        ledger.add_ticket(self.db, "T-1", "stuck one")
+        ledger.mark_escalated(self.db, "T-1", "needs human")
+        out = chronicler.write_report(self.db, self.root / "r.md",
+                                      repo_dir=self.repo)
+        text = out.read_text(encoding="utf-8")
+        self.assertIn("Recovery stashes", text)
+        self.assertIn(recovery, text)
+        self.assertIn(failed, text)
+        self.assertNotIn("unrelated-experiment", text)
+        self.assertLess(text.index("## Escalated (needs a human)"),
+                        text.index(recovery))
+
+    def test_report_with_no_stashes_shows_none_footer(self):
+        out = chronicler.write_report(self.db, self.root / "r.md",
+                                      repo_dir=self.repo)
+        text = out.read_text(encoding="utf-8")
+        self.assertIn("Recovery stashes", text)
+        self.assertIn("_None._", text)
+
+    def test_report_command_threads_repo_into_stash_footer(self):
+        recovery = "night-medic-recovery-20260101T000000Z"
+        self._make_stash(recovery)
+        out_path = self.root / "reports" / "morning.md"
+        rc, _out, _err = capture(
+            cli.cmd_report,
+            SimpleNamespace(db=self.db, repo=str(self.repo),
+                            out=str(out_path)))
+        self.assertEqual(rc, 0)
+        self.assertIn(recovery, out_path.read_text(encoding="utf-8"))
 
 
 class SampleCalcTests(unittest.TestCase):
