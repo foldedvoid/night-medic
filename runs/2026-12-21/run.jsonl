@@ -1,0 +1,1062 @@
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T13:30:21+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T13:30:25+00:00"}
+{"added": 0, "event": "scout.done", "found": 0, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T13:30:26+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T13:30:26+00:00"}
+{"attempts": 1, "branch": "fix/NM-119", "event": "fixer.claimed", "ticket": "NM-119", "ts": "2026-12-21T13:30:28+00:00"}
+{"branch": "fix/NM-119", "event": "fixer.branch_reused", "ticket": "NM-119", "ts": "2026-12-21T13:30:28+00:00"}
+{"detail": "Auto-merging README.md\nAuto-merging night_medic/fixer.py\nCONFLICT (content): Merge conflict in night_medic/fixer.py\nAuto-merging tests/test_cli_and_edges.py\nAuto-merging tests/test_resilience.py\nAutomatic merge failed; fix conflicts and then commit the result.", "event": "fixer.failed", "reason": "branch_stale_conflict", "ticket": "NM-119", "ts": "2026-12-21T13:30:29+00:00"}
+{"attempts": 1, "branch": "fix/NM-122", "event": "fixer.claimed", "ticket": "NM-122", "ts": "2026-12-21T13:30:35+00:00"}
+{"branch": "fix/NM-122", "event": "fixer.branch_reused", "ticket": "NM-122", "ts": "2026-12-21T13:30:35+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-122", "ts": "2026-12-21T13:30:36+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.12, "ticket": "NM-122", "ts": "2026-12-21T13:30:36+00:00"}
+{"actual_cost_cny": 0.0184608, "event": "fixer.actual_cost", "ticket": "NM-122", "total_actual_cost_cny": 0.0184608, "ts": "2026-12-21T13:31:58+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-122.log", "ticket": "NM-122", "ts": "2026-12-21T13:31:58+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-122", "ts": "2026-12-21T13:31:58+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-122", "ts": "2026-12-21T13:31:58+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-122", "ts": "2026-12-21T13:33:01+00:00"}
+{"branch": "fix/NM-122", "event": "fixer.committed", "ticket": "NM-122", "ts": "2026-12-21T13:33:01+00:00"}
+{"branch": "fix/NM-122", "event": "gate.tests_passed", "ts": "2026-12-21T13:34:02+00:00"}
+{"branch": "fix/NM-122", "bugs": "0", "code_smells": "0", "coverage": "98.8", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "0", "coverage": "98.8", "vulnerabilities": "0"}, "ts": "2026-12-21T13:34:04+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-122", "detail": "Merge made by the 'ort' strategy.\n README.md                   |  1 +\n night_medic/fixer.py        | 34 +++++++++++++++++++++++++++++--\n tests/test_cli_and_edges.py | 49 +++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 82 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T13:34:04+00:00"}
+{"branch": "fix/NM-122", "event": "gate.branch_deleted", "ts": "2026-12-21T13:34:04+00:00"}
+{"branch": "fix/NM-122", "event": "run_one.merged", "ticket": "NM-122", "ts": "2026-12-21T13:34:04+00:00"}
+{"attempts": 1, "branch": "fix/NM-151", "event": "fixer.claimed", "ticket": "NM-151", "ts": "2026-12-21T13:34:12+00:00"}
+{"branch": "fix/NM-151", "event": "fixer.branch_reused", "ticket": "NM-151", "ts": "2026-12-21T13:34:12+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-151", "ts": "2026-12-21T13:34:13+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.24, "ticket": "NM-151", "ts": "2026-12-21T13:34:13+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-151", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T13:36:01+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-151.log", "ticket": "NM-151", "ts": "2026-12-21T13:36:01+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-151", "ts": "2026-12-21T13:36:01+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-151", "ts": "2026-12-21T13:37:08+00:00"}
+{"branch": "fix/NM-151", "event": "fixer.committed", "reused_commit": true, "ticket": "NM-151", "ts": "2026-12-21T13:37:08+00:00"}
+{"branch": "fix/NM-151", "event": "gate.tests_passed", "ts": "2026-12-21T13:38:14+00:00"}
+{"branch": "fix/NM-151", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T13:38:15+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-151", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py   | 27 ++++++++++++++++++++++++++-\n night_medic/cli.py          |  8 +++++---\n tests/test_cli_and_edges.py | 42 ++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 73 insertions(+), 4 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T13:38:16+00:00"}
+{"branch": "fix/NM-151", "event": "gate.branch_deleted", "ts": "2026-12-21T13:38:16+00:00"}
+{"branch": "fix/NM-151", "event": "run_one.merged", "ticket": "NM-151", "ts": "2026-12-21T13:38:16+00:00"}
+{"attempts": 1, "branch": "fix/NM-176", "event": "fixer.claimed", "ticket": "NM-176", "ts": "2026-12-21T13:38:23+00:00"}
+{"branch": "fix/NM-176", "event": "fixer.branch_reused", "ticket": "NM-176", "ts": "2026-12-21T13:38:24+00:00"}
+{"detail": "Auto-merging night_medic/fixer.py\nCONFLICT (content): Merge conflict in night_medic/fixer.py\nAuto-merging tests/test_cli_and_edges.py\nAutomatic merge failed; fix conflicts and then commit the result.", "event": "fixer.failed", "reason": "branch_stale_conflict", "ticket": "NM-176", "ts": "2026-12-21T13:38:24+00:00"}
+{"attempts": 1, "branch": "fix/NM-501", "event": "fixer.claimed", "ticket": "NM-501", "ts": "2026-12-21T13:38:30+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.36, "ticket": "NM-501", "ts": "2026-12-21T13:38:30+00:00"}
+{"actual_cost_cny": 0.023256, "event": "fixer.actual_cost", "ticket": "NM-501", "total_actual_cost_cny": 0.023256, "ts": "2026-12-21T13:39:58+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-501.log", "ticket": "NM-501", "ts": "2026-12-21T13:39:58+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-501", "ts": "2026-12-21T13:39:58+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-501", "ts": "2026-12-21T13:39:58+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-501", "ts": "2026-12-21T13:41:05+00:00"}
+{"branch": "fix/NM-501", "event": "fixer.committed", "ticket": "NM-501", "ts": "2026-12-21T13:41:05+00:00"}
+{"branch": "fix/NM-501", "event": "gate.tests_passed", "ts": "2026-12-21T13:42:10+00:00"}
+{"branch": "fix/NM-501", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T13:42:11+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-501", "detail": "Merge made by the 'ort' strategy.\n scripts/findings.py  |  3 ++-\n tests/test_ledger.py | 12 +++++++++++-\n 2 files changed, 13 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T13:42:12+00:00"}
+{"branch": "fix/NM-501", "event": "gate.branch_deleted", "ts": "2026-12-21T13:42:12+00:00"}
+{"branch": "fix/NM-501", "event": "run_one.merged", "ticket": "NM-501", "ts": "2026-12-21T13:42:12+00:00"}
+{"attempts": 1, "branch": "fix/NM-502", "event": "fixer.claimed", "ticket": "NM-502", "ts": "2026-12-21T13:42:19+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.48, "ticket": "NM-502", "ts": "2026-12-21T13:42:19+00:00"}
+{"actual_cost_cny": 0.030600000000000002, "event": "fixer.actual_cost", "ticket": "NM-502", "total_actual_cost_cny": 0.030600000000000002, "ts": "2026-12-21T13:43:50+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-502.log", "ticket": "NM-502", "ts": "2026-12-21T13:43:50+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-502", "ts": "2026-12-21T13:43:50+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-502", "ts": "2026-12-21T13:43:50+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-502", "ts": "2026-12-21T13:44:57+00:00"}
+{"branch": "fix/NM-502", "event": "fixer.committed", "ticket": "NM-502", "ts": "2026-12-21T13:44:58+00:00"}
+{"branch": "fix/NM-502", "event": "gate.tests_passed", "ts": "2026-12-21T13:46:02+00:00"}
+{"branch": "fix/NM-502", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T13:46:03+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-502", "detail": "Merge made by the 'ort' strategy.\n scripts/findings.py  |  5 +++++\n tests/test_ledger.py | 20 ++++++++++++++++++++\n 2 files changed, 25 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T13:46:04+00:00"}
+{"branch": "fix/NM-502", "event": "gate.branch_deleted", "ts": "2026-12-21T13:46:04+00:00"}
+{"branch": "fix/NM-502", "event": "run_one.merged", "ticket": "NM-502", "ts": "2026-12-21T13:46:04+00:00"}
+{"attempts": 1, "branch": "fix/NM-503", "event": "fixer.claimed", "ticket": "NM-503", "ts": "2026-12-21T13:46:11+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.6, "ticket": "NM-503", "ts": "2026-12-21T13:46:11+00:00"}
+{"actual_cost_cny": 0.0335232, "event": "fixer.actual_cost", "ticket": "NM-503", "total_actual_cost_cny": 0.0335232, "ts": "2026-12-21T13:48:51+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-503.log", "ticket": "NM-503", "ts": "2026-12-21T13:48:51+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-503", "ts": "2026-12-21T13:48:51+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-503", "ts": "2026-12-21T13:48:51+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-503", "ts": "2026-12-21T13:49:58+00:00"}
+{"branch": "fix/NM-503", "event": "fixer.committed", "ticket": "NM-503", "ts": "2026-12-21T13:49:58+00:00"}
+{"branch": "fix/NM-503", "event": "gate.tests_passed", "ts": "2026-12-21T13:51:06+00:00"}
+{"branch": "fix/NM-503", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T13:51:08+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-503", "detail": "Merge made by the 'ort' strategy.\n scripts/findings.py  | 10 +++++++++-\n tests/test_ledger.py | 19 +++++++++++++++++++\n 2 files changed, 28 insertions(+), 1 deletion(-)", "event": "gate.merged", "ts": "2026-12-21T13:51:08+00:00"}
+{"branch": "fix/NM-503", "event": "gate.branch_deleted", "ts": "2026-12-21T13:51:08+00:00"}
+{"branch": "fix/NM-503", "event": "run_one.merged", "ticket": "NM-503", "ts": "2026-12-21T13:51:08+00:00"}
+{"attempts": 1, "branch": "fix/NM-504", "event": "fixer.claimed", "ticket": "NM-504", "ts": "2026-12-21T13:51:16+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.72, "ticket": "NM-504", "ts": "2026-12-21T13:51:16+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-504", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T13:54:24+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-504.log", "ticket": "NM-504", "ts": "2026-12-21T13:54:24+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-504", "ts": "2026-12-21T13:54:25+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-504", "ts": "2026-12-21T13:54:25+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-504", "ts": "2026-12-21T13:55:32+00:00"}
+{"branch": "fix/NM-504", "event": "fixer.committed", "ticket": "NM-504", "ts": "2026-12-21T13:55:32+00:00"}
+{"branch": "fix/NM-504", "event": "gate.tests_passed", "ts": "2026-12-21T13:56:38+00:00"}
+{"branch": "fix/NM-504", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T13:56:40+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-504", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py   | 25 +++++++++++++++++++++++++\n night_medic/fixer.py        |  1 +\n tests/test_cli_and_edges.py | 31 +++++++++++++++++++++++++++++++\n 3 files changed, 57 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T13:56:40+00:00"}
+{"branch": "fix/NM-504", "event": "gate.branch_deleted", "ts": "2026-12-21T13:56:40+00:00"}
+{"branch": "fix/NM-504", "event": "run_one.merged", "ticket": "NM-504", "ts": "2026-12-21T13:56:40+00:00"}
+{"attempts": 1, "branch": "fix/NM-505", "event": "fixer.claimed", "ticket": "NM-505", "ts": "2026-12-21T13:56:47+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.84, "ticket": "NM-505", "ts": "2026-12-21T13:56:47+00:00"}
+{"actual_cost_cny": 0.0300456, "event": "fixer.actual_cost", "ticket": "NM-505", "total_actual_cost_cny": 0.0300456, "ts": "2026-12-21T13:58:29+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-505.log", "ticket": "NM-505", "ts": "2026-12-21T13:58:29+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-505", "ts": "2026-12-21T13:58:29+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_ensure_cron.py"], "ticket": "NM-505", "ts": "2026-12-21T13:58:29+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ensure_cron.py"], "ticket": "NM-505", "ts": "2026-12-21T13:58:29+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-505", "ts": "2026-12-21T13:59:36+00:00"}
+{"branch": "fix/NM-505", "event": "fixer.committed", "ticket": "NM-505", "ts": "2026-12-21T13:59:36+00:00"}
+{"branch": "fix/NM-505", "event": "gate.tests_passed", "ts": "2026-12-21T14:00:44+00:00"}
+{"branch": "fix/NM-505", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:00:45+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-505", "detail": "Merge made by the 'ort' strategy.\n tests/test_ensure_cron.py | 73 +++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 73 insertions(+)\n create mode 100644 tests/test_ensure_cron.py", "event": "gate.merged", "ts": "2026-12-21T14:00:46+00:00"}
+{"branch": "fix/NM-505", "event": "gate.branch_deleted", "ts": "2026-12-21T14:00:46+00:00"}
+{"branch": "fix/NM-505", "event": "run_one.merged", "ticket": "NM-505", "ts": "2026-12-21T14:00:46+00:00"}
+{"attempts": 1, "branch": "fix/NM-506", "event": "fixer.claimed", "ticket": "NM-506", "ts": "2026-12-21T14:00:54+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 0.96, "ticket": "NM-506", "ts": "2026-12-21T14:00:54+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-506", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:03:52+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-506.log", "ticket": "NM-506", "ts": "2026-12-21T14:03:52+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-506", "ts": "2026-12-21T14:03:52+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_ensure_cron.py"], "ticket": "NM-506", "ts": "2026-12-21T14:03:52+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ensure_cron.py"], "ticket": "NM-506", "ts": "2026-12-21T14:03:52+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-506", "ts": "2026-12-21T14:05:02+00:00"}
+{"branch": "fix/NM-506", "event": "fixer.committed", "ticket": "NM-506", "ts": "2026-12-21T14:05:03+00:00"}
+{"branch": "fix/NM-506", "event": "gate.tests_passed", "ts": "2026-12-21T14:06:11+00:00"}
+{"branch": "fix/NM-506", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:06:13+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-506", "detail": "Merge made by the 'ort' strategy.\n tests/test_ensure_cron.py | 58 +++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 58 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T14:06:13+00:00"}
+{"branch": "fix/NM-506", "event": "gate.branch_deleted", "ts": "2026-12-21T14:06:13+00:00"}
+{"branch": "fix/NM-506", "event": "run_one.merged", "ticket": "NM-506", "ts": "2026-12-21T14:06:13+00:00"}
+{"attempts": 1, "branch": "fix/NM-507", "event": "fixer.claimed", "ticket": "NM-507", "ts": "2026-12-21T14:06:21+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.08, "ticket": "NM-507", "ts": "2026-12-21T14:06:21+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-507", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:10:28+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-507.log", "ticket": "NM-507", "ts": "2026-12-21T14:10:28+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-507", "ts": "2026-12-21T14:10:28+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-507", "ts": "2026-12-21T14:11:42+00:00"}
+{"branch": "fix/NM-507", "event": "fixer.committed", "ticket": "NM-507", "ts": "2026-12-21T14:11:43+00:00"}
+{"branch": "fix/NM-507", "event": "gate.tests_passed", "ts": "2026-12-21T14:12:52+00:00"}
+{"branch": "fix/NM-507", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:12:53+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-507", "detail": "Merge made by the 'ort' strategy.\n omega-agent/package.json  |  2 +-\n omega-agent/tools.test.ts | 92 +++++++++++++++++++++++++++++++++++++++++++++++\n omega-agent/tools.ts      | 24 +++++++++----\n omega-agent/tsconfig.json |  1 +\n 4 files changed, 112 insertions(+), 7 deletions(-)\n create mode 100644 omega-agent/tools.test.ts", "event": "gate.merged", "ts": "2026-12-21T14:12:53+00:00"}
+{"branch": "fix/NM-507", "event": "gate.branch_deleted", "ts": "2026-12-21T14:12:54+00:00"}
+{"branch": "fix/NM-507", "event": "run_one.merged", "ticket": "NM-507", "ts": "2026-12-21T14:12:54+00:00"}
+{"attempts": 1, "branch": "fix/NM-508", "event": "fixer.claimed", "ticket": "NM-508", "ts": "2026-12-21T14:13:00+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.2, "ticket": "NM-508", "ts": "2026-12-21T14:13:01+00:00"}
+{"actual_cost_cny": 0.030412800000000004, "event": "fixer.actual_cost", "ticket": "NM-508", "total_actual_cost_cny": 0.030412800000000004, "ts": "2026-12-21T14:14:55+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-508.log", "ticket": "NM-508", "ts": "2026-12-21T14:14:55+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-508", "ts": "2026-12-21T14:14:55+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-508", "ts": "2026-12-21T14:16:06+00:00"}
+{"branch": "fix/NM-508", "event": "fixer.committed", "ticket": "NM-508", "ts": "2026-12-21T14:16:06+00:00"}
+{"branch": "fix/NM-508", "event": "gate.tests_passed", "ts": "2026-12-21T14:17:13+00:00"}
+{"branch": "fix/NM-508", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:17:15+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-508", "detail": "Merge made by the 'ort' strategy.\n omega-agent/dispatch.ts     | 17 ++---------------\n omega-agent/helpers.test.ts | 45 +++++++++++++++++++++++++++++++++++++++++++++\n omega-agent/helpers.ts      | 27 +++++++++++++++++++++++++++\n 3 files changed, 74 insertions(+), 15 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T14:17:15+00:00"}
+{"branch": "fix/NM-508", "event": "gate.branch_deleted", "ts": "2026-12-21T14:17:15+00:00"}
+{"branch": "fix/NM-508", "event": "run_one.merged", "ticket": "NM-508", "ts": "2026-12-21T14:17:15+00:00"}
+{"attempts": 1, "branch": "fix/NM-509", "event": "fixer.claimed", "ticket": "NM-509", "ts": "2026-12-21T14:17:24+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.32, "ticket": "NM-509", "ts": "2026-12-21T14:17:24+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-509", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:21:35+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-509.log", "ticket": "NM-509", "ts": "2026-12-21T14:21:35+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-509", "ts": "2026-12-21T14:21:35+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_pyproject.py"], "ticket": "NM-509", "ts": "2026-12-21T14:21:36+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-509", "ts": "2026-12-21T14:22:44+00:00"}
+{"branch": "fix/NM-509", "event": "fixer.committed", "ticket": "NM-509", "ts": "2026-12-21T14:22:44+00:00"}
+{"branch": "fix/NM-509", "event": "gate.tests_passed", "ts": "2026-12-21T14:23:52+00:00"}
+{"branch": "fix/NM-509", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:23:53+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-509", "detail": "Merge made by the 'ort' strategy.\n README.md               |  3 +++\n pyproject.toml          | 14 +++++++++++\n tests/test_pyproject.py | 66 +++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 83 insertions(+)\n create mode 100644 tests/test_pyproject.py", "event": "gate.merged", "ts": "2026-12-21T14:23:53+00:00"}
+{"branch": "fix/NM-509", "event": "gate.branch_deleted", "ts": "2026-12-21T14:23:53+00:00"}
+{"branch": "fix/NM-509", "event": "run_one.merged", "ticket": "NM-509", "ts": "2026-12-21T14:23:53+00:00"}
+{"attempts": 1, "branch": "fix/NM-510", "event": "fixer.claimed", "ticket": "NM-510", "ts": "2026-12-21T14:23:59+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.44, "ticket": "NM-510", "ts": "2026-12-21T14:23:59+00:00"}
+{"actual_cost_cny": 0.030261600000000003, "event": "fixer.actual_cost", "ticket": "NM-510", "total_actual_cost_cny": 0.030261600000000003, "ts": "2026-12-21T14:25:30+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-510.log", "ticket": "NM-510", "ts": "2026-12-21T14:25:30+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-510", "ts": "2026-12-21T14:25:30+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_docs.py"], "ticket": "NM-510", "ts": "2026-12-21T14:25:30+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-510", "ts": "2026-12-21T14:26:38+00:00"}
+{"branch": "fix/NM-510", "event": "fixer.committed", "ticket": "NM-510", "ts": "2026-12-21T14:26:38+00:00"}
+{"branch": "fix/NM-510", "event": "gate.tests_passed", "ts": "2026-12-21T14:27:44+00:00"}
+{"branch": "fix/NM-510", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:27:46+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-510", "detail": "Merge made by the 'ort' strategy.\n README.md          |  8 ++++++++\n tests/test_docs.py | 13 +++++++++++++\n 2 files changed, 21 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T14:27:46+00:00"}
+{"branch": "fix/NM-510", "event": "gate.branch_deleted", "ts": "2026-12-21T14:27:46+00:00"}
+{"branch": "fix/NM-510", "event": "run_one.merged", "ticket": "NM-510", "ts": "2026-12-21T14:27:46+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T14:27:51+00:00"}
+{"added": 1, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T14:27:52+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T14:27:53+00:00"}
+{"event": "retry.done", "include_escalated": false, "limit": null, "retried": ["NM-119", "NM-176"], "ts": "2026-12-21T14:27:54+00:00"}
+{"attempts": 2, "branch": "fix/NM-119", "event": "fixer.claimed", "ticket": "NM-119", "ts": "2026-12-21T14:27:56+00:00"}
+{"branch": "fix/NM-119", "event": "fixer.branch_reused", "ticket": "NM-119", "ts": "2026-12-21T14:27:56+00:00"}
+{"detail": "Auto-merging README.md\nCONFLICT (content): Merge conflict in README.md\nAuto-merging night_medic/fixer.py\nCONFLICT (content): Merge conflict in night_medic/fixer.py\nAuto-merging tests/test_cli_and_edges.py\nAuto-merging tests/test_resilience.py\nAutomatic merge failed; fix conflicts and then commit the result.", "event": "fixer.failed", "reason": "branch_stale_conflict", "ticket": "NM-119", "ts": "2026-12-21T14:27:57+00:00"}
+{"attempts": 2, "branch": "fix/NM-176", "event": "fixer.claimed", "ticket": "NM-176", "ts": "2026-12-21T14:28:03+00:00"}
+{"branch": "fix/NM-176", "event": "fixer.branch_reused", "ticket": "NM-176", "ts": "2026-12-21T14:28:03+00:00"}
+{"detail": "Auto-merging night_medic/fixer.py\nCONFLICT (content): Merge conflict in night_medic/fixer.py\nAuto-merging tests/test_cli_and_edges.py\nAutomatic merge failed; fix conflicts and then commit the result.", "event": "fixer.failed", "reason": "branch_stale_conflict", "ticket": "NM-176", "ts": "2026-12-21T14:28:03+00:00"}
+{"attempts": 1, "branch": "fix/NM-511", "event": "fixer.claimed", "ticket": "NM-511", "ts": "2026-12-21T14:28:10+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.56, "ticket": "NM-511", "ts": "2026-12-21T14:28:10+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-511", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:30:12+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-511.log", "ticket": "NM-511", "ts": "2026-12-21T14:30:12+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-511", "ts": "2026-12-21T14:30:12+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_sample_target_suite.py"], "ticket": "NM-511", "ts": "2026-12-21T14:30:12+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_sample_target_suite.py"], "ticket": "NM-511", "ts": "2026-12-21T14:30:12+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-511", "ts": "2026-12-21T14:31:21+00:00"}
+{"branch": "fix/NM-511", "event": "fixer.committed", "ticket": "NM-511", "ts": "2026-12-21T14:31:22+00:00"}
+{"branch": "fix/NM-511", "event": "gate.tests_passed", "ts": "2026-12-21T14:32:30+00:00"}
+{"branch": "fix/NM-511", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:32:31+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-511", "detail": "Merge made by the 'ort' strategy.\n tests/test_sample_target_suite.py | 32 ++++++++++++++++++++++++++++++++\n 1 file changed, 32 insertions(+)\n create mode 100644 tests/test_sample_target_suite.py", "event": "gate.merged", "ts": "2026-12-21T14:32:31+00:00"}
+{"branch": "fix/NM-511", "event": "gate.branch_deleted", "ts": "2026-12-21T14:32:32+00:00"}
+{"branch": "fix/NM-511", "event": "run_one.merged", "ticket": "NM-511", "ts": "2026-12-21T14:32:32+00:00"}
+{"attempts": 1, "branch": "fix/NM-512", "event": "fixer.claimed", "ticket": "NM-512", "ts": "2026-12-21T14:32:39+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.68, "ticket": "NM-512", "ts": "2026-12-21T14:32:39+00:00"}
+{"actual_cost_cny": 0.0301104, "event": "fixer.actual_cost", "ticket": "NM-512", "total_actual_cost_cny": 0.0301104, "ts": "2026-12-21T14:35:22+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-512.log", "ticket": "NM-512", "ts": "2026-12-21T14:35:22+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-512", "ts": "2026-12-21T14:35:22+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_docs.py"], "ticket": "NM-512", "ts": "2026-12-21T14:35:22+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-512", "ts": "2026-12-21T14:36:30+00:00"}
+{"branch": "fix/NM-512", "event": "fixer.committed", "ticket": "NM-512", "ts": "2026-12-21T14:36:30+00:00"}
+{"branch": "fix/NM-512", "event": "gate.tests_passed", "ts": "2026-12-21T14:37:38+00:00"}
+{"branch": "fix/NM-512", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:37:39+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-512", "detail": "Merge made by the 'ort' strategy.\n README.md          |  6 +++---\n tests/test_docs.py | 18 ++++++++++++++++++\n 2 files changed, 21 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T14:37:39+00:00"}
+{"branch": "fix/NM-512", "event": "gate.branch_deleted", "ts": "2026-12-21T14:37:39+00:00"}
+{"branch": "fix/NM-512", "event": "run_one.merged", "ticket": "NM-512", "ts": "2026-12-21T14:37:39+00:00"}
+{"attempts": 1, "branch": "fix/NM-158", "event": "fixer.claimed", "ticket": "NM-158", "ts": "2026-12-21T14:37:46+00:00"}
+{"branch": "fix/NM-158", "event": "fixer.branch_reused", "ticket": "NM-158", "ts": "2026-12-21T14:37:47+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-158", "ts": "2026-12-21T14:37:47+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 1.74, "ticket": "NM-158", "ts": "2026-12-21T14:37:47+00:00"}
+{"actual_cost_cny": 0.0258408, "event": "fixer.actual_cost", "ticket": "NM-158", "total_actual_cost_cny": 0.0258408, "ts": "2026-12-21T14:39:16+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-158.log", "ticket": "NM-158", "ts": "2026-12-21T14:39:16+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-158", "ts": "2026-12-21T14:39:16+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_ledger.py"], "ticket": "NM-158", "ts": "2026-12-21T14:39:16+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-158", "ts": "2026-12-21T14:39:16+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-158", "ts": "2026-12-21T14:40:25+00:00"}
+{"branch": "fix/NM-158", "event": "fixer.committed", "ticket": "NM-158", "ts": "2026-12-21T14:40:26+00:00"}
+{"branch": "fix/NM-158", "event": "gate.tests_passed", "ts": "2026-12-21T14:41:32+00:00"}
+{"branch": "fix/NM-158", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:41:33+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-158", "detail": "Merge made by the 'ort' strategy.\n tests/test_ledger.py | 41 +++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 41 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T14:41:34+00:00"}
+{"branch": "fix/NM-158", "event": "gate.branch_deleted", "ts": "2026-12-21T14:41:34+00:00"}
+{"branch": "fix/NM-158", "event": "run_one.merged", "ticket": "NM-158", "ts": "2026-12-21T14:41:34+00:00"}
+{"attempts": 1, "branch": "fix/NM-159", "event": "fixer.claimed", "ticket": "NM-159", "ts": "2026-12-21T14:41:41+00:00"}
+{"branch": "fix/NM-159", "event": "fixer.branch_reused", "ticket": "NM-159", "ts": "2026-12-21T14:41:41+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-159", "ts": "2026-12-21T14:41:41+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 1.8, "ticket": "NM-159", "ts": "2026-12-21T14:41:41+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-159", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:43:42+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-159.log", "ticket": "NM-159", "ts": "2026-12-21T14:43:42+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-159", "ts": "2026-12-21T14:43:42+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_resilience.py"], "ticket": "NM-159", "ts": "2026-12-21T14:43:42+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-159", "ts": "2026-12-21T14:43:42+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-159", "ts": "2026-12-21T14:44:52+00:00"}
+{"branch": "fix/NM-159", "event": "fixer.committed", "ticket": "NM-159", "ts": "2026-12-21T14:44:53+00:00"}
+{"branch": "fix/NM-159", "event": "gate.tests_passed", "ts": "2026-12-21T14:46:03+00:00"}
+{"branch": "fix/NM-159", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:46:05+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-159", "detail": "Merge made by the 'ort' strategy.\n tests/test_resilience.py | 75 ++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 75 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T14:46:05+00:00"}
+{"branch": "fix/NM-159", "event": "gate.branch_deleted", "ts": "2026-12-21T14:46:05+00:00"}
+{"branch": "fix/NM-159", "event": "run_one.merged", "ticket": "NM-159", "ts": "2026-12-21T14:46:05+00:00"}
+{"attempts": 1, "branch": "fix/NM-516", "event": "fixer.claimed", "ticket": "NM-516", "ts": "2026-12-21T14:46:14+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 1.92, "ticket": "NM-516", "ts": "2026-12-21T14:46:14+00:00"}
+{"base": "main", "checkout_detail": "Switched to branch 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [{"attempts": 1, "status": "open", "ticket": "NM-516"}], "stash": "night-medic-recovery-20261221T145023Z", "stash_ok": true, "ts": "2026-12-21T14:50:23+00:00"}
+{"attempts": 2, "branch": "fix/NM-516", "event": "fixer.claimed", "ticket": "NM-516", "ts": "2026-12-21T14:50:27+00:00"}
+{"branch": "fix/NM-516", "event": "fixer.branch_reused", "ticket": "NM-516", "ts": "2026-12-21T14:50:27+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.04, "ticket": "NM-516", "ts": "2026-12-21T14:50:27+00:00"}
+{"actual_cost_cny": 0.0166032, "event": "fixer.actual_cost", "ticket": "NM-516", "total_actual_cost_cny": 0.0166032, "ts": "2026-12-21T14:51:58+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-516.log", "ticket": "NM-516", "ts": "2026-12-21T14:51:58+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-516", "ts": "2026-12-21T14:51:58+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-516", "ts": "2026-12-21T14:53:13+00:00"}
+{"branch": "fix/NM-516", "event": "fixer.committed", "ticket": "NM-516", "ts": "2026-12-21T14:53:13+00:00"}
+{"branch": "fix/NM-516", "event": "gate.tests_passed", "ts": "2026-12-21T14:54:25+00:00"}
+{"branch": "fix/NM-516", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:54:28+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-516", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py | 17 +++++++++++------\n 1 file changed, 11 insertions(+), 6 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T14:54:28+00:00"}
+{"branch": "fix/NM-516", "event": "gate.branch_deleted", "ts": "2026-12-21T14:54:28+00:00"}
+{"branch": "fix/NM-516", "event": "run_one.merged", "ticket": "NM-516", "ts": "2026-12-21T14:54:28+00:00"}
+{"attempts": 1, "branch": "fix/NM-521", "event": "fixer.claimed", "ticket": "NM-521", "ts": "2026-12-21T14:54:36+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.16, "ticket": "NM-521", "ts": "2026-12-21T14:54:37+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-521", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T14:56:36+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-521.log", "ticket": "NM-521", "ts": "2026-12-21T14:56:36+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-521", "ts": "2026-12-21T14:56:36+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-521", "ts": "2026-12-21T14:57:44+00:00"}
+{"branch": "fix/NM-521", "event": "fixer.committed", "ticket": "NM-521", "ts": "2026-12-21T14:57:44+00:00"}
+{"branch": "fix/NM-521", "event": "gate.tests_passed", "ts": "2026-12-21T14:58:52+00:00"}
+{"branch": "fix/NM-521", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T14:58:56+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-521", "detail": "Merge made by the 'ort' strategy.\n night_medic/cli.py | 312 ++++++++++++++++++++++++++++++-----------------------\n 1 file changed, 179 insertions(+), 133 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T14:58:56+00:00"}
+{"branch": "fix/NM-521", "event": "gate.branch_deleted", "ts": "2026-12-21T14:58:56+00:00"}
+{"branch": "fix/NM-521", "event": "run_one.merged", "ticket": "NM-521", "ts": "2026-12-21T14:58:56+00:00"}
+{"attempts": 1, "branch": "fix/NM-523", "event": "fixer.claimed", "ticket": "NM-523", "ts": "2026-12-21T14:59:07+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.28, "ticket": "NM-523", "ts": "2026-12-21T14:59:07+00:00"}
+{"actual_cost_cny": 0.0252, "event": "fixer.actual_cost", "ticket": "NM-523", "total_actual_cost_cny": 0.0252, "ts": "2026-12-21T15:00:57+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-523.log", "ticket": "NM-523", "ts": "2026-12-21T15:00:57+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-523", "ts": "2026-12-21T15:00:57+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-523", "ts": "2026-12-21T15:00:57+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-523", "ts": "2026-12-21T15:02:08+00:00"}
+{"branch": "fix/NM-523", "event": "fixer.committed", "ticket": "NM-523", "ts": "2026-12-21T15:02:09+00:00"}
+{"branch": "fix/NM-523", "event": "gate.tests_passed", "ts": "2026-12-21T15:03:17+00:00"}
+{"branch": "fix/NM-523", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:03:20+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-523", "detail": "Merge made by the 'ort' strategy.\n night_medic/cli.py          | 8 ++++++--\n tests/test_cli_and_edges.py | 7 +++++++\n 2 files changed, 13 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:03:20+00:00"}
+{"branch": "fix/NM-523", "event": "gate.branch_deleted", "ts": "2026-12-21T15:03:20+00:00"}
+{"branch": "fix/NM-523", "event": "run_one.merged", "ticket": "NM-523", "ts": "2026-12-21T15:03:20+00:00"}
+{"attempts": 1, "branch": "fix/NM-526", "event": "fixer.claimed", "ticket": "NM-526", "ts": "2026-12-21T15:03:30+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.4, "ticket": "NM-526", "ts": "2026-12-21T15:03:30+00:00"}
+{"actual_cost_cny": 0.14400000000000002, "event": "fixer.actual_cost", "ticket": "NM-526", "total_actual_cost_cny": 0.14400000000000002, "ts": "2026-12-21T15:07:28+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-526.log", "ticket": "NM-526", "ts": "2026-12-21T15:07:28+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-526", "ts": "2026-12-21T15:07:28+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-526", "ts": "2026-12-21T15:08:39+00:00"}
+{"branch": "fix/NM-526", "event": "fixer.committed", "ticket": "NM-526", "ts": "2026-12-21T15:08:39+00:00"}
+{"branch": "fix/NM-526", "event": "gate.tests_passed", "ts": "2026-12-21T15:09:46+00:00"}
+{"branch": "fix/NM-526", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:09:49+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-526", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 430 +++++++++++++++++++++++++++++++++++----------------\n 1 file changed, 298 insertions(+), 132 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:09:49+00:00"}
+{"branch": "fix/NM-526", "event": "gate.branch_deleted", "ts": "2026-12-21T15:09:49+00:00"}
+{"branch": "fix/NM-526", "event": "run_one.merged", "ticket": "NM-526", "ts": "2026-12-21T15:09:49+00:00"}
+{"attempts": 1, "branch": "fix/NM-529", "event": "fixer.claimed", "ticket": "NM-529", "ts": "2026-12-21T15:09:56+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.52, "ticket": "NM-529", "ts": "2026-12-21T15:09:56+00:00"}
+{"actual_cost_cny": 0.026712000000000003, "event": "fixer.actual_cost", "ticket": "NM-529", "total_actual_cost_cny": 0.026712000000000003, "ts": "2026-12-21T15:11:35+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-529.log", "ticket": "NM-529", "ts": "2026-12-21T15:11:35+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-529", "ts": "2026-12-21T15:11:35+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-529", "ts": "2026-12-21T15:12:44+00:00"}
+{"branch": "fix/NM-529", "event": "fixer.committed", "ticket": "NM-529", "ts": "2026-12-21T15:12:45+00:00"}
+{"branch": "fix/NM-529", "event": "gate.tests_passed", "ts": "2026-12-21T15:13:53+00:00"}
+{"branch": "fix/NM-529", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:13:55+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-529", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 11 ++++++++---\n 1 file changed, 8 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:13:55+00:00"}
+{"branch": "fix/NM-529", "event": "gate.branch_deleted", "ts": "2026-12-21T15:13:55+00:00"}
+{"branch": "fix/NM-529", "event": "run_one.merged", "ticket": "NM-529", "ts": "2026-12-21T15:13:55+00:00"}
+{"attempts": 1, "branch": "fix/NM-532", "event": "fixer.claimed", "ticket": "NM-532", "ts": "2026-12-21T15:14:03+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.64, "ticket": "NM-532", "ts": "2026-12-21T15:14:03+00:00"}
+{"actual_cost_cny": 0.031060800000000003, "event": "fixer.actual_cost", "ticket": "NM-532", "total_actual_cost_cny": 0.031060800000000003, "ts": "2026-12-21T15:15:39+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-532.log", "ticket": "NM-532", "ts": "2026-12-21T15:15:39+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-532", "ts": "2026-12-21T15:15:39+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-532", "ts": "2026-12-21T15:16:50+00:00"}
+{"branch": "fix/NM-532", "event": "fixer.committed", "ticket": "NM-532", "ts": "2026-12-21T15:16:50+00:00"}
+{"branch": "fix/NM-532", "event": "gate.tests_passed", "ts": "2026-12-21T15:18:00+00:00"}
+{"branch": "fix/NM-532", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:18:05+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-532", "detail": "Merge made by the 'ort' strategy.\n night_medic/gatekeeper.py | 65 ++++++++++++++++++++++++++++-------------------\n 1 file changed, 39 insertions(+), 26 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:18:05+00:00"}
+{"branch": "fix/NM-532", "event": "gate.branch_deleted", "ts": "2026-12-21T15:18:05+00:00"}
+{"branch": "fix/NM-532", "event": "run_one.merged", "ticket": "NM-532", "ts": "2026-12-21T15:18:05+00:00"}
+{"attempts": 1, "branch": "fix/NM-534", "event": "fixer.claimed", "ticket": "NM-534", "ts": "2026-12-21T15:18:14+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.76, "ticket": "NM-534", "ts": "2026-12-21T15:18:14+00:00"}
+{"actual_cost_cny": 0.0338472, "event": "fixer.actual_cost", "ticket": "NM-534", "total_actual_cost_cny": 0.0338472, "ts": "2026-12-21T15:19:56+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-534.log", "ticket": "NM-534", "ts": "2026-12-21T15:19:56+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-534", "ts": "2026-12-21T15:19:56+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-534", "ts": "2026-12-21T15:19:56+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-534", "ts": "2026-12-21T15:21:09+00:00"}
+{"branch": "fix/NM-534", "event": "fixer.committed", "ticket": "NM-534", "ts": "2026-12-21T15:21:09+00:00"}
+{"branch": "fix/NM-534", "event": "gate.tests_passed", "ts": "2026-12-21T15:22:19+00:00"}
+{"branch": "fix/NM-534", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:22:21+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-534", "detail": "Merge made by the 'ort' strategy.\n night_medic/gatekeeper.py   | 26 ++++++++++++++++++++------\n tests/test_cli_and_edges.py | 10 ++++++++++\n 2 files changed, 30 insertions(+), 6 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:22:22+00:00"}
+{"branch": "fix/NM-534", "event": "gate.branch_deleted", "ts": "2026-12-21T15:22:22+00:00"}
+{"branch": "fix/NM-534", "event": "run_one.merged", "ticket": "NM-534", "ts": "2026-12-21T15:22:22+00:00"}
+{"attempts": 1, "branch": "fix/NM-537", "event": "fixer.claimed", "ticket": "NM-537", "ts": "2026-12-21T15:22:29+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 2.88, "ticket": "NM-537", "ts": "2026-12-21T15:22:29+00:00"}
+{"actual_cost_cny": 0.034235999999999996, "event": "fixer.actual_cost", "ticket": "NM-537", "total_actual_cost_cny": 0.034235999999999996, "ts": "2026-12-21T15:24:10+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-537.log", "ticket": "NM-537", "ts": "2026-12-21T15:24:10+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-537", "ts": "2026-12-21T15:24:10+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-537", "ts": "2026-12-21T15:25:18+00:00"}
+{"branch": "fix/NM-537", "event": "fixer.committed", "ticket": "NM-537", "ts": "2026-12-21T15:25:19+00:00"}
+{"branch": "fix/NM-537", "event": "gate.tests_passed", "ts": "2026-12-21T15:26:29+00:00"}
+{"branch": "fix/NM-537", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:26:30+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-537", "detail": "Merge made by the 'ort' strategy.\n night_medic/ledger.py | 8 ++++----\n 1 file changed, 4 insertions(+), 4 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:26:30+00:00"}
+{"branch": "fix/NM-537", "event": "gate.branch_deleted", "ts": "2026-12-21T15:26:30+00:00"}
+{"branch": "fix/NM-537", "event": "run_one.merged", "ticket": "NM-537", "ts": "2026-12-21T15:26:31+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T15:26:36+00:00"}
+{"added": 0, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T15:26:37+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T15:26:38+00:00"}
+{"attempts": 1, "branch": "fix/NM-541", "event": "fixer.claimed", "ticket": "NM-541", "ts": "2026-12-21T15:26:39+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.0, "ticket": "NM-541", "ts": "2026-12-21T15:26:39+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-541", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T15:29:39+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-541.log", "ticket": "NM-541", "ts": "2026-12-21T15:29:39+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-541", "ts": "2026-12-21T15:29:39+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-541", "ts": "2026-12-21T15:29:39+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-541", "ts": "2026-12-21T15:30:51+00:00"}
+{"branch": "fix/NM-541", "event": "fixer.committed", "ticket": "NM-541", "ts": "2026-12-21T15:30:51+00:00"}
+{"branch": "fix/NM-541", "event": "gate.tests_passed", "ts": "2026-12-21T15:32:01+00:00"}
+{"branch": "fix/NM-541", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:32:04+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-541", "detail": "Merge made by the 'ort' strategy.\n night_medic/scout.py     | 21 ++++++++++++++++-----\n tests/test_resilience.py | 21 +++++++++++++++++++++\n 2 files changed, 37 insertions(+), 5 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:32:04+00:00"}
+{"branch": "fix/NM-541", "event": "gate.branch_deleted", "ts": "2026-12-21T15:32:04+00:00"}
+{"branch": "fix/NM-541", "event": "run_one.merged", "ticket": "NM-541", "ts": "2026-12-21T15:32:05+00:00"}
+{"attempts": 1, "branch": "fix/NM-547", "event": "fixer.claimed", "ticket": "NM-547", "ts": "2026-12-21T15:32:13+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.12, "ticket": "NM-547", "ts": "2026-12-21T15:32:13+00:00"}
+{"actual_cost_cny": 0.0240192, "event": "fixer.actual_cost", "ticket": "NM-547", "total_actual_cost_cny": 0.0240192, "ts": "2026-12-21T15:33:55+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-547.log", "ticket": "NM-547", "ts": "2026-12-21T15:33:55+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-547", "ts": "2026-12-21T15:33:55+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-547", "ts": "2026-12-21T15:33:55+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-547", "ts": "2026-12-21T15:33:55+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-547", "ts": "2026-12-21T15:35:05+00:00"}
+{"branch": "fix/NM-547", "event": "fixer.committed", "ticket": "NM-547", "ts": "2026-12-21T15:35:05+00:00"}
+{"branch": "fix/NM-547", "event": "gate.tests_passed", "ts": "2026-12-21T15:36:12+00:00"}
+{"branch": "fix/NM-547", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:36:14+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-547", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)", "event": "gate.merged", "ts": "2026-12-21T15:36:15+00:00"}
+{"branch": "fix/NM-547", "event": "gate.branch_deleted", "ts": "2026-12-21T15:36:15+00:00"}
+{"branch": "fix/NM-547", "event": "run_one.merged", "ticket": "NM-547", "ts": "2026-12-21T15:36:15+00:00"}
+{"attempts": 1, "branch": "fix/NM-549", "event": "fixer.claimed", "ticket": "NM-549", "ts": "2026-12-21T15:36:22+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.24, "ticket": "NM-549", "ts": "2026-12-21T15:36:22+00:00"}
+{"actual_cost_cny": 0.0209376, "event": "fixer.actual_cost", "ticket": "NM-549", "total_actual_cost_cny": 0.0209376, "ts": "2026-12-21T15:37:53+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-549.log", "ticket": "NM-549", "ts": "2026-12-21T15:37:53+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-549", "ts": "2026-12-21T15:37:53+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-549", "ts": "2026-12-21T15:37:53+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-549", "ts": "2026-12-21T15:37:53+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-549", "ts": "2026-12-21T15:39:02+00:00"}
+{"branch": "fix/NM-549", "event": "fixer.committed", "ticket": "NM-549", "ts": "2026-12-21T15:39:02+00:00"}
+{"branch": "fix/NM-549", "event": "gate.tests_passed", "ts": "2026-12-21T15:40:12+00:00"}
+{"branch": "fix/NM-549", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:40:13+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-549", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 5 ++---\n 1 file changed, 2 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:40:14+00:00"}
+{"branch": "fix/NM-549", "event": "gate.branch_deleted", "ts": "2026-12-21T15:40:14+00:00"}
+{"branch": "fix/NM-549", "event": "run_one.merged", "ticket": "NM-549", "ts": "2026-12-21T15:40:14+00:00"}
+{"attempts": 1, "branch": "fix/NM-551", "event": "fixer.claimed", "ticket": "NM-551", "ts": "2026-12-21T15:40:21+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.36, "ticket": "NM-551", "ts": "2026-12-21T15:40:21+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-551", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T15:42:28+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-551.log", "ticket": "NM-551", "ts": "2026-12-21T15:42:28+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-551", "ts": "2026-12-21T15:42:28+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-551", "ts": "2026-12-21T15:42:29+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-551", "ts": "2026-12-21T15:42:29+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-551", "ts": "2026-12-21T15:43:40+00:00"}
+{"branch": "fix/NM-551", "event": "fixer.committed", "ticket": "NM-551", "ts": "2026-12-21T15:43:40+00:00"}
+{"branch": "fix/NM-551", "event": "gate.tests_passed", "ts": "2026-12-21T15:44:49+00:00"}
+{"branch": "fix/NM-551", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:44:50+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-551", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 24 +++++++++++++-----------\n 1 file changed, 13 insertions(+), 11 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:44:50+00:00"}
+{"branch": "fix/NM-551", "event": "gate.branch_deleted", "ts": "2026-12-21T15:44:51+00:00"}
+{"branch": "fix/NM-551", "event": "run_one.merged", "ticket": "NM-551", "ts": "2026-12-21T15:44:51+00:00"}
+{"attempts": 1, "branch": "fix/NM-556", "event": "fixer.claimed", "ticket": "NM-556", "ts": "2026-12-21T15:44:58+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.48, "ticket": "NM-556", "ts": "2026-12-21T15:44:58+00:00"}
+{"actual_cost_cny": 0.0173664, "event": "fixer.actual_cost", "ticket": "NM-556", "total_actual_cost_cny": 0.0173664, "ts": "2026-12-21T15:47:44+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-556.log", "ticket": "NM-556", "ts": "2026-12-21T15:47:44+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-556", "ts": "2026-12-21T15:47:45+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_docs.py"], "ticket": "NM-556", "ts": "2026-12-21T15:47:45+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_docs.py"], "ticket": "NM-556", "ts": "2026-12-21T15:47:45+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-556", "ts": "2026-12-21T15:48:56+00:00"}
+{"branch": "fix/NM-556", "event": "fixer.committed", "ticket": "NM-556", "ts": "2026-12-21T15:48:57+00:00"}
+{"branch": "fix/NM-556", "event": "gate.tests_passed", "ts": "2026-12-21T15:50:07+00:00"}
+{"branch": "fix/NM-556", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:50:08+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-556", "detail": "Merge made by the 'ort' strategy.\n tests/test_docs.py | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:50:08+00:00"}
+{"branch": "fix/NM-556", "event": "gate.branch_deleted", "ts": "2026-12-21T15:50:08+00:00"}
+{"branch": "fix/NM-556", "event": "run_one.merged", "ticket": "NM-556", "ts": "2026-12-21T15:50:08+00:00"}
+{"attempts": 1, "branch": "fix/NM-562", "event": "fixer.claimed", "ticket": "NM-562", "ts": "2026-12-21T15:50:16+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.12, "spent_cny": 3.6, "ticket": "NM-562", "ts": "2026-12-21T15:50:16+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-562", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T15:52:17+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-562.log", "ticket": "NM-562", "ts": "2026-12-21T15:52:17+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-562", "ts": "2026-12-21T15:52:17+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_resilience.py"], "ticket": "NM-562", "ts": "2026-12-21T15:52:18+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-562", "ts": "2026-12-21T15:52:18+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-562", "ts": "2026-12-21T15:53:28+00:00"}
+{"branch": "fix/NM-562", "event": "fixer.committed", "ticket": "NM-562", "ts": "2026-12-21T15:53:28+00:00"}
+{"branch": "fix/NM-562", "event": "gate.tests_passed", "ts": "2026-12-21T15:54:39+00:00"}
+{"branch": "fix/NM-562", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:54:41+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-562", "detail": "Merge made by the 'ort' strategy.\n tests/test_resilience.py | 33 +++++++++++++++++++--------------\n 1 file changed, 19 insertions(+), 14 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T15:54:41+00:00"}
+{"branch": "fix/NM-562", "event": "gate.branch_deleted", "ts": "2026-12-21T15:54:42+00:00"}
+{"branch": "fix/NM-562", "event": "run_one.merged", "ticket": "NM-562", "ts": "2026-12-21T15:54:42+00:00"}
+{"attempts": 1, "branch": "fix/NM-564", "event": "fixer.claimed", "ticket": "NM-564", "ts": "2026-12-21T15:54:49+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.66, "ticket": "NM-564", "ts": "2026-12-21T15:54:49+00:00"}
+{"actual_cost_cny": 0.0174744, "event": "fixer.actual_cost", "ticket": "NM-564", "total_actual_cost_cny": 0.0174744, "ts": "2026-12-21T15:56:24+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-564.log", "ticket": "NM-564", "ts": "2026-12-21T15:56:24+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-564", "ts": "2026-12-21T15:56:24+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-564", "ts": "2026-12-21T15:56:25+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-564", "ts": "2026-12-21T15:56:25+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-564", "ts": "2026-12-21T15:57:34+00:00"}
+{"branch": "fix/NM-564", "event": "fixer.committed", "ticket": "NM-564", "ts": "2026-12-21T15:57:34+00:00"}
+{"branch": "fix/NM-564", "event": "gate.tests_passed", "ts": "2026-12-21T15:58:43+00:00"}
+{"branch": "fix/NM-564", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T15:58:46+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-564", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 9 +++++++++\n 1 file changed, 9 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T15:58:46+00:00"}
+{"branch": "fix/NM-564", "event": "gate.branch_deleted", "ts": "2026-12-21T15:58:47+00:00"}
+{"branch": "fix/NM-564", "event": "run_one.merged", "ticket": "NM-564", "ts": "2026-12-21T15:58:47+00:00"}
+{"attempts": 1, "branch": "fix/NM-565", "event": "fixer.claimed", "ticket": "NM-565", "ts": "2026-12-21T15:58:55+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.72, "ticket": "NM-565", "ts": "2026-12-21T15:58:56+00:00"}
+{"actual_cost_cny": 0.022996799999999998, "event": "fixer.actual_cost", "ticket": "NM-565", "total_actual_cost_cny": 0.022996799999999998, "ts": "2026-12-21T16:00:29+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-565.log", "ticket": "NM-565", "ts": "2026-12-21T16:00:29+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-565", "ts": "2026-12-21T16:00:29+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_resilience.py"], "ticket": "NM-565", "ts": "2026-12-21T16:00:30+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-565", "ts": "2026-12-21T16:00:30+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-565", "ts": "2026-12-21T16:01:42+00:00"}
+{"branch": "fix/NM-565", "event": "fixer.committed", "ticket": "NM-565", "ts": "2026-12-21T16:01:42+00:00"}
+{"branch": "fix/NM-565", "event": "gate.tests_passed", "ts": "2026-12-21T16:02:52+00:00"}
+{"branch": "fix/NM-565", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:02:54+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-565", "detail": "Merge made by the 'ort' strategy.\n tests/test_resilience.py | 11 +++++++++++\n 1 file changed, 11 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:02:54+00:00"}
+{"branch": "fix/NM-565", "event": "gate.branch_deleted", "ts": "2026-12-21T16:02:54+00:00"}
+{"branch": "fix/NM-565", "event": "run_one.merged", "ticket": "NM-565", "ts": "2026-12-21T16:02:54+00:00"}
+{"attempts": 1, "branch": "fix/NM-566", "event": "fixer.claimed", "ticket": "NM-566", "ts": "2026-12-21T16:03:02+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.78, "ticket": "NM-566", "ts": "2026-12-21T16:03:02+00:00"}
+{"actual_cost_cny": 0.0297, "event": "fixer.actual_cost", "ticket": "NM-566", "total_actual_cost_cny": 0.0297, "ts": "2026-12-21T16:04:40+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-566.log", "ticket": "NM-566", "ts": "2026-12-21T16:04:40+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-566", "ts": "2026-12-21T16:04:40+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-566", "ts": "2026-12-21T16:04:41+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-566", "ts": "2026-12-21T16:04:41+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-566", "ts": "2026-12-21T16:05:51+00:00"}
+{"branch": "fix/NM-566", "event": "fixer.committed", "ticket": "NM-566", "ts": "2026-12-21T16:05:51+00:00"}
+{"branch": "fix/NM-566", "event": "gate.tests_passed", "ts": "2026-12-21T16:07:03+00:00"}
+{"branch": "fix/NM-566", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:07:04+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-566", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 27 +++++++++++++++++++++++++++\n 1 file changed, 27 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:07:04+00:00"}
+{"branch": "fix/NM-566", "event": "gate.branch_deleted", "ts": "2026-12-21T16:07:04+00:00"}
+{"branch": "fix/NM-566", "event": "run_one.merged", "ticket": "NM-566", "ts": "2026-12-21T16:07:04+00:00"}
+{"attempts": 1, "branch": "fix/NM-567", "event": "fixer.claimed", "ticket": "NM-567", "ts": "2026-12-21T16:07:12+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.84, "ticket": "NM-567", "ts": "2026-12-21T16:07:12+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-567", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T16:11:06+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-567.log", "ticket": "NM-567", "ts": "2026-12-21T16:11:06+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-567", "ts": "2026-12-21T16:11:06+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-567", "ts": "2026-12-21T16:11:06+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-567", "ts": "2026-12-21T16:11:06+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-567", "ts": "2026-12-21T16:12:26+00:00"}
+{"branch": "fix/NM-567", "event": "fixer.committed", "ticket": "NM-567", "ts": "2026-12-21T16:12:26+00:00"}
+{"branch": "fix/NM-567", "event": "gate.tests_passed", "ts": "2026-12-21T16:13:42+00:00"}
+{"branch": "fix/NM-567", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:13:46+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-567", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 33 +++++++++++++++++++++++++++++++++\n 1 file changed, 33 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:13:46+00:00"}
+{"branch": "fix/NM-567", "event": "gate.branch_deleted", "ts": "2026-12-21T16:13:46+00:00"}
+{"branch": "fix/NM-567", "event": "run_one.merged", "ticket": "NM-567", "ts": "2026-12-21T16:13:46+00:00"}
+{"attempts": 1, "branch": "fix/NM-568", "event": "fixer.claimed", "ticket": "NM-568", "ts": "2026-12-21T16:13:52+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.9, "ticket": "NM-568", "ts": "2026-12-21T16:13:53+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-568", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T16:17:40+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-568.log", "ticket": "NM-568", "ts": "2026-12-21T16:17:40+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-568", "ts": "2026-12-21T16:17:40+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-568", "ts": "2026-12-21T16:17:40+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-568", "ts": "2026-12-21T16:17:40+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-568", "ts": "2026-12-21T16:18:51+00:00"}
+{"branch": "fix/NM-568", "event": "fixer.committed", "ticket": "NM-568", "ts": "2026-12-21T16:18:51+00:00"}
+{"branch": "fix/NM-568", "event": "gate.tests_passed", "ts": "2026-12-21T16:20:01+00:00"}
+{"branch": "fix/NM-568", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:20:03+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-568", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 22 ++++++++++++++++++++++\n 1 file changed, 22 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:20:04+00:00"}
+{"branch": "fix/NM-568", "event": "gate.branch_deleted", "ts": "2026-12-21T16:20:04+00:00"}
+{"branch": "fix/NM-568", "event": "run_one.merged", "ticket": "NM-568", "ts": "2026-12-21T16:20:04+00:00"}
+{"attempts": 1, "branch": "fix/NM-569", "event": "fixer.claimed", "ticket": "NM-569", "ts": "2026-12-21T16:20:12+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 3.96, "ticket": "NM-569", "ts": "2026-12-21T16:20:12+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-569", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T16:24:29+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-569.log", "ticket": "NM-569", "ts": "2026-12-21T16:24:29+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-569", "ts": "2026-12-21T16:24:29+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-569", "ts": "2026-12-21T16:24:29+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-569", "ts": "2026-12-21T16:24:29+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-569", "ts": "2026-12-21T16:29:00+00:00"}
+{"branch": "fix/NM-569", "event": "fixer.committed", "ticket": "NM-569", "ts": "2026-12-21T16:29:01+00:00"}
+{"branch": "fix/NM-569", "event": "gate.tests_passed", "ts": "2026-12-21T16:31:29+00:00"}
+{"branch": "fix/NM-569", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:31:30+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-569", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 39 +++++++++++++++++++++++++++++++++++++++\n 1 file changed, 39 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:31:31+00:00"}
+{"branch": "fix/NM-569", "event": "gate.branch_deleted", "ts": "2026-12-21T16:31:31+00:00"}
+{"branch": "fix/NM-569", "event": "run_one.merged", "ticket": "NM-569", "ts": "2026-12-21T16:31:31+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T16:31:37+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T16:31:39+00:00"}
+{"attempts": 1, "branch": "fix/NM-570", "event": "fixer.claimed", "ticket": "NM-570", "ts": "2026-12-21T16:31:41+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.02, "ticket": "NM-570", "ts": "2026-12-21T16:31:41+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-570", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T16:33:50+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-570.log", "ticket": "NM-570", "ts": "2026-12-21T16:33:50+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-570", "ts": "2026-12-21T16:33:50+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-570", "ts": "2026-12-21T16:33:50+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-570", "ts": "2026-12-21T16:33:50+00:00"}
+{"event": "fixer.stashed", "stash": "night-medic-failed-NM-570-20261221T163624Z", "ticket": "NM-570", "ts": "2026-12-21T16:36:25+00:00"}
+{"detail": "[sample_target] rc=0\n.................\n----------------------------------------------------------------------\nRan 17 tests in 0.005s\n\nOK\n\n[tests] rc=1\nrecover: dirty work tree stashed as 'night-medic-recovery-20261221T163619Z' (inspect with: git stash list)\n....................................................................................................................................................................................................<frozen runpy>:128: RuntimeWarning: 'night_medic.cli' found in sys.modules after import of package 'night_medic', but prior to execution of 'night_medic.cli'; this may result in unpredictable behaviour\n.............................................F..............................................................................................................................................\n======================================================================\nFAIL: test_ensure_exports_persisted_cny_values (test_ensure_cron.BudgetConfigTests.test_ensure_exports_persisted_cny_values)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/[redacted]/workspace/nightshift-20261217/night-medic/tests/test_ensure_cron.py\", line 126, in test_ensure_exports_persisted_cny_values\n    self.assertEqual(path.read_text(encoding=\"utf-8\").strip(),\nAssertionError: '' != '23.5|0.5|4'\n+ 23.5|0.5|4\n\n\n----------------------------------------------------------------------\nRan 384 tests in 152.123s\n\nFAILED (failures=1)", "event": "fixer.failed", "reason": "tests_failed", "ticket": "NM-570", "ts": "2026-12-21T16:36:26+00:00"}
+{"attempts": 1, "branch": "fix/NM-571", "event": "fixer.claimed", "ticket": "NM-571", "ts": "2026-12-21T16:36:37+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.08, "ticket": "NM-571", "ts": "2026-12-21T16:36:38+00:00"}
+{"event": "fixer.actual_cost_unknown", "ticket": "NM-571", "ts": "2026-12-21T16:42:38+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-571.log", "ticket": "NM-571", "ts": "2026-12-21T16:42:38+00:00"}
+{"event": "fixer.stashed", "stash": "night-medic-failed-NM-571-20261221T164239Z", "ticket": "NM-571", "ts": "2026-12-21T16:42:40+00:00"}
+{"detail": "Command '['tirion', '--access', 'workspace', '--build-provider-profile', 'deepseek', '--build-base-model', 'deepseek-v4-flash', '--reasoning-effort', 'low', '--prompt', \"Fix the following SonarQube issue in this repository. Make the smallest safe change, keep the tests passing, and do not run git commit (Night Medic commits for you).\\n\\nTicket: NM-571\\nTitle: Cover uncovered lines in night_medic/cli.py (lines 551-551)\\nLocation: night_medic/cli.py:551\\nRule: coverage/uncovered\\nMessage: coverage.py branch report 2026-12-21: night_medic/cli.py is 97.8% covered; uncovered lines [551]. Add focused unit tests covering them (or remove dead code with justification). Tests-only change is the point of this ticket. Full suite must stay green.\\n\\nConstraints:\\n- Keep the change minimal and safe; do not refactor unrelated code.\\n- Do not weaken, delete or skip existing tests; add or adjust tests to prove the fix.\\n- Do not touch logs/, *.db files or reports/.\\n- Do not modify .github/ CI configuration or Sonar config (sonar-project.properties).\\n- Do not run git commit; Night Medic commits for you.\\n\\nAcceptance criteria:\\n- The reported issue is fixed with the smallest safe change.\\n- Unit tests prove the change and no existing test is weakened.\\n- The full test suite passes: python3 -m unittest discover -s tests -p 'test_*.py'\\n\\nRecent commits on the base branch:\\n- Merge fix/NM-569\\n- fix: Cover uncovered lines in night_medic/cli.py (lines 489-497) (NM-569)\\n- Merge fix/NM-568\\n- fix: Cover uncovered lines in night_medic/chronicler.py (lines 268-282) (NM-568)\\n- Merge fix/NM-567\\n\"]' timed out after 360.0 seconds", "event": "fixer.failed", "reason": "agent_error", "ticket": "NM-571", "ts": "2026-12-21T16:42:40+00:00"}
+{"attempts": 1, "branch": "fix/NM-572", "event": "fixer.claimed", "ticket": "NM-572", "ts": "2026-12-21T16:42:51+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.14, "ticket": "NM-572", "ts": "2026-12-21T16:42:52+00:00"}
+{"event": "fixer.actual_cost_unknown", "ticket": "NM-572", "ts": "2026-12-21T16:48:53+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-572.log", "ticket": "NM-572", "ts": "2026-12-21T16:48:53+00:00"}
+{"event": "fixer.stashed", "stash": "night-medic-failed-NM-572-20261221T164853Z", "ticket": "NM-572", "ts": "2026-12-21T16:48:53+00:00"}
+{"detail": "Command '['tirion', '--access', 'workspace', '--build-provider-profile', 'deepseek', '--build-base-model', 'deepseek-v4-flash', '--reasoning-effort', 'low', '--prompt', \"Fix the following SonarQube issue in this repository. Make the smallest safe change, keep the tests passing, and do not run git commit (Night Medic commits for you).\\n\\nTicket: NM-572\\nTitle: Cover uncovered lines in night_medic/config.py (lines 17-18)\\nLocation: night_medic/config.py:17\\nRule: coverage/uncovered\\nMessage: coverage.py branch report 2026-12-21: night_medic/config.py is 94.5% covered; uncovered lines [17, 18]. Add focused unit tests covering them (or remove dead code with justification). Tests-only change is the point of this ticket. Full suite must stay green.\\n\\nConstraints:\\n- Keep the change minimal and safe; do not refactor unrelated code.\\n- Do not weaken, delete or skip existing tests; add or adjust tests to prove the fix.\\n- Do not touch logs/, *.db files or reports/.\\n- Do not modify .github/ CI configuration or Sonar config (sonar-project.properties).\\n- Do not run git commit; Night Medic commits for you.\\n\\nAcceptance criteria:\\n- The reported issue is fixed with the smallest safe change.\\n- Unit tests prove the change and no existing test is weakened.\\n- The full test suite passes: python3 -m unittest discover -s tests -p 'test_*.py'\\n\\nRecent commits on the base branch:\\n- Merge fix/NM-569\\n- fix: Cover uncovered lines in night_medic/cli.py (lines 489-497) (NM-569)\\n- Merge fix/NM-568\\n- fix: Cover uncovered lines in night_medic/chronicler.py (lines 268-282) (NM-568)\\n- Merge fix/NM-567\\n\"]' timed out after 360.0 seconds", "event": "fixer.failed", "reason": "agent_error", "ticket": "NM-572", "ts": "2026-12-21T16:48:53+00:00"}
+{"attempts": 1, "branch": "fix/NM-573", "event": "fixer.claimed", "ticket": "NM-573", "ts": "2026-12-21T16:49:01+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.2, "ticket": "NM-573", "ts": "2026-12-21T16:49:01+00:00"}
+{"actual_cost_cny": 0.0135576, "event": "fixer.actual_cost", "ticket": "NM-573", "total_actual_cost_cny": 0.0135576, "ts": "2026-12-21T16:50:32+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-573.log", "ticket": "NM-573", "ts": "2026-12-21T16:50:32+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-573", "ts": "2026-12-21T16:50:32+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_config.py"], "ticket": "NM-573", "ts": "2026-12-21T16:50:32+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_config.py"], "ticket": "NM-573", "ts": "2026-12-21T16:50:32+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-573", "ts": "2026-12-21T16:51:45+00:00"}
+{"branch": "fix/NM-573", "event": "fixer.committed", "ticket": "NM-573", "ts": "2026-12-21T16:51:45+00:00"}
+{"branch": "fix/NM-573", "event": "gate.tests_passed", "ts": "2026-12-21T16:52:59+00:00"}
+{"branch": "fix/NM-573", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:53:01+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-573", "detail": "Merge made by the 'ort' strategy.\n tests/test_config.py | 9 +++++++++\n 1 file changed, 9 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:53:01+00:00"}
+{"branch": "fix/NM-573", "event": "gate.branch_deleted", "ts": "2026-12-21T16:53:02+00:00"}
+{"branch": "fix/NM-573", "event": "run_one.merged", "ticket": "NM-573", "ts": "2026-12-21T16:53:02+00:00"}
+{"attempts": 1, "branch": "fix/NM-574", "event": "fixer.claimed", "ticket": "NM-574", "ts": "2026-12-21T16:53:08+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.26, "ticket": "NM-574", "ts": "2026-12-21T16:53:09+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-574", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T16:55:57+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-574.log", "ticket": "NM-574", "ts": "2026-12-21T16:55:57+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-574", "ts": "2026-12-21T16:55:57+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-574", "ts": "2026-12-21T16:55:58+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-574", "ts": "2026-12-21T16:55:58+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-574", "ts": "2026-12-21T16:57:13+00:00"}
+{"branch": "fix/NM-574", "event": "fixer.committed", "ticket": "NM-574", "ts": "2026-12-21T16:57:14+00:00"}
+{"branch": "fix/NM-574", "event": "gate.tests_passed", "ts": "2026-12-21T16:58:27+00:00"}
+{"branch": "fix/NM-574", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T16:58:29+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-574", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 65 +++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 65 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T16:58:29+00:00"}
+{"branch": "fix/NM-574", "event": "gate.branch_deleted", "ts": "2026-12-21T16:58:29+00:00"}
+{"branch": "fix/NM-574", "event": "run_one.merged", "ticket": "NM-574", "ts": "2026-12-21T16:58:29+00:00"}
+{"attempts": 1, "branch": "fix/NM-575", "event": "fixer.claimed", "ticket": "NM-575", "ts": "2026-12-21T16:58:36+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.32, "ticket": "NM-575", "ts": "2026-12-21T16:58:36+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-575", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T17:01:13+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-575.log", "ticket": "NM-575", "ts": "2026-12-21T17:01:13+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-575", "ts": "2026-12-21T17:01:13+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-575", "ts": "2026-12-21T17:01:13+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-575", "ts": "2026-12-21T17:01:13+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-575", "ts": "2026-12-21T17:02:28+00:00"}
+{"branch": "fix/NM-575", "event": "fixer.committed", "ticket": "NM-575", "ts": "2026-12-21T17:02:29+00:00"}
+{"branch": "fix/NM-575", "event": "gate.tests_passed", "ts": "2026-12-21T17:03:44+00:00"}
+{"branch": "fix/NM-575", "detail": "IncompleteRead(931 bytes read)", "event": "gate.error", "ts": "2026-12-21T17:03:48+00:00"}
+{"detail": "IncompleteRead(931 bytes read)", "event": "run_one.gate_rejected", "reason": "gate_error", "ticket": "NM-575", "ts": "2026-12-21T17:03:48+00:00"}
+{"attempts": 1, "branch": "fix/NM-576", "event": "fixer.claimed", "ticket": "NM-576", "ts": "2026-12-21T17:03:55+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.38, "ticket": "NM-576", "ts": "2026-12-21T17:03:55+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-576", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T17:06:14+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-576.log", "ticket": "NM-576", "ts": "2026-12-21T17:06:14+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-576", "ts": "2026-12-21T17:06:14+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-576", "ts": "2026-12-21T17:06:14+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-576", "ts": "2026-12-21T17:06:14+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-576", "ts": "2026-12-21T17:07:32+00:00"}
+{"branch": "fix/NM-576", "event": "fixer.committed", "ticket": "NM-576", "ts": "2026-12-21T17:07:32+00:00"}
+{"branch": "fix/NM-576", "event": "gate.tests_passed", "ts": "2026-12-21T17:08:50+00:00"}
+{"branch": "fix/NM-576", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:08:53+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-576", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 59 +++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 59 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:08:53+00:00"}
+{"branch": "fix/NM-576", "event": "gate.branch_deleted", "ts": "2026-12-21T17:08:53+00:00"}
+{"branch": "fix/NM-576", "event": "run_one.merged", "ticket": "NM-576", "ts": "2026-12-21T17:08:53+00:00"}
+{"attempts": 1, "branch": "fix/NM-577", "event": "fixer.claimed", "ticket": "NM-577", "ts": "2026-12-21T17:08:59+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.44, "ticket": "NM-577", "ts": "2026-12-21T17:09:00+00:00"}
+{"base": "main", "checkout_detail": "Switched to branch 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": "night-medic-recovery-20261221T171022Z", "stash_ok": true, "ts": "2026-12-21T17:10:23+00:00"}
+{"attempts": 1, "branch": "fix/NM-578", "event": "fixer.claimed", "ticket": "NM-578", "ts": "2026-12-21T17:10:26+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.5, "ticket": "NM-578", "ts": "2026-12-21T17:10:26+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-578", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T17:13:47+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-578.log", "ticket": "NM-578", "ts": "2026-12-21T17:13:47+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-578", "ts": "2026-12-21T17:13:47+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-578", "ts": "2026-12-21T17:13:47+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-578", "ts": "2026-12-21T17:13:47+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-578", "ts": "2026-12-21T17:15:03+00:00"}
+{"branch": "fix/NM-578", "event": "fixer.committed", "ticket": "NM-578", "ts": "2026-12-21T17:15:03+00:00"}
+{"branch": "fix/NM-578", "event": "gate.tests_passed", "ts": "2026-12-21T17:16:19+00:00"}
+{"branch": "fix/NM-578", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:16:21+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-578", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 5 +++++\n 1 file changed, 5 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:16:21+00:00"}
+{"branch": "fix/NM-578", "event": "gate.branch_deleted", "ts": "2026-12-21T17:16:21+00:00"}
+{"branch": "fix/NM-578", "event": "run_one.merged", "ticket": "NM-578", "ts": "2026-12-21T17:16:21+00:00"}
+{"attempts": 2, "branch": "fix/NM-577", "event": "fixer.claimed", "ticket": "NM-577", "ts": "2026-12-21T17:16:28+00:00"}
+{"branch": "fix/NM-577", "event": "fixer.branch_reused", "ticket": "NM-577", "ts": "2026-12-21T17:16:28+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-577", "ts": "2026-12-21T17:16:28+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.56, "ticket": "NM-577", "ts": "2026-12-21T17:16:28+00:00"}
+{"actual_cost_cny": 0.0231768, "event": "fixer.actual_cost", "ticket": "NM-577", "total_actual_cost_cny": 0.0231768, "ts": "2026-12-21T17:18:10+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-577.log", "ticket": "NM-577", "ts": "2026-12-21T17:18:10+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-577", "ts": "2026-12-21T17:18:10+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-577", "ts": "2026-12-21T17:18:10+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-577", "ts": "2026-12-21T17:18:10+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-577", "ts": "2026-12-21T17:19:27+00:00"}
+{"branch": "fix/NM-577", "event": "fixer.committed", "ticket": "NM-577", "ts": "2026-12-21T17:19:28+00:00"}
+{"branch": "fix/NM-577", "event": "gate.tests_passed", "ts": "2026-12-21T17:20:43+00:00"}
+{"branch": "fix/NM-577", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:20:45+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-577", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 10 ++++++++++\n 1 file changed, 10 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:20:45+00:00"}
+{"branch": "fix/NM-577", "event": "gate.branch_deleted", "ts": "2026-12-21T17:20:45+00:00"}
+{"branch": "fix/NM-577", "event": "run_one.merged", "ticket": "NM-577", "ts": "2026-12-21T17:20:45+00:00"}
+{"attempts": 1, "branch": "fix/NM-579", "event": "fixer.claimed", "ticket": "NM-579", "ts": "2026-12-21T17:20:52+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.62, "ticket": "NM-579", "ts": "2026-12-21T17:20:53+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-579", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T17:23:19+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-579.log", "ticket": "NM-579", "ts": "2026-12-21T17:23:19+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-579", "ts": "2026-12-21T17:23:19+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-579", "ts": "2026-12-21T17:23:19+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-579", "ts": "2026-12-21T17:23:19+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-579", "ts": "2026-12-21T17:24:34+00:00"}
+{"branch": "fix/NM-579", "event": "fixer.committed", "ticket": "NM-579", "ts": "2026-12-21T17:24:34+00:00"}
+{"branch": "fix/NM-579", "event": "gate.tests_passed", "ts": "2026-12-21T17:25:48+00:00"}
+{"branch": "fix/NM-579", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:25:49+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-579", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 16 ++++++++++++++++\n 1 file changed, 16 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:25:50+00:00"}
+{"branch": "fix/NM-579", "event": "gate.branch_deleted", "ts": "2026-12-21T17:25:50+00:00"}
+{"branch": "fix/NM-579", "event": "run_one.merged", "ticket": "NM-579", "ts": "2026-12-21T17:25:50+00:00"}
+{"attempts": 1, "branch": "fix/NM-580", "event": "fixer.claimed", "ticket": "NM-580", "ts": "2026-12-21T17:25:57+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.68, "ticket": "NM-580", "ts": "2026-12-21T17:25:57+00:00"}
+{"actual_cost_cny": 0.0181368, "event": "fixer.actual_cost", "ticket": "NM-580", "total_actual_cost_cny": 0.0181368, "ts": "2026-12-21T17:27:34+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-580.log", "ticket": "NM-580", "ts": "2026-12-21T17:27:34+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-580", "ts": "2026-12-21T17:27:34+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_ledger.py"], "ticket": "NM-580", "ts": "2026-12-21T17:27:34+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-580", "ts": "2026-12-21T17:27:34+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-580", "ts": "2026-12-21T17:28:52+00:00"}
+{"branch": "fix/NM-580", "event": "fixer.committed", "ticket": "NM-580", "ts": "2026-12-21T17:28:52+00:00"}
+{"branch": "fix/NM-580", "event": "gate.tests_passed", "ts": "2026-12-21T17:30:07+00:00"}
+{"branch": "fix/NM-580", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:30:08+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-580", "detail": "Merge made by the 'ort' strategy.\n tests/test_ledger.py | 15 +++++++++++++++\n 1 file changed, 15 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:30:09+00:00"}
+{"branch": "fix/NM-580", "event": "gate.branch_deleted", "ts": "2026-12-21T17:30:09+00:00"}
+{"branch": "fix/NM-580", "event": "run_one.merged", "ticket": "NM-580", "ts": "2026-12-21T17:30:09+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T17:30:15+00:00"}
+{"added": 0, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T17:30:16+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T17:30:16+00:00"}
+{"attempts": 1, "branch": "fix/NM-581", "event": "fixer.claimed", "ticket": "NM-581", "ts": "2026-12-21T17:30:18+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.74, "ticket": "NM-581", "ts": "2026-12-21T17:30:18+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-581", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T17:32:11+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-581.log", "ticket": "NM-581", "ts": "2026-12-21T17:32:11+00:00"}
+{"event": "fixer.agent_done", "returncode": 1, "ticket": "NM-581", "ts": "2026-12-21T17:32:11+00:00"}
+{"event": "fixer.stashed", "stash": "night-medic-failed-NM-581-20261221T173211Z", "ticket": "NM-581", "ts": "2026-12-21T17:32:12+00:00"}
+{"detail": "` in `tests/test_resilience.py` covering `night_medic/scout.py` lines 68, 77, 102, 125–126.\n- Verified with `python3 -m unittest discover -s tests -p 'test_*.py'`: 401 tests, OK (exit 0).\n- Tests-only change; no existing tests weakened; no `git commit` run.\ntirion: session sess_7993ee6c829b6f70\ntool: read_slice, night_medic/scout.py\ntool: glob, tests/test_*.py\ntool: grep, scout|_normalize_ruff|_normalize_types|_severity_rank|_load_fixture\ntool: list_dir, tests\ntool: grep, ^class |^ def test_|scout\\.(_load_fixture|_normalize|_severity|fetch_issues|_load_ruff|_load_jsonl)\ntool: grep, ^class |^ def test_|scout\\.|ruff\ntool: read_slice, tests/test_resilience.py\ntool: read_slice, tests/test_resilience.py\ntool: apply_patch, tests/test_resilience.py\ntool: shell, python3 -m unittest discover -s tests -p 'test_*.py'\ntool: shell, python3 -m coverage run --branch -m unittest tests.test_resilience.ScoutTests >/dev/null 2>&1 && python3 -m coverage report --include='night_medic/scout.py' -m 2>&1 | tail -20\ntool: shell, python3 -m coverage run --branch -m unittest tests.test_resilience.ScoutTests >/dev/null 2>&1 && python3 -m coverage report --include='night_medic/scout.py' -m 2>&1 | tail -20, failed: exit 1\ntool: shell, python3 -c \"import coverage; print(coverage.__version__)\"\ntool: shell, python3 -c \"import coverage; print(coverage.__version__)\", failed: exit 1\ntool: shell, python3 -m coverage run --branch -m unittest tests.test_resilience.ScoutTests 2>&1 | head -5\ntirion: incomplete after 1m 47s, 13 tool calls, 2 failed, 2 files, deepseek-v4-flash, 278,292 input and 3,056 output tokens, $0.01, session sess_7993ee6c829b6f70\nwarning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `python3 -m coverage run --branch -m unittest tests.test_resilience.ScoutTests` still fails, continue it in the session with `tirion --resume sess_7993ee6c829b6f70`\n", "event": "fixer.failed", "reason": "agent_failed", "ticket": "NM-581", "ts": "2026-12-21T17:32:12+00:00"}
+{"attempts": 1, "branch": "fix/NM-582", "event": "fixer.claimed", "ticket": "NM-582", "ts": "2026-12-21T17:32:17+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.8, "ticket": "NM-582", "ts": "2026-12-21T17:32:18+00:00"}
+{"actual_cost_cny": 0.023004, "event": "fixer.actual_cost", "ticket": "NM-582", "total_actual_cost_cny": 0.023004, "ts": "2026-12-21T17:33:56+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-582.log", "ticket": "NM-582", "ts": "2026-12-21T17:33:56+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-582", "ts": "2026-12-21T17:33:56+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-582", "ts": "2026-12-21T17:33:56+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-582", "ts": "2026-12-21T17:33:56+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-582", "ts": "2026-12-21T17:35:12+00:00"}
+{"branch": "fix/NM-582", "event": "fixer.committed", "ticket": "NM-582", "ts": "2026-12-21T17:35:12+00:00"}
+{"branch": "fix/NM-582", "event": "gate.tests_passed", "ts": "2026-12-21T17:36:31+00:00"}
+{"branch": "fix/NM-582", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:36:33+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-582", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 22 ++++++++++++++++++++++\n 1 file changed, 22 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:36:33+00:00"}
+{"branch": "fix/NM-582", "event": "gate.branch_deleted", "ts": "2026-12-21T17:36:33+00:00"}
+{"branch": "fix/NM-582", "event": "run_one.merged", "ticket": "NM-582", "ts": "2026-12-21T17:36:33+00:00"}
+{"attempts": 1, "branch": "fix/NM-583", "event": "fixer.claimed", "ticket": "NM-583", "ts": "2026-12-21T17:36:40+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.86, "ticket": "NM-583", "ts": "2026-12-21T17:36:40+00:00"}
+{"actual_cost_cny": 0.0208296, "event": "fixer.actual_cost", "ticket": "NM-583", "total_actual_cost_cny": 0.0208296, "ts": "2026-12-21T17:38:23+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-583.log", "ticket": "NM-583", "ts": "2026-12-21T17:38:23+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-583", "ts": "2026-12-21T17:38:23+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_resilience.py"], "ticket": "NM-583", "ts": "2026-12-21T17:38:23+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-583", "ts": "2026-12-21T17:38:23+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-583", "ts": "2026-12-21T17:39:41+00:00"}
+{"branch": "fix/NM-583", "event": "fixer.committed", "ticket": "NM-583", "ts": "2026-12-21T17:39:42+00:00"}
+{"branch": "fix/NM-583", "event": "gate.tests_passed", "ts": "2026-12-21T17:40:58+00:00"}
+{"branch": "fix/NM-583", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:40:59+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-583", "detail": "Merge made by the 'ort' strategy.\n tests/test_resilience.py | 12 ++++++++++++\n 1 file changed, 12 insertions(+)", "event": "gate.merged", "ts": "2026-12-21T17:40:59+00:00"}
+{"branch": "fix/NM-583", "event": "gate.branch_deleted", "ts": "2026-12-21T17:41:00+00:00"}
+{"branch": "fix/NM-583", "event": "run_one.merged", "ticket": "NM-583", "ts": "2026-12-21T17:41:00+00:00"}
+{"attempts": 1, "branch": "fix/NM-584", "event": "fixer.claimed", "ticket": "NM-584", "ts": "2026-12-21T17:41:08+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.92, "ticket": "NM-584", "ts": "2026-12-21T17:41:08+00:00"}
+{"actual_cost_cny": 0.015062400000000002, "event": "fixer.actual_cost", "ticket": "NM-584", "total_actual_cost_cny": 0.015062400000000002, "ts": "2026-12-21T17:42:46+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-584.log", "ticket": "NM-584", "ts": "2026-12-21T17:42:46+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-584", "ts": "2026-12-21T17:42:46+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_sample_target_main.py"], "ticket": "NM-584", "ts": "2026-12-21T17:42:46+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_sample_target_main.py"], "ticket": "NM-584", "ts": "2026-12-21T17:42:46+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-584", "ts": "2026-12-21T17:44:03+00:00"}
+{"branch": "fix/NM-584", "event": "fixer.committed", "ticket": "NM-584", "ts": "2026-12-21T17:44:03+00:00"}
+{"branch": "fix/NM-584", "event": "gate.tests_passed", "ts": "2026-12-21T17:45:21+00:00"}
+{"branch": "fix/NM-584", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:45:22+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-584", "detail": "Merge made by the 'ort' strategy.\n tests/test_sample_target_main.py | 28 ++++++++++++++++++++++++++++\n 1 file changed, 28 insertions(+)\n create mode 100644 tests/test_sample_target_main.py", "event": "gate.merged", "ts": "2026-12-21T17:45:22+00:00"}
+{"branch": "fix/NM-584", "event": "gate.branch_deleted", "ts": "2026-12-21T17:45:22+00:00"}
+{"branch": "fix/NM-584", "event": "run_one.merged", "ticket": "NM-584", "ts": "2026-12-21T17:45:22+00:00"}
+{"attempts": 1, "branch": "fix/NM-513", "event": "fixer.claimed", "ticket": "NM-513", "ts": "2026-12-21T17:45:29+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 4.98, "ticket": "NM-513", "ts": "2026-12-21T17:45:29+00:00"}
+{"actual_cost_cny": 0.0223776, "event": "fixer.actual_cost", "ticket": "NM-513", "total_actual_cost_cny": 0.0223776, "ts": "2026-12-21T17:47:14+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-513.log", "ticket": "NM-513", "ts": "2026-12-21T17:47:14+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-513", "ts": "2026-12-21T17:47:14+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_config.py"], "ticket": "NM-513", "ts": "2026-12-21T17:47:14+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-513", "ts": "2026-12-21T17:48:27+00:00"}
+{"branch": "fix/NM-513", "event": "fixer.committed", "ticket": "NM-513", "ts": "2026-12-21T17:48:27+00:00"}
+{"branch": "fix/NM-513", "event": "gate.tests_passed", "ts": "2026-12-21T17:49:40+00:00"}
+{"branch": "fix/NM-513", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:49:41+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-513", "detail": "Merge made by the 'ort' strategy.\n night_medic/budget.py | 6 ++++--\n tests/test_config.py  | 2 ++\n 2 files changed, 6 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T17:49:42+00:00"}
+{"branch": "fix/NM-513", "event": "gate.branch_deleted", "ts": "2026-12-21T17:49:42+00:00"}
+{"branch": "fix/NM-513", "event": "run_one.merged", "ticket": "NM-513", "ts": "2026-12-21T17:49:42+00:00"}
+{"attempts": 1, "branch": "fix/NM-514", "event": "fixer.claimed", "ticket": "NM-514", "ts": "2026-12-21T17:49:48+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.04, "ticket": "NM-514", "ts": "2026-12-21T17:49:48+00:00"}
+{"actual_cost_cny": 0.017517599999999998, "event": "fixer.actual_cost", "ticket": "NM-514", "total_actual_cost_cny": 0.017517599999999998, "ts": "2026-12-21T17:51:26+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-514.log", "ticket": "NM-514", "ts": "2026-12-21T17:51:26+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-514", "ts": "2026-12-21T17:51:26+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-514", "ts": "2026-12-21T17:52:44+00:00"}
+{"branch": "fix/NM-514", "event": "fixer.committed", "ticket": "NM-514", "ts": "2026-12-21T17:52:44+00:00"}
+{"branch": "fix/NM-514", "event": "gate.tests_passed", "ts": "2026-12-21T17:54:01+00:00"}
+{"branch": "fix/NM-514", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:54:02+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-514", "detail": "Merge made by the 'ort' strategy.\n night_medic/budget.py | 8 +++++++-\n 1 file changed, 7 insertions(+), 1 deletion(-)", "event": "gate.merged", "ts": "2026-12-21T17:54:02+00:00"}
+{"branch": "fix/NM-514", "event": "gate.branch_deleted", "ts": "2026-12-21T17:54:02+00:00"}
+{"branch": "fix/NM-514", "event": "run_one.merged", "ticket": "NM-514", "ts": "2026-12-21T17:54:03+00:00"}
+{"attempts": 1, "branch": "fix/NM-515", "event": "fixer.claimed", "ticket": "NM-515", "ts": "2026-12-21T17:54:09+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.1, "ticket": "NM-515", "ts": "2026-12-21T17:54:10+00:00"}
+{"actual_cost_cny": 0.017244, "event": "fixer.actual_cost", "ticket": "NM-515", "total_actual_cost_cny": 0.017244, "ts": "2026-12-21T17:55:45+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-515.log", "ticket": "NM-515", "ts": "2026-12-21T17:55:45+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-515", "ts": "2026-12-21T17:55:45+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-515", "ts": "2026-12-21T17:56:57+00:00"}
+{"branch": "fix/NM-515", "event": "fixer.committed", "ticket": "NM-515", "ts": "2026-12-21T17:56:57+00:00"}
+{"branch": "fix/NM-515", "event": "gate.tests_passed", "ts": "2026-12-21T17:58:10+00:00"}
+{"branch": "fix/NM-515", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T17:58:11+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-515", "detail": "Merge made by the 'ort' strategy.\n night_medic/budget.py | 23 +++++++++++------------\n 1 file changed, 11 insertions(+), 12 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T17:58:12+00:00"}
+{"branch": "fix/NM-515", "event": "gate.branch_deleted", "ts": "2026-12-21T17:58:12+00:00"}
+{"branch": "fix/NM-515", "event": "run_one.merged", "ticket": "NM-515", "ts": "2026-12-21T17:58:12+00:00"}
+{"attempts": 1, "branch": "fix/NM-517", "event": "fixer.claimed", "ticket": "NM-517", "ts": "2026-12-21T17:58:19+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.16, "ticket": "NM-517", "ts": "2026-12-21T17:58:19+00:00"}
+{"actual_cost_cny": 0.0179064, "event": "fixer.actual_cost", "ticket": "NM-517", "total_actual_cost_cny": 0.0179064, "ts": "2026-12-21T17:59:59+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-517.log", "ticket": "NM-517", "ts": "2026-12-21T17:59:59+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-517", "ts": "2026-12-21T17:59:59+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-517", "ts": "2026-12-21T18:01:17+00:00"}
+{"branch": "fix/NM-517", "event": "fixer.committed", "ticket": "NM-517", "ts": "2026-12-21T18:01:17+00:00"}
+{"branch": "fix/NM-517", "event": "gate.tests_passed", "ts": "2026-12-21T18:02:34+00:00"}
+{"branch": "fix/NM-517", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:02:35+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-517", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py | 12 ++++++++++--\n 1 file changed, 10 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:02:35+00:00"}
+{"branch": "fix/NM-517", "event": "gate.branch_deleted", "ts": "2026-12-21T18:02:36+00:00"}
+{"branch": "fix/NM-517", "event": "run_one.merged", "ticket": "NM-517", "ts": "2026-12-21T18:02:36+00:00"}
+{"attempts": 1, "branch": "fix/NM-518", "event": "fixer.claimed", "ticket": "NM-518", "ts": "2026-12-21T18:02:42+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.22, "ticket": "NM-518", "ts": "2026-12-21T18:02:43+00:00"}
+{"actual_cost_cny": 0.0133992, "event": "fixer.actual_cost", "ticket": "NM-518", "total_actual_cost_cny": 0.0133992, "ts": "2026-12-21T18:04:17+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-518.log", "ticket": "NM-518", "ts": "2026-12-21T18:04:17+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-518", "ts": "2026-12-21T18:04:17+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-518", "ts": "2026-12-21T18:05:35+00:00"}
+{"branch": "fix/NM-518", "event": "fixer.committed", "ticket": "NM-518", "ts": "2026-12-21T18:05:35+00:00"}
+{"branch": "fix/NM-518", "event": "gate.tests_passed", "ts": "2026-12-21T18:06:52+00:00"}
+{"branch": "fix/NM-518", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:06:53+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-518", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py | 6 +++---\n 1 file changed, 3 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:06:54+00:00"}
+{"branch": "fix/NM-518", "event": "gate.branch_deleted", "ts": "2026-12-21T18:06:54+00:00"}
+{"branch": "fix/NM-518", "event": "run_one.merged", "ticket": "NM-518", "ts": "2026-12-21T18:06:54+00:00"}
+{"attempts": 1, "branch": "fix/NM-519", "event": "fixer.claimed", "ticket": "NM-519", "ts": "2026-12-21T18:07:01+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.28, "ticket": "NM-519", "ts": "2026-12-21T18:07:01+00:00"}
+{"actual_cost_cny": 0.0242424, "event": "fixer.actual_cost", "ticket": "NM-519", "total_actual_cost_cny": 0.0242424, "ts": "2026-12-21T18:09:52+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-519.log", "ticket": "NM-519", "ts": "2026-12-21T18:09:52+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-519", "ts": "2026-12-21T18:09:52+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-519", "ts": "2026-12-21T18:11:07+00:00"}
+{"branch": "fix/NM-519", "event": "fixer.committed", "ticket": "NM-519", "ts": "2026-12-21T18:11:07+00:00"}
+{"branch": "fix/NM-519", "event": "gate.tests_passed", "ts": "2026-12-21T18:12:23+00:00"}
+{"branch": "fix/NM-519", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:12:24+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-519", "detail": "Merge made by the 'ort' strategy.\n night_medic/chronicler.py | 57 ++++++++++++++++++++++++-----------------------\n 1 file changed, 29 insertions(+), 28 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:12:24+00:00"}
+{"branch": "fix/NM-519", "event": "gate.branch_deleted", "ts": "2026-12-21T18:12:24+00:00"}
+{"branch": "fix/NM-519", "event": "run_one.merged", "ticket": "NM-519", "ts": "2026-12-21T18:12:24+00:00"}
+{"attempts": 1, "branch": "fix/NM-520", "event": "fixer.claimed", "ticket": "NM-520", "ts": "2026-12-21T18:12:32+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.34, "ticket": "NM-520", "ts": "2026-12-21T18:12:32+00:00"}
+{"actual_cost_cny": 0.033479999999999996, "event": "fixer.actual_cost", "ticket": "NM-520", "total_actual_cost_cny": 0.033479999999999996, "ts": "2026-12-21T18:16:59+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-520.log", "ticket": "NM-520", "ts": "2026-12-21T18:16:59+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-520", "ts": "2026-12-21T18:16:59+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py", "tests/test_config.py"], "ticket": "NM-520", "ts": "2026-12-21T18:16:59+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-520", "ts": "2026-12-21T18:18:15+00:00"}
+{"branch": "fix/NM-520", "event": "fixer.committed", "ticket": "NM-520", "ts": "2026-12-21T18:18:16+00:00"}
+{"branch": "fix/NM-520", "event": "gate.tests_passed", "ts": "2026-12-21T18:19:29+00:00"}
+{"branch": "fix/NM-520", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:19:30+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-520", "detail": "Merge made by the 'ort' strategy.\n night_medic/cli.py          | 12 ++++++------\n tests/test_cli_and_edges.py |  7 ++++++-\n tests/test_config.py        |  2 +-\n 3 files changed, 13 insertions(+), 8 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:19:31+00:00"}
+{"branch": "fix/NM-520", "event": "gate.branch_deleted", "ts": "2026-12-21T18:19:31+00:00"}
+{"branch": "fix/NM-520", "event": "run_one.merged", "ticket": "NM-520", "ts": "2026-12-21T18:19:31+00:00"}
+{"attempts": 1, "branch": "fix/NM-522", "event": "fixer.claimed", "ticket": "NM-522", "ts": "2026-12-21T18:19:36+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.4, "ticket": "NM-522", "ts": "2026-12-21T18:19:36+00:00"}
+{"actual_cost_cny": 0.024235200000000002, "event": "fixer.actual_cost", "ticket": "NM-522", "total_actual_cost_cny": 0.024235200000000002, "ts": "2026-12-21T18:21:19+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-522.log", "ticket": "NM-522", "ts": "2026-12-21T18:21:19+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-522", "ts": "2026-12-21T18:21:19+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-522", "ts": "2026-12-21T18:22:31+00:00"}
+{"branch": "fix/NM-522", "event": "fixer.committed", "ticket": "NM-522", "ts": "2026-12-21T18:22:31+00:00"}
+{"branch": "fix/NM-522", "event": "gate.tests_passed", "ts": "2026-12-21T18:23:45+00:00"}
+{"branch": "fix/NM-522", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:23:47+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-522", "detail": "Merge made by the 'ort' strategy.\n night_medic/cli.py | 21 +++++++++++++++------\n 1 file changed, 15 insertions(+), 6 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:23:47+00:00"}
+{"branch": "fix/NM-522", "event": "gate.branch_deleted", "ts": "2026-12-21T18:23:47+00:00"}
+{"branch": "fix/NM-522", "event": "run_one.merged", "ticket": "NM-522", "ts": "2026-12-21T18:23:47+00:00"}
+{"attempts": 1, "branch": "fix/NM-524", "event": "fixer.claimed", "ticket": "NM-524", "ts": "2026-12-21T18:23:53+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.46, "ticket": "NM-524", "ts": "2026-12-21T18:23:53+00:00"}
+{"actual_cost_cny": 0.029390399999999997, "event": "fixer.actual_cost", "ticket": "NM-524", "total_actual_cost_cny": 0.029390399999999997, "ts": "2026-12-21T18:25:42+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-524.log", "ticket": "NM-524", "ts": "2026-12-21T18:25:42+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-524", "ts": "2026-12-21T18:25:42+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-524", "ts": "2026-12-21T18:26:55+00:00"}
+{"branch": "fix/NM-524", "event": "fixer.committed", "ticket": "NM-524", "ts": "2026-12-21T18:26:55+00:00"}
+{"branch": "fix/NM-524", "event": "gate.tests_passed", "ts": "2026-12-21T18:28:07+00:00"}
+{"branch": "fix/NM-524", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:28:08+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-524", "detail": "Merge made by the 'ort' strategy.\n night_medic/cli.py | 39 ++++++++++++++++++++-------------------\n 1 file changed, 20 insertions(+), 19 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:28:08+00:00"}
+{"branch": "fix/NM-524", "event": "gate.branch_deleted", "ts": "2026-12-21T18:28:09+00:00"}
+{"branch": "fix/NM-524", "event": "run_one.merged", "ticket": "NM-524", "ts": "2026-12-21T18:28:09+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T18:28:14+00:00"}
+{"added": 0, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T18:28:15+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T18:28:16+00:00"}
+{"attempts": 1, "branch": "fix/NM-525", "event": "fixer.claimed", "ticket": "NM-525", "ts": "2026-12-21T18:28:17+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.52, "ticket": "NM-525", "ts": "2026-12-21T18:28:17+00:00"}
+{"actual_cost_cny": 0.0180072, "event": "fixer.actual_cost", "ticket": "NM-525", "total_actual_cost_cny": 0.0180072, "ts": "2026-12-21T18:29:53+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-525.log", "ticket": "NM-525", "ts": "2026-12-21T18:29:53+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-525", "ts": "2026-12-21T18:29:54+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-525", "ts": "2026-12-21T18:31:10+00:00"}
+{"branch": "fix/NM-525", "event": "fixer.committed", "ticket": "NM-525", "ts": "2026-12-21T18:31:10+00:00"}
+{"branch": "fix/NM-525", "event": "gate.tests_passed", "ts": "2026-12-21T18:32:22+00:00"}
+{"branch": "fix/NM-525", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:32:24+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-525", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 12 ++++++------\n 1 file changed, 6 insertions(+), 6 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:32:24+00:00"}
+{"branch": "fix/NM-525", "event": "gate.branch_deleted", "ts": "2026-12-21T18:32:24+00:00"}
+{"branch": "fix/NM-525", "event": "run_one.merged", "ticket": "NM-525", "ts": "2026-12-21T18:32:24+00:00"}
+{"attempts": 1, "branch": "fix/NM-527", "event": "fixer.claimed", "ticket": "NM-527", "ts": "2026-12-21T18:32:29+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.58, "ticket": "NM-527", "ts": "2026-12-21T18:32:29+00:00"}
+{"actual_cost_cny": 0.020196000000000002, "event": "fixer.actual_cost", "ticket": "NM-527", "total_actual_cost_cny": 0.020196000000000002, "ts": "2026-12-21T18:34:12+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-527.log", "ticket": "NM-527", "ts": "2026-12-21T18:34:12+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-527", "ts": "2026-12-21T18:34:12+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-527", "ts": "2026-12-21T18:35:25+00:00"}
+{"branch": "fix/NM-527", "event": "fixer.committed", "ticket": "NM-527", "ts": "2026-12-21T18:35:26+00:00"}
+{"branch": "fix/NM-527", "event": "gate.tests_passed", "ts": "2026-12-21T18:36:38+00:00"}
+{"branch": "fix/NM-527", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:36:39+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-527", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 10 ++++++++--\n 1 file changed, 8 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:36:39+00:00"}
+{"branch": "fix/NM-527", "event": "gate.branch_deleted", "ts": "2026-12-21T18:36:40+00:00"}
+{"branch": "fix/NM-527", "event": "run_one.merged", "ticket": "NM-527", "ts": "2026-12-21T18:36:40+00:00"}
+{"attempts": 1, "branch": "fix/NM-528", "event": "fixer.claimed", "ticket": "NM-528", "ts": "2026-12-21T18:36:47+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.64, "ticket": "NM-528", "ts": "2026-12-21T18:36:47+00:00"}
+{"actual_cost_cny": 0.0157176, "event": "fixer.actual_cost", "ticket": "NM-528", "total_actual_cost_cny": 0.0157176, "ts": "2026-12-21T18:39:41+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-528.log", "ticket": "NM-528", "ts": "2026-12-21T18:39:42+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-528", "ts": "2026-12-21T18:39:42+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-528", "ts": "2026-12-21T18:40:55+00:00"}
+{"branch": "fix/NM-528", "event": "fixer.committed", "ticket": "NM-528", "ts": "2026-12-21T18:40:56+00:00"}
+{"branch": "fix/NM-528", "event": "gate.tests_passed", "ts": "2026-12-21T18:42:09+00:00"}
+{"branch": "fix/NM-528", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:42:10+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-528", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 14 +++++++-------\n 1 file changed, 7 insertions(+), 7 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:42:11+00:00"}
+{"branch": "fix/NM-528", "event": "gate.branch_deleted", "ts": "2026-12-21T18:42:11+00:00"}
+{"branch": "fix/NM-528", "event": "run_one.merged", "ticket": "NM-528", "ts": "2026-12-21T18:42:11+00:00"}
+{"attempts": 1, "branch": "fix/NM-530", "event": "fixer.claimed", "ticket": "NM-530", "ts": "2026-12-21T18:42:17+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.7, "ticket": "NM-530", "ts": "2026-12-21T18:42:17+00:00"}
+{"actual_cost_cny": 0.027763200000000002, "event": "fixer.actual_cost", "ticket": "NM-530", "total_actual_cost_cny": 0.027763200000000002, "ts": "2026-12-21T18:44:10+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-530.log", "ticket": "NM-530", "ts": "2026-12-21T18:44:10+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-530", "ts": "2026-12-21T18:44:10+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-530", "ts": "2026-12-21T18:45:24+00:00"}
+{"branch": "fix/NM-530", "event": "fixer.committed", "ticket": "NM-530", "ts": "2026-12-21T18:45:24+00:00"}
+{"branch": "fix/NM-530", "event": "gate.tests_passed", "ts": "2026-12-21T18:46:37+00:00"}
+{"branch": "fix/NM-530", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:46:38+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-530", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 5 ++---\n 1 file changed, 2 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:46:39+00:00"}
+{"branch": "fix/NM-530", "event": "gate.branch_deleted", "ts": "2026-12-21T18:46:39+00:00"}
+{"branch": "fix/NM-530", "event": "run_one.merged", "ticket": "NM-530", "ts": "2026-12-21T18:46:39+00:00"}
+{"attempts": 1, "branch": "fix/NM-531", "event": "fixer.claimed", "ticket": "NM-531", "ts": "2026-12-21T18:46:46+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.76, "ticket": "NM-531", "ts": "2026-12-21T18:46:46+00:00"}
+{"base": "main", "checkout_detail": "Switched to branch 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": "night-medic-recovery-20261221T185025Z", "stash_ok": true, "ts": "2026-12-21T18:50:25+00:00"}
+{"attempts": 1, "branch": "fix/NM-533", "event": "fixer.claimed", "ticket": "NM-533", "ts": "2026-12-21T18:50:29+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.82, "ticket": "NM-533", "ts": "2026-12-21T18:50:29+00:00"}
+{"actual_cost_cny": 0.024544800000000002, "event": "fixer.actual_cost", "ticket": "NM-533", "total_actual_cost_cny": 0.024544800000000002, "ts": "2026-12-21T18:53:25+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-533.log", "ticket": "NM-533", "ts": "2026-12-21T18:53:25+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-533", "ts": "2026-12-21T18:53:25+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-533", "ts": "2026-12-21T18:54:39+00:00"}
+{"branch": "fix/NM-533", "event": "fixer.committed", "ticket": "NM-533", "ts": "2026-12-21T18:54:39+00:00"}
+{"branch": "fix/NM-533", "event": "gate.tests_passed", "ts": "2026-12-21T18:55:52+00:00"}
+{"branch": "fix/NM-533", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T18:55:54+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-533", "detail": "Merge made by the 'ort' strategy.\n night_medic/gatekeeper.py | 21 +++++++++++++++++----\n 1 file changed, 17 insertions(+), 4 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T18:55:54+00:00"}
+{"branch": "fix/NM-533", "event": "gate.branch_deleted", "ts": "2026-12-21T18:55:54+00:00"}
+{"branch": "fix/NM-533", "event": "run_one.merged", "ticket": "NM-533", "ts": "2026-12-21T18:55:54+00:00"}
+{"attempts": 2, "branch": "fix/NM-531", "event": "fixer.claimed", "ticket": "NM-531", "ts": "2026-12-21T18:56:03+00:00"}
+{"branch": "fix/NM-531", "event": "fixer.branch_reused", "ticket": "NM-531", "ts": "2026-12-21T18:56:03+00:00"}
+{"base": "main", "event": "fixer.branch_synced", "ticket": "NM-531", "ts": "2026-12-21T18:56:03+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.88, "ticket": "NM-531", "ts": "2026-12-21T18:56:03+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-531", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T18:57:45+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-531.log", "ticket": "NM-531", "ts": "2026-12-21T18:57:45+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-531", "ts": "2026-12-21T18:57:45+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-531", "ts": "2026-12-21T18:58:58+00:00"}
+{"branch": "fix/NM-531", "event": "fixer.committed", "ticket": "NM-531", "ts": "2026-12-21T18:58:59+00:00"}
+{"branch": "fix/NM-531", "event": "gate.tests_passed", "ts": "2026-12-21T19:00:12+00:00"}
+{"branch": "fix/NM-531", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:00:13+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-531", "detail": "Merge made by the 'ort' strategy.\n night_medic/fixer.py | 165 ++++++++++++++++++++++++++-------------------------\n 1 file changed, 83 insertions(+), 82 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:00:13+00:00"}
+{"branch": "fix/NM-531", "event": "gate.branch_deleted", "ts": "2026-12-21T19:00:13+00:00"}
+{"branch": "fix/NM-531", "event": "run_one.merged", "ticket": "NM-531", "ts": "2026-12-21T19:00:13+00:00"}
+{"attempts": 1, "branch": "fix/NM-535", "event": "fixer.claimed", "ticket": "NM-535", "ts": "2026-12-21T19:00:19+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 5.94, "ticket": "NM-535", "ts": "2026-12-21T19:00:19+00:00"}
+{"actual_cost_cny": 0.0313632, "event": "fixer.actual_cost", "ticket": "NM-535", "total_actual_cost_cny": 0.0313632, "ts": "2026-12-21T19:01:58+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-535.log", "ticket": "NM-535", "ts": "2026-12-21T19:01:58+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-535", "ts": "2026-12-21T19:01:58+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-535", "ts": "2026-12-21T19:03:10+00:00"}
+{"branch": "fix/NM-535", "event": "fixer.committed", "ticket": "NM-535", "ts": "2026-12-21T19:03:10+00:00"}
+{"branch": "fix/NM-535", "event": "gate.tests_passed", "ts": "2026-12-21T19:04:23+00:00"}
+{"branch": "fix/NM-535", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:04:25+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-535", "detail": "Merge made by the 'ort' strategy.\n night_medic/gatekeeper.py | 50 +++++++++++++++++++++++------------------------\n 1 file changed, 25 insertions(+), 25 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:04:25+00:00"}
+{"branch": "fix/NM-535", "event": "gate.branch_deleted", "ts": "2026-12-21T19:04:25+00:00"}
+{"branch": "fix/NM-535", "event": "run_one.merged", "ticket": "NM-535", "ts": "2026-12-21T19:04:25+00:00"}
+{"attempts": 1, "branch": "fix/NM-536", "event": "fixer.claimed", "ticket": "NM-536", "ts": "2026-12-21T19:04:32+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.0, "ticket": "NM-536", "ts": "2026-12-21T19:04:32+00:00"}
+{"actual_cost_cny": 0.017416800000000003, "event": "fixer.actual_cost", "ticket": "NM-536", "total_actual_cost_cny": 0.017416800000000003, "ts": "2026-12-21T19:07:25+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-536.log", "ticket": "NM-536", "ts": "2026-12-21T19:07:25+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-536", "ts": "2026-12-21T19:07:25+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-536", "ts": "2026-12-21T19:08:37+00:00"}
+{"branch": "fix/NM-536", "event": "fixer.committed", "ticket": "NM-536", "ts": "2026-12-21T19:08:37+00:00"}
+{"branch": "fix/NM-536", "event": "gate.tests_passed", "ts": "2026-12-21T19:09:48+00:00"}
+{"branch": "fix/NM-536", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:09:50+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-536", "detail": "Merge made by the 'ort' strategy.\n night_medic/ledger.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)", "event": "gate.merged", "ts": "2026-12-21T19:09:50+00:00"}
+{"branch": "fix/NM-536", "event": "gate.branch_deleted", "ts": "2026-12-21T19:09:50+00:00"}
+{"branch": "fix/NM-536", "event": "run_one.merged", "ticket": "NM-536", "ts": "2026-12-21T19:09:50+00:00"}
+{"attempts": 1, "branch": "fix/NM-538", "event": "fixer.claimed", "ticket": "NM-538", "ts": "2026-12-21T19:09:57+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.06, "ticket": "NM-538", "ts": "2026-12-21T19:09:57+00:00"}
+{"actual_cost_cny": 0.0184968, "event": "fixer.actual_cost", "ticket": "NM-538", "total_actual_cost_cny": 0.0184968, "ts": "2026-12-21T19:11:33+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-538.log", "ticket": "NM-538", "ts": "2026-12-21T19:11:33+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-538", "ts": "2026-12-21T19:11:33+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_ledger.py"], "ticket": "NM-538", "ts": "2026-12-21T19:11:33+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-538", "ts": "2026-12-21T19:12:46+00:00"}
+{"branch": "fix/NM-538", "event": "fixer.committed", "ticket": "NM-538", "ts": "2026-12-21T19:12:47+00:00"}
+{"branch": "fix/NM-538", "event": "gate.tests_passed", "ts": "2026-12-21T19:13:59+00:00"}
+{"branch": "fix/NM-538", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:14:01+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-538", "detail": "Merge made by the 'ort' strategy.\n night_medic/ledger.py |  6 ++----\n tests/test_ledger.py  | 11 +++++++++++\n 2 files changed, 13 insertions(+), 4 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:14:01+00:00"}
+{"branch": "fix/NM-538", "event": "gate.branch_deleted", "ts": "2026-12-21T19:14:01+00:00"}
+{"branch": "fix/NM-538", "event": "run_one.merged", "ticket": "NM-538", "ts": "2026-12-21T19:14:01+00:00"}
+{"attempts": 1, "branch": "fix/NM-539", "event": "fixer.claimed", "ticket": "NM-539", "ts": "2026-12-21T19:14:08+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.12, "ticket": "NM-539", "ts": "2026-12-21T19:14:08+00:00"}
+{"actual_cost_cny": 0.027158400000000003, "event": "fixer.actual_cost", "ticket": "NM-539", "total_actual_cost_cny": 0.027158400000000003, "ts": "2026-12-21T19:15:47+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-539.log", "ticket": "NM-539", "ts": "2026-12-21T19:15:47+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-539", "ts": "2026-12-21T19:15:47+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-539", "ts": "2026-12-21T19:17:02+00:00"}
+{"branch": "fix/NM-539", "event": "fixer.committed", "ticket": "NM-539", "ts": "2026-12-21T19:17:02+00:00"}
+{"branch": "fix/NM-539", "event": "gate.tests_passed", "ts": "2026-12-21T19:18:16+00:00"}
+{"branch": "fix/NM-539", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:18:17+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-539", "detail": "Merge made by the 'ort' strategy.\n night_medic/ledger.py | 73 ++++++++++++++++++++++++++-------------------------\n 1 file changed, 37 insertions(+), 36 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:18:18+00:00"}
+{"branch": "fix/NM-539", "event": "gate.branch_deleted", "ts": "2026-12-21T19:18:18+00:00"}
+{"branch": "fix/NM-539", "event": "run_one.merged", "ticket": "NM-539", "ts": "2026-12-21T19:18:18+00:00"}
+{"attempts": 1, "branch": "fix/NM-540", "event": "fixer.claimed", "ticket": "NM-540", "ts": "2026-12-21T19:18:26+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.18, "ticket": "NM-540", "ts": "2026-12-21T19:18:26+00:00"}
+{"actual_cost_cny": 0.0129888, "event": "fixer.actual_cost", "ticket": "NM-540", "total_actual_cost_cny": 0.0129888, "ts": "2026-12-21T19:19:59+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-540.log", "ticket": "NM-540", "ts": "2026-12-21T19:19:59+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-540", "ts": "2026-12-21T19:19:59+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-540", "ts": "2026-12-21T19:21:13+00:00"}
+{"branch": "fix/NM-540", "event": "fixer.committed", "ticket": "NM-540", "ts": "2026-12-21T19:21:13+00:00"}
+{"branch": "fix/NM-540", "event": "gate.tests_passed", "ts": "2026-12-21T19:22:26+00:00"}
+{"branch": "fix/NM-540", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:22:27+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-540", "detail": "Merge made by the 'ort' strategy.\n night_medic/scout.py | 13 ++++++++++++-\n 1 file changed, 12 insertions(+), 1 deletion(-)", "event": "gate.merged", "ts": "2026-12-21T19:22:27+00:00"}
+{"branch": "fix/NM-540", "event": "gate.branch_deleted", "ts": "2026-12-21T19:22:27+00:00"}
+{"branch": "fix/NM-540", "event": "run_one.merged", "ticket": "NM-540", "ts": "2026-12-21T19:22:27+00:00"}
+{"attempts": 1, "branch": "fix/NM-542", "event": "fixer.claimed", "ticket": "NM-542", "ts": "2026-12-21T19:22:34+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.24, "ticket": "NM-542", "ts": "2026-12-21T19:22:34+00:00"}
+{"actual_cost_cny": 0.0349056, "event": "fixer.actual_cost", "ticket": "NM-542", "total_actual_cost_cny": 0.0349056, "ts": "2026-12-21T19:24:36+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-542.log", "ticket": "NM-542", "ts": "2026-12-21T19:24:36+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-542", "ts": "2026-12-21T19:24:36+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_resilience.py"], "ticket": "NM-542", "ts": "2026-12-21T19:24:36+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-542", "ts": "2026-12-21T19:25:49+00:00"}
+{"branch": "fix/NM-542", "event": "fixer.committed", "ticket": "NM-542", "ts": "2026-12-21T19:25:50+00:00"}
+{"branch": "fix/NM-542", "event": "gate.tests_passed", "ts": "2026-12-21T19:27:01+00:00"}
+{"branch": "fix/NM-542", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:27:03+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-542", "detail": "Merge made by the 'ort' strategy.\n night_medic/scout.py     | 5 ++---\n tests/test_resilience.py | 9 +++++++++\n 2 files changed, 11 insertions(+), 3 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:27:03+00:00"}
+{"branch": "fix/NM-542", "event": "gate.branch_deleted", "ts": "2026-12-21T19:27:03+00:00"}
+{"branch": "fix/NM-542", "event": "run_one.merged", "ticket": "NM-542", "ts": "2026-12-21T19:27:03+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T19:27:09+00:00"}
+{"added": 0, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T19:27:10+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T19:27:11+00:00"}
+{"attempts": 1, "branch": "fix/NM-543", "event": "fixer.claimed", "ticket": "NM-543", "ts": "2026-12-21T19:27:12+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.3, "ticket": "NM-543", "ts": "2026-12-21T19:27:13+00:00"}
+{"actual_cost_cny": 0.030095999999999998, "event": "fixer.actual_cost", "ticket": "NM-543", "total_actual_cost_cny": 0.030095999999999998, "ts": "2026-12-21T19:28:53+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-543.log", "ticket": "NM-543", "ts": "2026-12-21T19:28:53+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-543", "ts": "2026-12-21T19:28:53+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-543", "ts": "2026-12-21T19:30:08+00:00"}
+{"branch": "fix/NM-543", "event": "fixer.committed", "ticket": "NM-543", "ts": "2026-12-21T19:30:08+00:00"}
+{"branch": "fix/NM-543", "event": "gate.tests_passed", "ts": "2026-12-21T19:31:22+00:00"}
+{"branch": "fix/NM-543", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:31:23+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-543", "detail": "Merge made by the 'ort' strategy.\n night_medic/scout.py | 58 ++++++++++++++++++++++------------------------------\n 1 file changed, 24 insertions(+), 34 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:31:23+00:00"}
+{"branch": "fix/NM-543", "event": "gate.branch_deleted", "ts": "2026-12-21T19:31:23+00:00"}
+{"branch": "fix/NM-543", "event": "run_one.merged", "ticket": "NM-543", "ts": "2026-12-21T19:31:23+00:00"}
+{"attempts": 1, "branch": "fix/NM-544", "event": "fixer.claimed", "ticket": "NM-544", "ts": "2026-12-21T19:31:30+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.36, "ticket": "NM-544", "ts": "2026-12-21T19:31:30+00:00"}
+{"actual_cost_cny": 0.0140112, "event": "fixer.actual_cost", "ticket": "NM-544", "total_actual_cost_cny": 0.0140112, "ts": "2026-12-21T19:33:05+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-544.log", "ticket": "NM-544", "ts": "2026-12-21T19:33:05+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-544", "ts": "2026-12-21T19:33:05+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-544", "ts": "2026-12-21T19:34:19+00:00"}
+{"branch": "fix/NM-544", "event": "fixer.committed", "ticket": "NM-544", "ts": "2026-12-21T19:34:19+00:00"}
+{"branch": "fix/NM-544", "event": "gate.tests_passed", "ts": "2026-12-21T19:35:31+00:00"}
+{"branch": "fix/NM-544", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:35:32+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-544", "detail": "Merge made by the 'ort' strategy.\n sample_target/calc.py | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:35:32+00:00"}
+{"branch": "fix/NM-544", "event": "gate.branch_deleted", "ts": "2026-12-21T19:35:32+00:00"}
+{"branch": "fix/NM-544", "event": "run_one.merged", "ticket": "NM-544", "ts": "2026-12-21T19:35:32+00:00"}
+{"attempts": 1, "branch": "fix/NM-545", "event": "fixer.claimed", "ticket": "NM-545", "ts": "2026-12-21T19:35:40+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.42, "ticket": "NM-545", "ts": "2026-12-21T19:35:40+00:00"}
+{"actual_cost_cny": 0.0139104, "event": "fixer.actual_cost", "ticket": "NM-545", "total_actual_cost_cny": 0.0139104, "ts": "2026-12-21T19:38:27+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-545.log", "ticket": "NM-545", "ts": "2026-12-21T19:38:27+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-545", "ts": "2026-12-21T19:38:27+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-545", "ts": "2026-12-21T19:39:41+00:00"}
+{"branch": "fix/NM-545", "event": "fixer.committed", "ticket": "NM-545", "ts": "2026-12-21T19:39:42+00:00"}
+{"branch": "fix/NM-545", "event": "gate.tests_passed", "ts": "2026-12-21T19:40:55+00:00"}
+{"branch": "fix/NM-545", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:40:57+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-545", "detail": "Merge made by the 'ort' strategy.\n sample_target/stats.py | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:40:57+00:00"}
+{"branch": "fix/NM-545", "event": "gate.branch_deleted", "ts": "2026-12-21T19:40:57+00:00"}
+{"branch": "fix/NM-545", "event": "run_one.merged", "ticket": "NM-545", "ts": "2026-12-21T19:40:57+00:00"}
+{"attempts": 1, "branch": "fix/NM-546", "event": "fixer.claimed", "ticket": "NM-546", "ts": "2026-12-21T19:41:03+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.48, "ticket": "NM-546", "ts": "2026-12-21T19:41:03+00:00"}
+{"actual_cost_cny": 0.017848799999999998, "event": "fixer.actual_cost", "ticket": "NM-546", "total_actual_cost_cny": 0.017848799999999998, "ts": "2026-12-21T19:43:59+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-546.log", "ticket": "NM-546", "ts": "2026-12-21T19:43:59+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-546", "ts": "2026-12-21T19:43:59+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["sample_target/test_stats.py"], "ticket": "NM-546", "ts": "2026-12-21T19:43:59+00:00"}
+{"event": "fixer.tests_touched", "files": ["sample_target/test_stats.py"], "ticket": "NM-546", "ts": "2026-12-21T19:43:59+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-546", "ts": "2026-12-21T19:45:13+00:00"}
+{"branch": "fix/NM-546", "event": "fixer.committed", "ticket": "NM-546", "ts": "2026-12-21T19:45:13+00:00"}
+{"branch": "fix/NM-546", "event": "gate.tests_passed", "ts": "2026-12-21T19:46:27+00:00"}
+{"branch": "fix/NM-546", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:46:28+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-546", "detail": "Merge made by the 'ort' strategy.\n sample_target/test_stats.py | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:46:29+00:00"}
+{"branch": "fix/NM-546", "event": "gate.branch_deleted", "ts": "2026-12-21T19:46:29+00:00"}
+{"branch": "fix/NM-546", "event": "run_one.merged", "ticket": "NM-546", "ts": "2026-12-21T19:46:29+00:00"}
+{"attempts": 1, "branch": "fix/NM-548", "event": "fixer.claimed", "ticket": "NM-548", "ts": "2026-12-21T19:46:35+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.54, "ticket": "NM-548", "ts": "2026-12-21T19:46:35+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-548", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T19:49:21+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-548.log", "ticket": "NM-548", "ts": "2026-12-21T19:49:21+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-548", "ts": "2026-12-21T19:49:21+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-548", "ts": "2026-12-21T19:49:21+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-548", "ts": "2026-12-21T19:49:21+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-548", "ts": "2026-12-21T19:50:34+00:00"}
+{"branch": "fix/NM-548", "event": "fixer.committed", "ticket": "NM-548", "ts": "2026-12-21T19:50:34+00:00"}
+{"branch": "fix/NM-548", "event": "gate.tests_passed", "ts": "2026-12-21T19:51:46+00:00"}
+{"branch": "fix/NM-548", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:51:46+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-548", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 55 +++++++++++++++++++++++++++++++++------------\n 1 file changed, 41 insertions(+), 14 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:51:47+00:00"}
+{"branch": "fix/NM-548", "event": "gate.branch_deleted", "ts": "2026-12-21T19:51:47+00:00"}
+{"branch": "fix/NM-548", "event": "run_one.merged", "ticket": "NM-548", "ts": "2026-12-21T19:51:47+00:00"}
+{"attempts": 1, "branch": "fix/NM-550", "event": "fixer.claimed", "ticket": "NM-550", "ts": "2026-12-21T19:51:54+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.6, "ticket": "NM-550", "ts": "2026-12-21T19:51:54+00:00"}
+{"actual_cost_cny": 0.07200000000000001, "event": "fixer.actual_cost", "ticket": "NM-550", "total_actual_cost_cny": 0.07200000000000001, "ts": "2026-12-21T19:55:14+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-550.log", "ticket": "NM-550", "ts": "2026-12-21T19:55:14+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-550", "ts": "2026-12-21T19:55:14+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-550", "ts": "2026-12-21T19:55:14+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-550", "ts": "2026-12-21T19:55:14+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-550", "ts": "2026-12-21T19:56:31+00:00"}
+{"branch": "fix/NM-550", "event": "fixer.committed", "ticket": "NM-550", "ts": "2026-12-21T19:56:31+00:00"}
+{"branch": "fix/NM-550", "event": "gate.tests_passed", "ts": "2026-12-21T19:57:47+00:00"}
+{"branch": "fix/NM-550", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T19:57:48+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-550", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 12 ++++++------\n 1 file changed, 6 insertions(+), 6 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T19:57:49+00:00"}
+{"branch": "fix/NM-550", "event": "gate.branch_deleted", "ts": "2026-12-21T19:57:49+00:00"}
+{"branch": "fix/NM-550", "event": "run_one.merged", "ticket": "NM-550", "ts": "2026-12-21T19:57:49+00:00"}
+{"attempts": 1, "branch": "fix/NM-552", "event": "fixer.claimed", "ticket": "NM-552", "ts": "2026-12-21T19:57:56+00:00"}
+{"cap_cny": 18.0, "event": "fixer.budget_reserved", "reserve_cny": 0.06, "spent_cny": 6.66, "ticket": "NM-552", "ts": "2026-12-21T19:57:56+00:00"}
+{"actual_cost_cny": 0.14400000000000002, "event": "fixer.actual_cost", "ticket": "NM-552", "total_actual_cost_cny": 0.14400000000000002, "ts": "2026-12-21T20:02:29+00:00"}
+{"event": "fixer.agent_log", "path": "logs/agent-NM-552.log", "ticket": "NM-552", "ts": "2026-12-21T20:02:29+00:00"}
+{"event": "fixer.agent_done", "returncode": 0, "ticket": "NM-552", "ts": "2026-12-21T20:02:29+00:00"}
+{"event": "fixer.tests_only_allowed", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-552", "ts": "2026-12-21T20:02:29+00:00"}
+{"event": "fixer.tests_touched", "files": ["tests/test_cli_and_edges.py"], "ticket": "NM-552", "ts": "2026-12-21T20:02:29+00:00"}
+{"event": "fixer.tests_passed", "ticket": "NM-552", "ts": "2026-12-21T20:03:43+00:00"}
+{"branch": "fix/NM-552", "event": "fixer.committed", "ticket": "NM-552", "ts": "2026-12-21T20:03:43+00:00"}
+{"branch": "fix/NM-552", "event": "gate.tests_passed", "ts": "2026-12-21T20:04:55+00:00"}
+{"branch": "fix/NM-552", "bugs": "0", "code_smells": "1", "coverage": "95.6", "event": "gate.green", "measures": {"bugs": "0", "code_smells": "1", "coverage": "95.6", "vulnerabilities": "0"}, "ts": "2026-12-21T20:04:57+00:00", "vulnerabilities": "0"}
+{"branch": "fix/NM-552", "detail": "Merge made by the 'ort' strategy.\n tests/test_cli_and_edges.py | 125 +++++++++++++++++++++++---------------------\n 1 file changed, 65 insertions(+), 60 deletions(-)", "event": "gate.merged", "ts": "2026-12-21T20:04:57+00:00"}
+{"branch": "fix/NM-552", "event": "gate.branch_deleted", "ts": "2026-12-21T20:04:57+00:00"}
+{"branch": "fix/NM-552", "event": "run_one.merged", "ticket": "NM-552", "ts": "2026-12-21T20:04:57+00:00"}
+{"base": "main", "checkout_detail": "Already on 'main'", "checkout_ok": true, "event": "resume.recovered", "lock_removed": false, "recovered": [], "stash": null, "stash_ok": true, "ts": "2026-12-21T20:05:03+00:00"}
+{"added": 0, "event": "scout.done", "found": 1, "project": "foldedvoid_night-medic", "source": "sonar", "ts": "2026-12-21T20:05:04+00:00"}
+{"event": "report.written", "path": "reports/morning-report.md", "ts": "2026-12-21T20:05:04+00:00"}

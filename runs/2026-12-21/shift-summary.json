@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-12-21T13:30:20.914Z",
+  "deadline": "2026-12-21T20:00:20.914Z",
+  "rounds": 83,
+  "checkpoints": 7,
+  "gateMode": "sonar",
+  "open": 12,
+  "claimed": 0,
+  "done": 74,
+  "failed": 6,
+  "escalated": 1,
+  "spent": 6.66,
+  "cap": 18
+}

@@ -8,6 +8,23 @@ It is built to survive the night unattended:
 - **Budget circuit breaker** - agent spend is capped (`NM_BUDGET_CNY`, default ¥28). Accounting is deliberately conservative: before every agent call a flat reserve (`NM_TICKET_RESERVE_CNY`, default ¥0.50) is pre-deducted into the ticket's recorded cost and never refunded if the real call was cheaper, so recorded spend overstates true spend and the breaker trips early rather than late. Over budget, the loop stops and the ticket goes back to `open` unattempted. A set-but-invalid, zero, or negative budget variable fails closed with an error instead of silently falling back to the default. A ticket is marked `done` only after its fix actually merges through the gate; a committed-but-unmerged fix is `escalated` for a human, never silently dropped.
 - **Fail-closed quality gate** - when a project key is available the gate is queried tokenless if `SONAR_TOKEN` is unset (public SonarCloud projects answer without auth); only an `OK` gate merges, and `NONE`/`UNKNOWN`/`ERROR` or network errors block. Without a token and without a project key nothing merges unless `NM_ALLOW_NO_GATE=1` explicitly opts into tests-only merging (local/drill runs).
 
+## The 2026-12-21 night shift (WeMakeDevs Night Shift)
+
+Night Medic ran unattended for **6h34m45s** (2026-12-21 21:30 → 2026-12-22
+04:05 Asia/Shanghai). Every number below recounts from the published raw
+logs — run `python3 runs/2026-12-21/verify_evidence.py` to check.
+
+| Metric | Value |
+| --- | --- |
+| Omega rounds | 83 (76 dispatch + 7 checkpoint, +1 final summary) |
+| Fixed and merged through the gate | 74 |
+| Failed / escalated / still open | 6 / 1 / 12 |
+| Dispatcher resumes (same deadline) | 3 (rounds 20, 47, 68) |
+| Recorded spend | ¥6.66 of ¥18 cap (reserve accounting; agent-reported actual ¥3.21, 2 tickets unknown) |
+| Quality gate | [SonarCloud dashboard](https://sonarcloud.io/dashboard?id=foldedvoid_night-medic) |
+| Raw evidence | [`runs/2026-12-21/`](runs/2026-12-21/README.md) — JSONL logs, morning report, verify script, SHA256SUMS |
+| Crash-recovery drill | `bash scripts/kill9_drill.sh` (controlled drill, fake agent — see evidence README) |
+
 ## Architecture
 
 ```mermaid
@@ -219,6 +236,25 @@ To reproduce an unattended shift (including a VM restart mid-shift):
 
 Every claim about a shift can be checked against its observed output; this section links the evidence paths rather than restating numbers.
 
+**Published evidence pack (start here):**
+[runs/2026-12-21/README.md](runs/2026-12-21/README.md) explains the chain;
+[runs/2026-12-21/night-shift.jsonl](runs/2026-12-21/night-shift.jsonl) and
+[runs/2026-12-21/run.jsonl](runs/2026-12-21/run.jsonl) are the raw logs,
+[runs/2026-12-21/shift-summary.json](runs/2026-12-21/shift-summary.json) the
+end-of-shift summary,
+[runs/2026-12-21/morning-report.md](runs/2026-12-21/morning-report.md) the
+morning report, and
+[runs/2026-12-21/verify_evidence.py](runs/2026-12-21/verify_evidence.py)
+recounts duration, rounds and merges from the logs
+(`sha256sum -c runs/2026-12-21/SHA256SUMS` checks the pack is unaltered).
+The pack is a whitelist copy: the working `logs/` and `reports/` directories
+below are gitignored local originals (they also hold config, databases and
+per-agent transcripts, which are not published). Two redactions were made in
+the published copies — account-balance values and one local home path — and
+are listed in the pack README.
+
+Local originals (present after a shift runs on your machine):
+
 - [logs/run.jsonl](logs/run.jsonl) - JSONL run log of fixer/scout/report events and per-ticket outcomes.
 - [logs/night-shift.jsonl](logs/night-shift.jsonl) - JSONL dispatcher log of Omega rounds, status and stop causes.
 - [logs/night-shift-state.json](logs/night-shift-state.json) - Restart/resume state (deadline, rounds, usage).
@@ -242,7 +278,27 @@ That push-and-rescan step is not implemented yet; until it is, treat the gate
 as a fail-closed sanity check on `main`'s last known state, not as proof the
 fix itself passes Sonar.
 
+Fail-closed in practice (2026-12-21 shift): ticket NM-575's fix passed the
+local test suite and was committed on `fix/NM-575`, but the gate query itself
+failed with `IncompleteRead(931 bytes read)`. The merge was blocked
+(`gate.error` → `run_one.gate_rejected`, reason `gate_error`) and the ticket
+was escalated for a human instead of merging on an unreadable gate — the
+shift's single escalation. The event chain is in
+[runs/2026-12-21/run.jsonl](runs/2026-12-21/run.jsonl) at
+`2026-12-21T17:03:48+00:00`.
+
 ## Tools used
+
+Who did what, honestly:
+
+| Tool | Role in this project |
+| --- | --- |
+| **Tirion** | Primary builder: wrote and repaired the codebase in interactive sessions, and ran headless as the per-ticket fixer during the night shift (`night_medic/fixer.py` invokes it). |
+| **Omega** | Night-shift scheduler: dispatched rounds, checkpoints and the final summary (`omega-agent/dispatch.ts`). It never merges code. |
+| **SonarQube Cloud** | Source of the ticket pool (code-smell issues) and the fail-closed quality gate checked before every merge; CI rescans `main` on push. |
+| **DeepSeek** | Model behind the Omega dispatcher and the Tirion fixer agents during the shift; spend capped by the budget breaker. |
+| **Other AI assistants** | Design review, failure analysis and submission-evidence preparation only (human-directed). They did not run the night shift or merge code. |
+| **Human** | Set the budget/deadline, approved the launch, reviewed escalations and the morning report. No human input during the 6h34m shift itself. |
 
 - **Tirion** builds the project and runs the headless agent loop that fixes one ticket at a time (`night_medic/fixer.py`).
 - **Omega** schedules the night shift round by round (`omega-agent/dispatch.ts`, DeepSeek via `omega-core`) rather than merely "running agents". Each round Omega receives a deterministic order (`omega-agent/orders.ts`) and acts from tool evidence: a checkpoint round (`night_medic_checkpoint`) recovers expired leases, re-scouts SonarQube, snapshots status and refreshes the morning report; a dispatch round calls `night_medic_run_one` exactly once; final rounds summarize from tool evidence. Checkpoints run at shift start, roughly hourly (55 minutes), and when the queue looks empty. When the queue drains with failures, Omega can issue one bounded retry round per shift (`night_medic_retry_failed`); when the seeded queue drains before the deadline it can run `scripts/findings.py` up to three times to turn real findings (uncovered lines, TODO/FIXME markers, missing docstrings) into fresh NM-2xx tickets instead of inventing work. Deterministic guardrails in `dispatch.ts` enforce only the deadline, budget cap, stop file, progress/stall detection and restart resume; Omega never merges code - merges happen only inside `run_one` behind tests + gate.
